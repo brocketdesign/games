@@ -165,7 +165,7 @@ Titles are a few big words in the game's lettering. They are not subtitles of th
 The website lives in `platform/` (Rust). A new game needs no Rust code:
 
 1. Copy a `[[game]]` block in `platform/content/games.toml` and fill it in. Remove the game from the `[[soon]]` list if it was there. Every number and claim must match the game's own tuning tables.
-2. Add `game-<slug>.webp` (960x720, cropped from the wide poster without its words) and `icon-<slug>.webp` (160x160) to `platform/static/img/`.
+2. Add `game-<slug>.webp` (960x720, cropped from the wide poster without its words) and `icon-<slug>.webp` (160x160) to `platform/static/img/`. Save the first one as `mail-game-<slug>.jpg` too, for the emails.
 3. Film a 6-second preview with `tools/record.cjs --size 640x480` and save it as `platform/static/video/<slug>.mp4`: 720x540, no sound, under 1 MB (`-crf 27`).
 4. Add the two `COPY` lines for the game to the root `Dockerfile`.
 5. Run `cargo test` in `platform/`. It finds missing pictures, broken links and descriptions that are too long.

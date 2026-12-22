@@ -206,11 +206,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(setting("APP_DIR").unwrap_or_else(|| env!("CARGO_MANIFEST_DIR").into()));
     let games = setting("GAMES_DIR").map_or_else(|| root.join(".."), PathBuf::from);
     let site = site(&root)?;
-    // ufoops announce game|post <slug> [--send]
+    // ufoops announce game|post <slug> [--send | --test <address>]
     let args: Vec<String> = env::args().skip(1).collect();
     if let [cmd, what, slug, rest @ ..] = &args[..] && cmd == "announce" {
         let m = site.mail.as_ref().ok_or("Set RESEND_API_KEY first.")?;
-        println!("{}", m.announce(&site, what, slug, rest.iter().any(|a| a == "--send")).await?);
+        println!("{}", match rest {
+            [] => m.announce(&site, what, slug, false).await?,
+            [a] if a == "--send" => m.announce(&site, what, slug, true).await?,
+            [a, to] if a == "--test" => m.preview(&site, what, slug, to).await?,
+            _ => return Err("Use --send, --test <address>, or nothing for a draft.".into()),
+        });
         return Ok(());
     }
     let site = Arc::new(site);
@@ -384,6 +389,15 @@ mod tests {
             let last = log.lock().unwrap().last().unwrap().clone();
             assert_eq!(last.0, "POST /broadcasts");
             assert!(last.1.contains(r#""send":false"#) && last.1.contains("{{{RESEND_UNSUBSCRIBE_URL}}}"));
+            let html = serde_json::from_str::<serde_json::Value>(&last.1).unwrap()["html"].as_str().unwrap().to_string();
+            m.preview(&s, what, slug, "me@mail.test").await.unwrap();
+            let test = log.lock().unwrap().last().unwrap().clone();
+            assert!(test.0 == "POST /emails" && !test.1.contains("RESEND_UNSUBSCRIBE_URL"), "a test goes to one address only");
+            for g in &s.content.games { assert!(Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("static/img/mail-game-{}.jpg", g.slug)).exists(), "no JPEG cover for {}", g.slug) }
+            for src in html.split("src=\"https://example.test/static/").skip(1) {
+                let file = src.split('?').next().unwrap();
+                assert!(Path::new(env!("CARGO_MANIFEST_DIR")).join("static").join(file).exists(), "missing picture {file}");
+            }
         }
         assert!(m.announce(&s, "game", "nope", false).await.is_err());
         assert!(m.announce(&s, "game", "asteroid-grill", true).await.is_err(), "no postal address, no sending");

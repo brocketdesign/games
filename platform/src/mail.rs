@@ -2,7 +2,7 @@
 //! Someone types an address, gets a letter with a signed link, and joins the list only after opening that link.
 use crate::{Site, content::{Game, Post}};
 use hmac::{Hmac, Mac};
-use maud::{DOCTYPE, Markup, html};
+use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use std::{collections::HashMap, sync::Mutex, time::{Duration, Instant, SystemTime, UNIX_EPOCH}};
@@ -85,9 +85,11 @@ impl Mail {
         if !self.allow(format!("to:{email}"), 1, HOUR / 6) { return Ok(()) }
         if !self.allow("all".into(), self.per_day, HOUR * 24) { return Err(Refused::TooMany) }
         let link = s.abs(&format!("/confirm?t={}", self.token(&email, now() + LINK_DAYS * 86400)));
-        let page = letter(s, "mail-confirm", "One click and you're on the list", html! {
+        let page = letter(s, "mail-confirm", "Oop has a letter for you. Press the button to join the list.", "One click and you're on the list", html! {
             p style=(P) { "You asked UFOops to write when a new game or article comes out. Press the button so we know this address is yours." }
-        }, "Yes, write to me", &link, html! { "Wasn't you? Do nothing, and you won't hear from us again." });
+        }, "Yes, write to me", &link, pair("What we'll write about", [
+            (s.asset("img/mail-tile-games.jpg"), "New games", None), (s.asset("img/mail-tile-posts.jpg"), "New articles", None),
+        ].map(|(i, t, l)| (s.abs(&i), t, l)).as_slice()), html! { "Wasn't you? Do nothing, and you won't hear from us again." });
         let mut body = json!({"from": self.from, "to": [email], "subject": "Confirm your email for UFOops", "html": page.into_string(),
             "text": format!("You asked UFOops to write when a new game or article comes out.\n\nConfirm your address here:\n{link}\n\nWasn't you? Do nothing, and you won't hear from us again.")});
         if let Some(r) = &self.reply_to { body["reply_to"] = json!(r) }
@@ -122,14 +124,26 @@ impl Mail {
         Some(done.map_err(|(code, why)| { eprintln!("mail: could not add a contact ({code}): {}", why.replace(&email, "<address>")); Refused::Failed }))
     }
 
-    /// Writes the news about a game or an article as a Resend broadcast. A draft, unless `send`.
-    pub async fn announce(&self, s: &Site, what: &str, slug: &str, send: bool) -> Result<String, String> {
-        if send && self.postal.is_none() { return Err("Set POSTAL_ADDRESS first: news by email must show a postal address.".into()) }
-        let (subject, page) = match what {
+    fn news(&self, s: &Site, what: &str, slug: &str) -> Result<(String, Markup), String> {
+        match what {
             "game" => s.content.game(slug).map(|g| (format!("New game: {}", g.name), self.game_news(s, g))),
             "post" => s.content.post(slug).map(|p| (p.title.clone(), self.post_news(s, p))),
             _ => None,
-        }.ok_or_else(|| format!("There is no {what} called {slug}."))?;
+        }.ok_or_else(|| format!("There is no {what} called {slug}."))
+    }
+    /// Sends the news to one address only, to see it in a real inbox first.
+    pub async fn preview(&self, s: &Site, what: &str, slug: &str, to: &str) -> Result<String, String> {
+        let (subject, page) = self.news(s, what, slug)?;
+        let to = address(to).ok_or("That is not an email address.")?;
+        let html = page.into_string().replace(WAY_OUT, &s.abs("/privacy"));
+        self.call(reqwest::Method::POST, "/emails", Some(json!({"from": self.from, "to": [to], "subject": format!("[Test] {subject}"), "html": html}))).await
+            .map_err(|(c, e)| format!("Resend said {c}: {e}"))?;
+        Ok(format!("Sent a test of \"{subject}\"."))
+    }
+    /// Writes the news about a game or an article as a Resend broadcast. A draft, unless `send`.
+    pub async fn announce(&self, s: &Site, what: &str, slug: &str, send: bool) -> Result<String, String> {
+        if send && self.postal.is_none() { return Err("Set POSTAL_ADDRESS first: news by email must show a postal address.".into()) }
+        let (subject, page) = self.news(s, what, slug)?;
         let list = self.list().await.map_err(|(c, e)| format!("Resend said {c}: {e}"))?;
         let mut body = json!({"segment_id": list, "from": self.from, "subject": subject, "name": format!("{what}: {slug}"), "html": page.into_string(), "send": send});
         if let Some(r) = &self.reply_to { body["reply_to"] = json!(r) }
@@ -139,40 +153,85 @@ impl Mail {
     fn goodbye(&self) -> Markup {
         html! {
             "You get this because you signed up on ufoops.com. "
-            a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#e2c9ab" { "Unsubscribe" }
+            a href=(WAY_OUT) style="color:#f0dcc2" { "Unsubscribe" }
             @if let Some(a) = &self.postal { br; "UFOops, " (a) }
         }
     }
     fn game_news(&self, s: &Site, g: &Game) -> Markup {
-        letter(s, "mail-game", &format!("{} is out", g.name), html! { p style=(P) { strong { (g.tagline) } } @if let Some(t) = g.about.first() { p style=(P) { (t) } } },
-            "Play it now", &s.abs(&format!("/games/{}", g.slug)), self.goodbye())
+        let link = s.abs(&format!("/games/{}", g.slug));
+        letter(s, "mail-game", &g.tagline, &format!("{} just landed", g.name), html! {
+            a href=(link) { img src=(cover(s, g)) alt=(g.name) width="544" style="display:block;width:100%;height:auto;border-radius:16px;margin:0 0 20px"; }
+            p style=(P) { strong { (g.tagline) } }
+            @if let Some(t) = g.about.first() { p style=(P) { (t) } }
+        }, "Play it now", &link, html! {}, self.goodbye())
     }
     fn post_news(&self, s: &Site, p: &Post) -> Markup {
-        letter(s, "mail-post", &p.title, html! { p style=(P) { (p.description) } }, "Read it", &s.abs(&format!("/blog/{}", p.slug)), self.goodbye())
+        let games: Vec<_> = s.content.games.iter().take(2).map(|g| (cover(s, g), g.name.as_str(), Some(s.abs(&format!("/games/{}", g.slug))))).collect();
+        letter(s, "mail-post", &p.description, &p.title, html! { p style=(P) { (p.description) } }, "Read it", &s.abs(&format!("/blog/{}", p.slug)),
+            pair("Or skip the reading and play", &games), self.goodbye())
     }
 }
 
-const P: &str = "margin:0 0 16px;font-size:17px;line-height:1.55;color:#2b1710";
+/// Resend swaps this for each reader's own link.
+const WAY_OUT: &str = "{{{RESEND_UNSUBSCRIBE_URL}}}";
+const P: &str = "margin:0 0 16px;font-size:18px;line-height:1.55;color:#2b1710";
+const LOUD: &str = "font-family:Shrikhand,Georgia,serif;font-weight:900;color:#2b1710";
+const CREAM: &str = "#fdf7ea";
+const SOIL: &str = "#462415";
 
-/// Mail programs ignore stylesheets, so every style sits on its element.
-fn letter(s: &Site, picture: &str, title: &str, body: Markup, button: &str, link: &str, small: Markup) -> Markup {
+/// Some mail programs can't show WebP, so every game has a JPEG cover for letters.
+fn cover(s: &Site, g: &Game) -> String { s.abs(&s.asset(&format!("img/mail-game-{}.jpg", g.slug))) }
+
+/// Two pictures next to each other, under a small heading.
+fn pair(title: &str, items: &[(String, &str, Option<String>)]) -> Markup {
+    html! {
+        h2 style=(format!("margin:36px 0 14px;font-size:22px;line-height:1.2;{LOUD}")) { (title) }
+        table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed" { tr {
+            @for (i, (picture, name, link)) in items.iter().enumerate() {
+                @if i > 0 { td width="16" style="width:16px" {} }
+                td valign="top" style="font-size:17px;line-height:1.3;font-weight:800;color:#2b1710" {
+                    @let inside = html! { img src=(picture) alt="" width="264" style="display:block;width:100%;height:auto;border-radius:16px;margin:0 0 8px"; (name) };
+                    @if let Some(l) = link { a href=(l) style="color:#2b1710;text-decoration:none" { (inside) } } @else { (inside) }
+                }
+            }
+        } }
+    }
+}
+
+/// Mail programs ignore most stylesheets, so every style sits on its element. Only the fonts are loaded, where that works.
+#[allow(clippy::too_many_arguments)]
+fn letter(s: &Site, scene: &str, teaser: &str, title: &str, body: Markup, button: &str, link: &str, more: Markup, small: Markup) -> Markup {
+    let picture = |name: &str| s.abs(&s.asset(&format!("img/{name}.jpg")));
+    let font = |name: &str, file: &str| format!("@font-face{{font-family:{name};font-weight:300 900;src:url({}) format('woff2')}}", s.abs(&s.asset(&format!("fonts/{file}.woff2"))));
     html! {
         (DOCTYPE)
         html lang="en" {
-            head { meta charset="utf-8"; meta name="viewport" content="width=device-width"; meta name="color-scheme" content="light"; title { (title) } }
-            body style="margin:0;padding:0;background:#3b2015" {
-                table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#3b2015" { tr { td align="center" style="padding:28px 14px" {
-                    table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:Figtree,'Trebuchet MS',Arial,sans-serif" {
-                        tr { td align="center" style="padding:0 0 18px" { a href=(s.abs("/")) style="font:italic 900 30px Georgia,serif;color:#fffaf0;text-decoration:none" { "UFOops" } } }
-                        tr { td style="background:#fffaf0;border-radius:22px;overflow:hidden" {
-                            img src=(s.abs(&s.asset(&format!("img/{picture}.jpg")))) alt="" width="520" style="display:block;width:100%;height:auto;border-radius:22px 22px 0 0";
-                            div style="padding:26px 28px 30px" {
-                                h1 style="margin:0 0 14px;font:italic 900 29px/1.15 Georgia,serif;color:#2b1710" { (title) }
-                                (body)
-                                a href=(link) style="display:inline-block;margin-top:6px;background:#e23b26;color:#ffffff;font-size:18px;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:14px" { (button) }
-                            }
+            head {
+                meta charset="utf-8"; meta name="viewport" content="width=device-width,initial-scale=1";
+                meta name="color-scheme" content="light only"; meta name="supported-color-schemes" content="light only";
+                title { (title) }
+                style { (PreEscaped(font("Shrikhand", "shrikhand") + &font("Figtree", "figtree"))) }
+            }
+            body style=(format!("margin:0;padding:0;background:{SOIL}")) {
+                // The line that inboxes show after the subject.
+                div style="display:none;max-height:0;overflow:hidden;opacity:0" { (teaser) }
+                table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor=(SOIL) style=(format!("background:{SOIL}")) { tr { td align="center" {
+                    table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:Figtree,'Trebuchet MS',Arial,sans-serif" {
+                        tr { td bgcolor=(CREAM) style=(format!("background:{CREAM};font-size:0;line-height:0")) {
+                            a href=(s.abs("/")) { img src=(picture(scene)) alt="UFOops" width="600" style="display:block;width:100%;height:auto;border:0"; }
                         } }
-                        tr { td align="center" style="padding:18px 12px 0;font-size:14px;line-height:1.5;color:#e2c9ab" { (small) } }
+                        tr { td bgcolor=(CREAM) style=(format!("background:{CREAM};padding:30px 28px 14px")) {
+                            h1 style=(format!("margin:0 0 16px;font-size:34px;line-height:1.12;{LOUD}")) { (title) }
+                            (body)
+                            table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:8px" { tr { td bgcolor="#e23b26" style="background:#e23b26;border-radius:16px;border-bottom:5px solid #a82213" {
+                                a href=(link) style="display:inline-block;color:#ffffff;font-size:20px;line-height:1.2;font-weight:800;text-decoration:none;padding:16px 32px" { (button) }
+                            } } }
+                            (more)
+                        } }
+                        tr { td bgcolor=(CREAM) style=(format!("background:{CREAM};font-size:0;line-height:0")) {
+                            img src=(picture("mail-end")) alt="" width="600" style="display:block;width:100%;height:auto;border:0";
+                        } }
+                        tr { td align="center" style="padding:6px 28px 40px;font-size:14px;line-height:1.6;color:#f0dcc2" { (small) } }
                     }
                 } } }
             }

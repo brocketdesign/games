@@ -42,8 +42,8 @@ After a new game or article is live, write the news as a draft, look at it in Re
 railway run --service web cargo run -- announce game asteroid-grill
 ```
 
-Use `announce post <slug>` for an article. Adding `--send` sends it straight away.
+To see it in a real inbox first, add `--test you@example.com`: that sends it to one address only. Use `announce post <slug>` for an article. Adding `--send` sends it straight away.
 
 ## Art
 
-Five sheets from GPT Image 2.5, in `art/`: the farm, the crew (25 sprites), nine game covers, six story pictures and six pictures for the pop-ups and letters. Fonts: Shrikhand and Figtree, both SIL Open Font License.
+Six sheets from GPT Image 2.5, in `art/`: the farm, the crew (25 sprites), nine game covers, six story pictures, six pictures for the pop-ups and four scenes for the emails (`mail.png`). Email pictures are JPEG, because some mail programs can't show WebP. Fonts: Shrikhand and Figtree, both SIL Open Font License.
