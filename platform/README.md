@@ -25,10 +25,25 @@ Then run `cargo test`: it fails if a picture is missing, a link is broken or a d
 |---|---|
 | `SITE_URL` | The public address, such as `https://ufoops.com`. Without it, the Railway address is used. |
 | `CONTACT_EMAIL` | Shown on the contact, advertise and privacy pages. Without it, they link to GitHub issues. |
+| `RESEND_API_KEY` | Switches on the two sign-up pop-ups and `/api/subscribe`. It needs full access, because it also adds contacts. Never commit it. |
+| `POSTAL_ADDRESS` | Shown at the bottom of news by email. Many countries require one, so `announce --send` refuses to run without it. |
+| `MAIL_FROM`, `CONFIRMS_PER_DAY` | Optional. The sender (`UFOops <crew@ufoops.com>`) and the most confirmation letters sent in a day (80, to stay under Resend's free limit). |
 | `ADSENSE_CLIENT`, `ADSENSE_SLOT_BANNER`, `ADSENSE_SLOT_TILE` | All three switch Google ads on and publish `/ads.txt`. The client looks like `ca-pub-123`. Turn on Google's consent message for European visitors in AdSense first. |
 
 An ad space shows Google ads if they are on, otherwise a partner, otherwise one of our own ads. Ads never sit on top of a game or beside its buttons, where they'd be clicked by accident.
 
+## News by email
+
+Someone types an address in a pop-up, gets a letter, and joins the list "UFOops players" in Resend after pressing the button in it. The site stores nothing. The pop-up for arriving opens after 6 seconds, but not on game pages. The one for leaving opens when the mouse heads for the tabs, or when a phone player leaves a game. Each shows once in 14 days, and never again after signing up.
+
+After a new game or article is live, write the news as a draft, look at it in Resend and press Send there:
+
+```bash
+railway run --service web cargo run -- announce game asteroid-grill
+```
+
+Use `announce post <slug>` for an article. Adding `--send` sends it straight away.
+
 ## Art
 
-Four sheets from GPT Image 2.5, in `art/`: the farm, the crew (25 sprites), nine game covers and six story pictures. Fonts: Shrikhand and Figtree, both SIL Open Font License.
+Five sheets from GPT Image 2.5, in `art/`: the farm, the crew (25 sprites), nine game covers, six story pictures and six pictures for the pop-ups and letters. Fonts: Shrikhand and Figtree, both SIL Open Font License.

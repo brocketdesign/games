@@ -91,10 +91,65 @@ fn layout(s: &Site, p: Page, main: Markup) -> Markup {
                             li { a href="/about" { "About and contact" } }
                             li { a href="/advertise" { "Advertise" } }
                             li { a href="/privacy" { "Privacy" } }
+                            @if s.mail.is_some() { li { button.link type="button" data-mail { "New games by email" } } }
                         }
                     }
                 }
+                @if s.mail.is_some() { (popups(s)) }
             }
+        }
+    }
+}
+
+/// The two sign-up pop-ups. site.js decides when they open.
+fn popups(s: &Site) -> Markup {
+    let form = |id: &str, button: &str| html! {
+        form.mail-form novalidate {
+            label for={(id) "-mail"} { "Your email" }
+            div.row {
+                input id={(id) "-mail"} name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" required;
+                button.btn type="submit" { (button) }
+            }
+            input.trap name="website" tabindex="-1" autocomplete="off" aria-hidden="true";
+            p.oops role="alert" {}
+        }
+    };
+    let sent = html! {
+        div.sent hidden {
+            img src=(s.asset("img/pop-sent.webp")) alt="" width="880" height="880" loading="lazy";
+            div {
+                h2 tabindex="-1" { "The goose is on its way" }
+                p { "It's carrying a letter to " strong {} ". Press the button in it and you're on the list. If it's not there in a few minutes, look in your spam folder." }
+                button.btn type="button" data-close { "Back to the games" }
+            }
+        }
+    };
+    html! {
+        dialog.pop #pop-hello aria-labelledby="hello-h" {
+            button.shut type="button" data-close aria-label="Close" {}
+            div.ask {
+                img src=(s.asset("img/pop-hello.webp")) alt="" width="880" height="880" loading="lazy";
+                div {
+                    h2 #hello-h { "Get mail from a crashed alien" }
+                    p { "Oop writes when a new game lands or there's a new article to read." }
+                    (form("hello", "Write to me"))
+                    p.small { "You can stop it with one click. " a href="/privacy" { "Privacy" } }
+                }
+            }
+            (sent)
+        }
+        dialog.pop #pop-bye aria-labelledby="bye-h" {
+            button.shut type="button" data-close aria-label="Close" {}
+            div.ask {
+                img src=(s.asset("img/pop-bye.webp")) alt="" width="880" height="880" loading="lazy";
+                div {
+                    h2 #bye-h { "Leaving? Oop is fine. Totally fine." }
+                    p { "Leave your email and we'll tell you when the next game is ready." }
+                    (form("bye", "Tell me"))
+                    p.small { button.link type="button" data-close { "No thanks, let go of my leg" } " " a href="/privacy" { "Privacy" } }
+                }
+            }
+            (sent)
         }
     }
 }
@@ -398,8 +453,13 @@ pub fn privacy(s: &Site) -> Markup {
             p { "Last changed on 22 December 2026." }
             h2 { "What we collect" }
             p { "We have no accounts, we don't ask for your name, and we don't run visitor tracking." }
+            @if s.mail.is_some() {
+                h2 #mail { "If you sign up for email" }
+                p { "We ask for your email address and nothing else. We use it to tell you about new games and new articles, and you only join the list after you press the button in the letter we send you. To stop, use the unsubscribe link at the bottom of any letter. To have your address deleted, write to us." }
+                p { "Resend, a company in the United States, keeps the list and sends the letters for us. We never sell or share it." }
+            }
             h2 { "What stays on your device" }
-            p { "The games save your progress, your player name and your sound settings in your browser. We never receive them. The home page also remembers, until you close the tab, that you've already seen the crash. Clearing your browser data removes all of it." }
+            p { "The games save your progress, your player name and your sound settings in your browser. We never receive them. The home page also remembers, until you close the tab, that you've already seen the crash." @if s.mail.is_some() { " It remembers for two weeks that you closed a sign-up window, so it doesn't keep asking." } " Clearing your browser data removes all of it." }
             h2 { "Other companies" }
             ul {
                 li { "Railway hosts this site. Like any web host, it handles your IP address and the pages you request in order to deliver them." }
@@ -415,6 +475,30 @@ pub fn privacy(s: &Site) -> Markup {
             p { "UFOops is made for people aged 13 and up." }
             h2 { "Questions" }
             p { "Write to us " (contact(s)) "." }
+        }
+    })
+}
+
+pub fn joined(s: &Site) -> Markup {
+    let p = Page::new(s, "You're on the list | UFOops", "Your email address is confirmed.", "/confirm");
+    layout(s, p, html! {
+        div.wrap.page.lost.joined #joined {
+            img src=(s.asset("img/pop-joined.webp")) alt="Oop and the cow dancing in party hats" width="880" height="880";
+            h1 { "You're on the list" }
+            p { "We'll write when there's something new to play or read. Until then, there's a city to eat." }
+            a.btn href="/" { "Back to the games" }
+        }
+    })
+}
+
+pub fn letter_problem(s: &Site, title: &str, text: &str) -> Markup {
+    let p = Page::new(s, "That link didn't work | UFOops", "The link in your letter didn't work.", "/confirm");
+    layout(s, p, html! {
+        div.wrap.page.lost {
+            img src=(s.asset("img/oop-bucket.webp")) alt="An alien with its head stuck in a milk bucket" width="292" height="432";
+            h1 { (title) }
+            p { (text) }
+            a.btn href="/" { "Back to the games" }
         }
     })
 }

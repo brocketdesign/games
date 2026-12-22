@@ -1,4 +1,4 @@
-// Three small parts: previews on game cards, the crash on the home page, and the game stage.
+// Four small parts: previews on game cards, the crash on the home page, the game stage and the sign-up pop-ups.
 (() => {
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +97,7 @@ if (stage) {
   // Closing on a phone removes the game, so its music stops too. Asteroid Grill has already saved by then.
   const shrink = () => { stage.classList.remove('big'); document.documentElement.classList.remove('locked'); leave.hidden = true; if (phone.matches && frame) { frame.remove(); frame = null; cover.hidden = false; stage.classList.remove('loading'); } };
   addEventListener('popstate', () => { if (pushed) { pushed = false; shrink(); } });
-  leave.addEventListener('click', () => pushed ? history.back() : shrink());
+  leave.addEventListener('click', () => { pushed ? history.back() : shrink(); setTimeout(() => dispatchEvent(new Event('leftgame')), 500); });
   cover.addEventListener('click', () => { if (phone.matches) grow(); start(); });
   full.addEventListener('click', () => {
     start();
@@ -112,6 +112,62 @@ if (stage) {
     setTimeout(() => share.textContent = 'Share', 2000);
   });
   if (!phone.matches) start(); // on a computer the game is simply there
+}
+
+/* ---------- sign-up pop-ups ---------- */
+const hello = $('#pop-hello'), bye = $('#pop-bye');
+if (hello) {
+  const DAYS = 14 * 864e5; let memory = {};
+  const recall = () => { try { memory = JSON.parse(localStorage.getItem('ufoops-mail')) || memory; } catch {} return memory; };
+  const remember = k => { recall()[k] = Date.now(); try { localStorage.setItem('ufoops-mail', JSON.stringify(memory)); } catch {} };
+  if ($('#joined')) remember('joined');
+  let quietUntil = 0;
+  const free = k => { const m = recall(); return !m.joined && !(Date.now() - m[k] < DAYS) && Date.now() > quietUntil; };
+  const busy = () => document.hidden || $('dialog[open]') || document.fullscreenElement || $('.stage.big') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+  // The browser would put the cursor in the first field, which throws up a keyboard on phones.
+  const open = d => { d.showModal(); if (!mouse) { d.tabIndex = -1; d.focus(); } };
+  const offer = (d, k) => { if (free(k) && !busy()) { remember(k); open(d); } };
+
+  // Hello: after the crash has played, never on a game page or on the page after signing up.
+  if (!stage && !$('#joined') && !$('.lost') && !$('.plain')) {
+    const wait = setInterval(() => { if (!free('hello')) clearInterval(wait); else if (!busy()) { clearInterval(wait); offer(hello, 'hello'); } }, 6000);
+  }
+  // Goodbye: the mouse heads for the tabs, or a phone player leaves a game or races back to the top.
+  let armed = false; setTimeout(() => armed = true, 8000);
+  const goodbye = () => { if (armed && !$('#joined')) offer(bye, 'bye'); };
+  if (mouse) document.documentElement.addEventListener('mouseleave', e => { if (e.clientY <= 0) goodbye(); });
+  else {
+    addEventListener('leftgame', () => { armed = true; goodbye(); });
+    let y = scrollY, t = 0, deep = false;
+    addEventListener('scroll', () => {
+      const now = performance.now(), dy = scrollY - y; if (now - t < 90) return;
+      if (scrollY > innerHeight * 1.5) deep = true;
+      if (deep && now - t < 400 && dy / (now - t) < -3.5) { deep = false; goodbye(); }
+      y = scrollY; t = now;
+    }, { passive: true });
+  }
+  for (const b of all('[data-mail]')) b.addEventListener('click', () => open(hello));
+
+  for (const d of [hello, bye]) {
+    const form = $('form', d), field = form.email, button = $('.btn', form), oops = $('.oops', form);
+    d.addEventListener('close', () => { quietUntil = Date.now() + 30000; });
+    d.addEventListener('click', e => { if (e.target == d || e.target.closest('[data-close]')) d.close(); });
+    const fail = text => { oops.textContent = text; field.setAttribute('aria-invalid', 'true'); field.focus(); };
+    field.addEventListener('input', () => { oops.textContent = ''; field.removeAttribute('aria-invalid'); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (button.disabled) return;
+      const email = field.value.trim();
+      if (!email || !field.checkValidity()) return fail(email ? 'That doesn’t look like an email address. Check it for typos.' : 'Type your email address first.');
+      const label = button.textContent; button.disabled = true; button.textContent = 'Sending…'; oops.textContent = '';
+      try {
+        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: form.website.value }) });
+        if (!r.ok) return fail((await r.json().catch(() => ({}))).error || 'Something broke on our side. Try again in a minute.');
+        remember('joined');
+        $('.sent strong', d).textContent = email; $('.ask', d).hidden = true; $('.sent', d).hidden = false; d.classList.add('is-sent'); $('.sent h2', d).focus();
+      } catch { fail('We can’t reach the internet from here. Check your connection and try again.'); }
+      finally { button.disabled = false; button.textContent = label; }
+    });
+  }
 }
 
 /* ---------- Google ads, only when switched on ---------- */

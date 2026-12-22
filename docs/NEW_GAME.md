@@ -170,9 +170,11 @@ The website lives in `platform/` (Rust). A new game needs no Rust code:
 4. Add the two `COPY` lines for the game to the root `Dockerfile`.
 5. Run `cargo test` in `platform/`. It finds missing pictures, broken links and descriptions that are too long.
 6. Deploy with `railway up` from the repo root, then play the game on the live site.
+7. Tell the people on the email list: see "News by email" in `platform/README.md`. It makes a draft; the owner sends it.
 
 Things that went wrong once:
 
 - Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.
+- `cargo test` doesn't rebuild the program that `target/debug/ufoops` runs. Run `cargo build` before testing the site in a browser, or you test the old one.
