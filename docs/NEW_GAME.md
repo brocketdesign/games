@@ -178,3 +178,33 @@ Things that went wrong once:
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.
 - `cargo test` doesn't rebuild the program that `target/debug/ufoops` runs. Run `cargo build` before testing the site in a browser, or you test the old one.
+
+## 9. The daily run: one new game a day, without the owner
+
+A scheduled task makes and publishes one game every night. Nobody is there to answer questions, so where the steps above say to ask the owner, it does this instead:
+
+| Step | In the daily run |
+|---|---|
+| The idea | The first game in the `[[soon]]` list of `platform/content/games.toml` |
+| Image grids | 3 as a target, 5 at most. If 5 aren't enough, change the game, not the limit |
+| Music | A CC0 track that no other game here uses, from OpenGameArt, with `CREDIT.txt` |
+| First push | Allowed when every check below passes |
+| Share page | Skipped |
+
+**Small and finished beats big and broken.** One clear idea, understood in five seconds, fun for two minutes, with a reason to play again. Each game must play differently from the ones already here; a new skin on Black Hole City is not a new game.
+
+**Checks before anything is public.** All of them, on the built file:
+
+1. The game plays itself through at least five full matches with different seeds: it can be won and lost, it ends, it restarts, and the console shows no errors.
+2. Mouse, touch and keyboard work, at 1280x800, 390x844 and 320x568, with nothing cut off or overlapping.
+3. A new frame at least every 16.7 ms on built-in graphics.
+4. Screenshots of the menu, the middle of a match and the end screen look finished.
+5. `cargo test` passes, and a search of the staged files finds no private details.
+
+If one fails and can't be fixed, publish nothing: no push, no email, no posts. Keep the work on a local branch `wip/<slug>` and say what is wrong. The next run continues from there.
+
+**Order of publishing.** Commit and push, `railway up`, play the game on ufoops.com, then YouTube, then X, then the email. The email goes last because it can't be taken back.
+
+**Keep the repo small.** Save the raw grids as WebP (`cwebp -q 90`), not PNG, and keep a new game under 25 MB in total.
+
+**Keep the "coming soon" list alive.** When fewer than four games are left on it, add one new idea per run. Draw its cover in a spare cell of that day's grids, so it costs nothing extra.
