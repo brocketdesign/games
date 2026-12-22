@@ -1,0 +1,52 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@800&display=block"><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/game/src/assets.js"></script><script>
+// 9:16 game ad, 24.5 s at 30 fps. frame(n) draws frame n; render.cjs saves them.
+const W=1080,H=1920,g=c.getContext('2d'),F=ASSETS.frames,load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('no '+s));i.src=s});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),out=x=>1-(1-cl(x))**3,inn=x=>cl(x)**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},mix=(a,b,t)=>a+(b-a)*t;
+let at,gr,ic,P,cache={};
+// out start, out end, recording start (seed 2), speed, zoom from, zoom to
+const CUT=[[0,2.8,12.9,1,1,1.12],[2.8,4.95,15.5,1,1.1,1.4],[4.95,5.7,28.4,1.2,1.7,2],[5.7,6.45,11.4,1.1,1.6,1.85],[6.45,7.38,19.1,1.1,1.3,1.5],[7.38,8.6,769.4,1.1,1.05,1.25],[8.6,10.25,764.35,1,1,1],[10.25,13.6,517.1,1,1.25,1.7],[13.6,16.2,547.2,1,1.35,1.5]],LAST=549.45,END=16.2;
+const FX=40,FY=470,FW=1000,FH=1318,HX=540,HY=FY+FH/2;
+const pat=(i,s,k=.72)=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){x.setTransform(a?-1:1,0,0,b?-1:1,a*1024,b*1024);x.drawImage(gr,i*512,0,512,512,0,0,512,512)}const p=g.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(s,s*k));return p};
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+function T(s,x,y,z,col,k=1,rot=0){if(k<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.textAlign='center';g.lineJoin='round';g.font=`${z}px Bungee`;g.lineWidth=z*.2;g.strokeStyle='#13233a';g.strokeText(s,0,z*.41);g.strokeText(s,0,z*.36);g.fillStyle=col;g.fillText(s,0,z*.36);g.restore()}
+const spr=(n,x,y,h,r=0,k=1,f)=>{const q=F[n];if(!q)throw Error('no sprite '+n);if(k<=0)return;const w=h*q[2]/q[3];g.save();g.translate(x,y);g.rotate(r);g.scale(f?-k:k,k);g.drawImage(at,...q,-w/2,-h/2,w,h);g.restore()};
+const word=(t,a,b)=>t<a?0:t>b?1-inn((t-b)/.14):back((t-a)/.28);
+const space=t=>{g.save();const d=t*14%921;g.translate(0,-d);g.fillStyle=P.space;g.fillRect(0,0,W,H+921);g.restore()};
+async function play(t){const q=CUT.find(q=>t<q[1])||CUT.at(-1),u=cl((t-q[0])/(q[1]-q[0])),n=Math.round(Math.min(q[2]+(t-q[0])*q[3],q==CUT.at(-1)?LAST:1e9)*30),k='f'+String(n).padStart(5,'0');cache={[k]:cache[k]||await load('/src/'+k+'.jpg')};
+ const hit=[5.3,11.05,12.4].map(h=>t>=h&&t<h+.4?(1-(t-h)/.4)*14:0).reduce((a,b)=>a+b),pop=1+.03*Math.max(0,1-(t-q[0])/.18)*(q[0]>0);
+ g.save();g.translate(Math.sin(t*90)*hit,Math.cos(t*77)*hit);g.translate(HX,HY);g.scale(pop,pop);g.translate(-HX,-HY);
+ g.fillStyle='#13233a';rr(FX-12,FY-12,FW+24,FH+24,62);g.beginPath();g.roundRect(FX,FY,FW,FH,52);g.clip();const z=mix(q[4],q[5],1-(1-u)**2);g.translate(HX,HY);g.scale(z,z);g.translate(-HX,-HY);g.drawImage(cache[k],FX,FY,FW,FH);g.restore();
+ T('Hungry aliens',540,130,100,'#fff',word(t,.35,2.6));if(t<2.8)for(let i=0;i<4;i++)spr(`Wc${i+1}:${(t*8+i|0)%4}`,200+i*227,310,190,0,back((t-1.1-i*.13)/.25)*(1-inn((t-2.6)/.15)),1);
+ T('One tiny grill',540,130,96,'#ffc62e',word(t,2.88,4.8),-.02);if(t>2.9&&t<4.95)spr('grill',540,320,210,Math.sin(t*9)*.05,back((t-3.96)/.25)*(1-inn((t-4.8)/.14)));
+ for(const[s,a,b,n,h]of[['Hunt it!',5.0,5.62,'Wbear:'+((t*9|0)%4),200],['Grill it!',5.74,6.38,'steak',150],['Sell it!',6.5,7.28,'coins',170]]){const k=word(t,a,b);T(s,540,130,140,'#fff',k,-.02);spr(n,540,330,h,Math.sin(t*12)*.08,k)}
+ T('Hire robots',540,130,112,'#ffc62e',word(t,7.42,8.5));['cashier','porter','hunter','guard'].forEach((n,i)=>t<8.7&&spr(n,210+i*220,325,190,Math.sin(t*9+i)*.07,back((t-7.55-i*.09)/.22)*(1-inn((t-8.5)/.12))));
+ {const k=word(t,8.68,10.05);T('Adopt a cat',540,130,112,'#fff',k);spr('Wcat:'+((t*9|0)%4),540,320,210,0,k,Math.sin(t*3)<0)}
+ T('Pirates!',540,140,170,'#ff6a4d',word(t,11.36,13.1),Math.sin(t*24)*.015);if(t<13.3)['Wimp','Wbrute','Wimp'].forEach((n,i)=>spr(n+':'+((t*8+i|0)%4),240+i*300,340,i==1?240:180,0,word(t,11.5+i*.1,13.1),i==2));
+ {const k=word(t,14.1,15.85);T('-48 credits',540,150,128,'#fff',k,.02);spr('Xcoin:'+((t*9|0)%4),540,335,150,0,k)}
+ const e=inn((t-15.8)/.4);if(e>0){g.fillStyle='#080a18';g.beginPath();g.arc(HX,HY,1700*e,0,7);g.fill()}}
+// end card: the poster scene, moving
+function end(t){const u=t-END;space(t);g.save();g.translate(540,1010);g.scale(.77,.77);const w=(n,f=4,s=8)=>n+':'+((t*s|0)%f);
+ const rock=(dy,f)=>{g.fillStyle=f;g.beginPath();for(let a=0;a<6.29;a+=.05){const r=1+.022*Math.sin(a*5+1)+.014*Math.sin(a*11);g.lineTo(Math.cos(a)*680*r,dy+Math.sin(a)*450*r)}g.fill()};
+ for(let i=30;i>0;i--)rock(i*5,i==30?'#1b1a2c':`rgb(${92-i*1.9|0},${66-i*1.2|0},${72-i*1.1|0})`);rock(0,'#f2a39b');g.save();g.translate(0,-7);rock(0,P.ground);g.restore();
+ g.fillStyle='#1a2942';rr(-440,-206,880,420,50);g.fillStyle=P.deck;rr(-440,-220,880,420,50);g.strokeStyle='#fff4dc';g.lineWidth=6;g.beginPath();g.roundRect(-426,-206,852,392,40);g.stroke();g.fillStyle='#13233a';rr(-398,-98,796,206,34);g.fillStyle=P.floor;rr(-390,-90,780,190,28);
+ // each thing pops in from the ground up
+ let i=0;const sp=(n,x,y,h,o={})=>{const q=F[n];if(!q)throw Error('no sprite '+n);const k=back((u-.1-(o.d??i++*.035))/.3);if(k<=0)return;const b=h*q[2]/q[3];if(!o.air){g.fillStyle='rgba(12,14,34,.32)';g.beginPath();g.ellipse(x,y-b*.04,(o.sw||b)*.5,(o.sw||b)*.17,0,0,7);g.fill()}g.save();g.translate(x,y);if(o.f)g.scale(-1,1);g.drawImage(at,...q,-b/2,-h*k,b,h*k);g.restore()};
+ const st=(n,x,y,h,c,d)=>{for(let j=0;j<c;j++)sp(n,x+(j%2?2:-1),y-j*d,h,{air:1,d:.7+j*.06})};
+ const beam=(x1,y1,x2,y2,a=1)=>{g.globalAlpha=a;for(const[w,c]of[[16,'rgba(77,230,255,.28)'],[7,'#4de6ff'],[2.5,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}g.globalAlpha=1};
+ sp('tree',-520,-150,190);sp('ice',-420,-262,120);sp('tree',540,-170,200);sp('palm',470,-250,150);sp('grill',-250,20,205);if(u>.9)sp('Xsteam:'+((t*8|0)%6),-255,-132,90,{air:1,d:0});sp('cashier',190,-52+Math.sin(t*7)*4,108);sp('counter0',145,24,142);st('steak',92,-54,30,3,11);st('steak',152,-52,30,3,11);
+ [1,2,3,4].forEach((c,j)=>{const x=mix(760,320+j*90,out((u-.5-j*.12)/.9));if(u>.5)sp(u<1.6+j*.12?w('Wc'+c):`Wc${c}:0`,x,36-Math.abs(Math.sin(t*6+j))*7,c==2?120:c==3?98:114,{f:1,d:0})});
+ st('coins',-110,80,44,Math.min(6,1+u*1.5|0),14);st('coins',-66,84,44,Math.min(5,1+u*1.2|0),14);sp('porter',-20+Math.sin(t*2)*22,96,104);
+ const fy=232;if(u>.6)for(const y of[24,46])beam(-460,fy-y,460,fy-y,.75+.25*Math.sin(t*20));for(const x of[-460,-230,0,230,460])sp('pylon',x,fy+4,84);sp('turret2',-392,190,100);sp('turret2',400,190,100);
+ const fire=u>1&&t*3%1<.45;if(fire){beam(446,150,556,220);beam(-440,150,-500,240)}sp(w('Wbrute'),555+Math.sin(t*2)*8,330,165,{f:1});sp(w('Wimp'),-520,335,106);if(fire)sp('Xhit:'+(t*12|0)%4,560,265,100,{air:1,d:0});
+ const shot=u>1&&t*3.4%1<.4;sp(w('Wbear'),-155,430,165);if(shot)beam(120,344,-60,362);sp('Wchef_s:'+(t*10|0)%6,215,448,248,{f:1,sw:120});sp(w('Wcat'),380,456,86,{f:1});if(shot)sp('Xhit:'+(t*12|0)%4,-70,410,100,{air:1,d:0});
+ // the mothership arrives on "own the galaxy"
+ const m=out((t-18.9)/1.2);if(m>0)sp('mother',30,mix(-1150,-312,m)+Math.sin(t*2)*7,255,{air:1,d:0});g.restore();
+ T('Asteroid',540,130,150,'#fff',back((t-16.62)/.32),-.015);T('Grill',540,285,170,'#ffc62e',back((t-17.3)/.32),-.015);
+ const b=back((t-20.95)/.35);if(b>0){g.save();g.translate(540,1690);g.scale(b,b);g.fillStyle='#13233a';rr(-490,-150,980,300,44);g.drawImage(ic,-462,-96,190,190);g.textAlign='left';g.fillStyle='#fff4dc';g.font='62px Bungee';g.fillText('Play it free',-240,-56);g.fillStyle='#ffc62e';g.font='800 42px Nunito';g.fillText('brocketdesign.github.io/games',-240,8);g.fillStyle='#c3d2e6';g.font='800 31px Nunito';g.fillText('Code on github.com/brocketdesign/games',-240,58);g.fillText('Code by Claude Opus 5.6. Art by GPT Image 2.5.',-240,104);g.restore()}
+ const o=out(u/.45);if(o<1){g.fillStyle='#080a18';g.beginPath();g.rect(0,0,W,H);g.arc(HX,HY,1700*o,0,Math.PI*2);g.fill('evenodd')}}
+window.frame=async n=>{const t=n/30;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(t<END){space(t);await play(t)}else end(t);return c.toDataURL('image/jpeg',.95)};
+window.ready=(async()=>{[at,gr,ic]=await Promise.all([load(ASSETS.atlas),load(ASSETS.ground),load('/game/icon/icon.svg')]);await Promise.all([document.fonts.load('80px Bungee'),document.fonts.load('800 26px Nunito')]);P={space:pat(8,.9,1),ground:pat(0,.42),deck:pat(1,.36),floor:pat(7,.42)};return document.fonts.check('80px Bungee')})();
+// driven by render.cjs: ?list=0,1,2 renders those frames and posts them back
+const list=new URLSearchParams(location.search).get('list');if(list)(async()=>{try{if(!await ready)throw Error('font missing');for(const n of list.split(',')){const b=await(await fetch(await frame(+n))).blob();await fetch('/save/'+n,{method:'POST',body:b})}await fetch('/done')}catch(e){await fetch('/fail?'+encodeURIComponent(e.stack||e))}})();
+</script>

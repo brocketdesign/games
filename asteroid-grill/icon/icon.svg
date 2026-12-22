@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Asteroid Grill">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16a7a2"/><stop offset="1" stop-color="#0b7f86"/></linearGradient>
+<linearGradient id="bun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset="1" stop-color="#f0912c"/></linearGradient>
+<linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a93b"/><stop offset="1" stop-color="#d9741c"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath>
+<clipPath id="front"><path d="M0 560H1024V1024H0Z"/></clipPath><clipPath id="back"><path d="M0 0H1024V560H0Z"/></clipPath>
+<g id="ring" fill="none"><ellipse cx="512" cy="560" rx="446" ry="128" stroke="#13233a" stroke-width="104"/><ellipse cx="512" cy="560" rx="446" ry="128" stroke="#f0563f" stroke-width="64"/><ellipse cx="512" cy="560" rx="446" ry="128" stroke="#fff4dc" stroke-width="16"/></g>
+</defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#sky)"/>
+<g fill="#fff4dc"><circle cx="150" cy="190" r="17"/><circle cx="868" cy="150" r="22"/><circle cx="900" cy="860" r="16"/><circle cx="130" cy="850" r="20"/><circle cx="330" cy="96" r="11"/></g>
+<g transform="rotate(-16 512 540)">
+<g clip-path="url(#back)"><use href="#ring"/></g>
+<path d="M212 640H812C812 780 740 830 640 830H384C284 830 212 780 212 640Z" fill="url(#low)" stroke="#13233a" stroke-width="30" stroke-linejoin="round"/>
+<rect x="190" y="560" width="644" height="104" rx="52" fill="#6d3524" stroke="#13233a" stroke-width="30"/>
+<path d="M186 516H838L800 566L740 540L676 588L600 540L520 594L440 540L360 588L290 540L226 566Z" fill="#7fd14b" stroke="#13233a" stroke-width="30" stroke-linejoin="round"/>
+<path d="M202 500C202 320 330 212 512 212S822 320 822 500Z" fill="url(#bun)" stroke="#13233a" stroke-width="30" stroke-linejoin="round"/>
+<path d="M282 420C300 334 366 284 446 268" fill="none" stroke="#fff0b8" stroke-width="30" stroke-linecap="round"/>
+<g fill="#fff4dc"><ellipse cx="540" cy="312" rx="26" ry="17"/><ellipse cx="650" cy="356" rx="26" ry="17" transform="rotate(24 650 356)"/><ellipse cx="466" cy="396" rx="26" ry="17"/><ellipse cx="590" cy="428" rx="26" ry="17"/><ellipse cx="722" cy="440" rx="24" ry="16" transform="rotate(30 722 440)"/></g>
+<g clip-path="url(#front)"><use href="#ring"/></g>
+</g></g></svg>

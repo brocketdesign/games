@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`.
 
 ## What the owner gives, what Claude does
 
@@ -10,7 +10,7 @@ The owner gives the idea, and picks the music. Claude does the rest without bein
 
 | Paid step | Limit per game |
 |---|---|
-| Image grids | 5 generations in total, retries included (the first game used 4) |
+| Image grids | 5 generations in total, retries included (the first game used 4; Asteroid Grill used 8, the extra ones approved by the owner for animation) |
 | Voiceover for the ad | 1 generation |
 
 Ask before going over. Everything else is free: code, icon, poster, sound effects, filming, editing. Music is found, never generated.
@@ -39,7 +39,7 @@ Ask before going over. Everything else is free: code, icon, poster, sound effect
 tools/record.cjs    plays and films any game that has a promo/bot.js
 ```
 
-Add the game to the table in `README.md`. The root `index.html` currently jumps straight to Black hole city: turn it into a small list when the second game arrives.
+Add the game to the table in `README.md`. Add it to the list in the root `index.html` too.
 
 ## 1. Images: grids, not single pictures
 
@@ -60,6 +60,16 @@ Prompt for grounds:
 - Things that move need side, front and back views. Generate the right-facing side only and mirror it for left.
 - Shadows are drawn by the game, so the art must have none.
 - Look at each grid before cutting. The model does not always respect the grid: the buildings sheet came back with columns 20% wide instead of 25%. Correct the numbers in `pack.py`; don't pay for a new image.
+### Animation sheets
+
+Walk cycles make the biggest difference to how alive a game feels. Make the character sheet first, then:
+
+- Use `openai/gpt-image-2.5/sunburst/edit` with the finished character sheet as `image_urls`, and ask to keep every character "EXACTLY as in the reference". Text-to-image would redraw them differently.
+- Six frames per direction for the hero (6 x 4 grid, 3072x2048). Four frames each for everyone else, two characters per row (8 x 4 grid, 3584x1792). Describe the leg position of every frame.
+- Effects fit on one 6 x 6 grid, one effect per row: explosion, hit, steam, flame, spinning coin, stars.
+- Frames never land in exactly the same place in their cell. `asteroid-grill/src/pack.py` lines them up on the head and the feet. If a swinging hammer or ears pull a character sideways, anchor it on a steadier part.
+- Keep the atlas under 4096 px on both sides, or some phones cannot load it.
+
 - `pack.py` finds each object by its outline, trims it, and packs everything into one WebP atlas plus one ground strip.
 
 ## 2. The game: one file, fast from the first version
@@ -92,6 +102,11 @@ Bugs already met once:
 
 Have the game play itself through full matches and check that it ends, restarts and shows no errors in the console. Then check speed, mouse, touch, and laptop and phone sizes. Claude can't judge sound by ear: say so, and ask the owner to listen once.
 
+Two traps:
+
+- The app's browser pane slows pages down while it is hidden (14 to 24 frames per second for games that really run at 60). Measure speed in a separate headless Chrome, with `--force_low_power_gpu` to get the built-in graphics.
+- For games about earning, let the computer player run a full game with `record.cjs --seconds 2400` and read when each thing is bought. The first Asteroid Grill numbers had a dead stretch between minutes 3 and 15 that no screenshot would have shown.
+
 ## 5. Icon and poster
 
 - **Icon:** hand-written SVG, no image generation. One idea, readable at 32 px. `promo/render.sh` makes the PNGs.
@@ -112,7 +127,7 @@ node tools/record.cjs black-hole-city --seconds 100 --seed 1
 node tools/record.cjs black-hole-city --seed 1 --shots 2-4,57.5-59.5,73-75 --out <scratch folder>
 ```
 
-The same seed gives the same match, so times from the first command are right in the second. Try a few seeds side by side and take the best match. Each game needs a small `promo/bot.js` (start the game, report moments). The recorder films silently: sound is added in the edit. It needs Node 22 or newer, Chrome and ffmpeg.
+The same seed gives the same match, so times from the first command are right in the second. Try a few seeds side by side and take the best match. To choose shots cheaply, film long stretches with `--fps 2` and look at them as one contact sheet, then film only the winners at full speed. Each game needs a small `promo/bot.js` (start the game, report moments). The recorder films silently: sound is added in the edit. It needs Node 22 or newer, Chrome and ffmpeg.
 
 If the owner does send a recording, use it, but crop the browser bar and skip any moment that shows their Dock, notes or notifications.
 
@@ -130,7 +145,8 @@ If the owner does send a recording, use it, but crop the browser bar and skip an
 - `ad.html` draws any frame of the ad: list of shots, titles, pop-ups, end card. It reads recording frames named by recording time × 30.
 - `render.cjs` renders frames in three browsers at once (660 frames in 33 seconds). Render about 20 stills and look at them before the full run; after a fix, render only the frames that changed.
 - `mix.py` lays the voice over the game's music, lowers the music under speech, and adds effects.
-- Join with ffmpeg: H.264, yuv420p, sound at -14 LUFS.
+- Join with ffmpeg: H.264, yuv420p, sound at -14 LUFS. Frames are JPEGs, so add `-vf "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p"`; without it ffmpeg writes `yuvj420p`, which some apps show with wrong colours.
+- Keep explosions and other loud effects off the spoken words: put them in the pauses. They hid "the pirates came" in the first Asteroid Grill mix.
 
 Titles are a few big words in the game's lettering. They are not subtitles of the voiceover.
 
