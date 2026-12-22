@@ -1,0 +1,9 @@
+.git
+**/target
+**/promo
+**/art
+**/music
+docs
+tools
+platform/tools
+.cloudflare

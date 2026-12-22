@@ -39,7 +39,7 @@ Ask before going over. Everything else is free: code, icon, poster, sound effect
 tools/record.cjs    plays and films any game that has a promo/bot.js
 ```
 
-Add the game to the table in `README.md`. Add it to the list in the root `index.html` too.
+Add the game to the table in `README.md`. Add it to the list in the root `index.html` too, and to the UFOops site (section 8).
 
 ## 1. Images: grids, not single pictures
 
@@ -159,3 +159,20 @@ Titles are a few big words in the game's lettering. They are not subtitles of th
 - Before pushing, search the new files for private details. Keep raw recordings out of the repo.
 - GitHub Pages is already on for this repo. After a push, wait a minute, open the public link, and confirm it is the new version.
 - Tell the owner to upload the video file itself to social media, not a GitHub link.
+
+## 8. Putting the game on UFOops
+
+The website lives in `platform/` (Rust). A new game needs no Rust code:
+
+1. Copy a `[[game]]` block in `platform/content/games.toml` and fill it in. Remove the game from the `[[soon]]` list if it was there. Every number and claim must match the game's own tuning tables.
+2. Add `game-<slug>.webp` (960x720, cropped from the wide poster without its words) and `icon-<slug>.webp` (160x160) to `platform/static/img/`.
+3. Film a 6-second preview with `tools/record.cjs --size 640x480` and save it as `platform/static/video/<slug>.mp4`: 720x540, no sound, under 1 MB (`-crf 27`).
+4. Add the two `COPY` lines for the game to the root `Dockerfile`.
+5. Run `cargo test` in `platform/`. It finds missing pictures, broken links and descriptions that are too long.
+6. Deploy with `railway up` from the repo root, then play the game on the live site.
+
+Things that went wrong once:
+
+- Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.
+- Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
+- The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.

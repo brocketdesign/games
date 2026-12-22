@@ -1,0 +1,119 @@
+// Three small parts: previews on game cards, the crash on the home page, and the game stage.
+(() => {
+const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ---------- gameplay previews ---------- */
+function preview(card, on) {
+  const v = $('video', card); if (!v) return;
+  if (on) { if (!v.src) v.src = v.dataset.src; v.play().then(() => card.classList.add('live')).catch(() => {}); }
+  else { v.pause(); card.classList.remove('live'); }
+}
+if (!calm && !navigator.connection?.saveData) {
+  if (mouse) for (const c of all('.game-card')) {
+    c.addEventListener('pointerenter', () => preview(c, true)); c.addEventListener('pointerleave', () => preview(c, false));
+    c.addEventListener('focus', () => preview(c, true)); c.addEventListener('blur', () => preview(c, false));
+  }
+  else { // no mouse: play the card in the middle of the screen
+    const io = new IntersectionObserver(es => es.forEach(e => preview(e.target, e.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
+    all('.game-card').forEach(c => io.observe(c));
+  }
+}
+
+/* ---------- home page: the crash, and things to poke ---------- */
+const scene = $('#scene');
+if (scene) {
+  const bubble = $('#bubble'), wreck = $('.wreck', scene), oop = $('.oop', scene), cow = $('.cow', scene);
+  let timer;
+  const say = (text, el) => {
+    const s = scene.getBoundingClientRect(), r = el.getBoundingClientRect();
+    bubble.textContent = text;
+    bubble.style.left = (r.left + r.width / 2 - s.left) / s.width * 100 + '%';
+    bubble.style.top = (r.top - s.top + (el == wreck ? r.height * .45 : 0)) / s.height * 100 + '%';
+    bubble.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => bubble.classList.remove('on'), 2600);
+  };
+  const LINES = {
+    wreck: ['Something fell off.', 'Please stop knocking.', 'The door is on the other side.', 'It buffed right out. Mostly.'],
+    oop: ['Hi! Is this Paris?', 'I had the map upside down.', 'Do you know anything about engines?', 'Tell nobody about the barn.'],
+    cow: ['Moo. Obviously.', 'I was eating.', 'Put me down when you’re ready.', 'Third time this week.'],
+  }, turn = {};
+  const wobble = el => calm || el.firstElementChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg) scale(1.04)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(0)' }], { duration: 480, easing: 'ease-out' });
+  const ejected = ['slug', 'hen', 'goose', 'cat', 'wheel', 'joystick', 'sheep'];
+  const eject = () => { // knock on the ship and something flies out of it
+    if (calm) return;
+    const name = ejected.push(ejected.shift()) && ejected.at(-1), i = new Image(), dir = Math.random() < .5 ? -1 : 1;
+    i.src = $('img', wreck).src.replace('/wreck.', `/${name}.`); i.alt = ''; i.className = 'flying';
+    wreck.after(i);
+    i.animate([{ transform: 'translate(-50%,0) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${dir * 90}%),-190%) scale(1) rotate(${dir * 200}deg)`, offset: .5, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${dir * 190}%),60%) scale(1) rotate(${dir * 420}deg)`, opacity: 1, offset: .96 }, { transform: `translate(calc(-50% + ${dir * 190}%),60%) scale(.8)`, opacity: 0 }],
+      { duration: 1500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => i.remove();
+  };
+  for (const el of all('[data-poke]', scene)) el.addEventListener('click', () => {
+    const k = el.dataset.poke, l = LINES[k]; turn[k] = turn[k] ?? 0; say(l[turn[k]++ % l.length], el); wobble(el); if (k == 'wreck') eject();
+  });
+
+  // The landing. Once per visit; the page underneath is already complete without it.
+  let seen = false; try { seen = sessionStorage.getItem('landed'); sessionStorage.setItem('landed', 1); } catch {}
+  if (!calm && !seen && !document.hidden) {
+    const ship = new Image(); ship.alt = ''; ship.className = 'incoming'; ship.src = $('img', wreck).src.replace('/wreck.', '/saucer.');
+    scene.classList.add('landing');
+    setTimeout(() => scene.classList.remove('landing'), 4000); // never leave the ship hidden, whatever happens
+    const land = () => {
+      scene.append(ship);
+      const w = scene.clientWidth, h = scene.clientHeight;
+      ship.animate([
+        { transform: `translate(${-w * .62}px,${-h * .75}px) rotate(18deg) scale(.45)` },
+        { transform: `translate(${-w * .4}px,${-h * .2}px) rotate(-14deg) scale(.75)`, offset: .45 },
+        { transform: `translate(${-w * .22}px,${-h * .1}px) rotate(24deg) scale(.9)`, offset: .68 },
+        { transform: 'translate(0,0) rotate(-14deg) scale(1)' }], { duration: 1500, easing: 'cubic-bezier(.4,.1,.7,1)' }).onfinish = () => {
+        ship.remove(); scene.classList.remove('landing');
+        scene.animate([0, -9, 7, -5, 3, 0].map(y => ({ translate: `0 ${y}px` })), { duration: 420 });
+        for (let i = 0; i < 12; i++) {
+          const d = document.createElement('i'), a = Math.PI * (1 + i / 11), r = 90 + Math.random() * 110; d.className = 'dust'; scene.append(d);
+          d.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.6}px),calc(-50% + ${Math.sin(a) * r * .7}px)) scale(${1 + Math.random()})`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => d.remove();
+        }
+        oop.animate([{ transform: 'translate(120%,-10%) scale(.4)', opacity: 0 }, { transform: 'translate(60%,-60%) scale(.9)', opacity: 1, offset: .5 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+        setTimeout(() => say('Oops.', oop), 650);
+      };
+    };
+    ship.decode().then(land, () => scene.classList.remove('landing'));
+  }
+}
+
+/* ---------- game page ---------- */
+const stage = $('#stage');
+if (stage) {
+  const cover = $('#cover'), leave = $('#leave'), full = $('#full'), share = $('#share'), phone = matchMedia('(max-width: 760px), (max-height: 500px)');
+  let frame, pushed = false;
+  const start = () => {
+    if (frame) return;
+    frame = document.createElement('iframe'); frame.src = stage.dataset.src; frame.title = stage.dataset.name; frame.allow = 'autoplay; fullscreen; gamepad';
+    stage.classList.add('loading');
+    frame.onload = () => { stage.classList.remove('loading'); cover.hidden = true; if (scrollY < 200 || big()) frame.contentWindow.focus(); };
+    stage.append(frame);
+  };
+  const big = () => stage.classList.contains('big');
+  const grow = () => { stage.classList.add('big'); document.documentElement.classList.add('locked'); leave.hidden = false; if (!pushed) { history.pushState({ game: 1 }, ''); pushed = true; } };
+  // Closing on a phone removes the game, so its music stops too. Asteroid Grill has already saved by then.
+  const shrink = () => { stage.classList.remove('big'); document.documentElement.classList.remove('locked'); leave.hidden = true; if (phone.matches && frame) { frame.remove(); frame = null; cover.hidden = false; stage.classList.remove('loading'); } };
+  addEventListener('popstate', () => { if (pushed) { pushed = false; shrink(); } });
+  leave.addEventListener('click', () => pushed ? history.back() : shrink());
+  cover.addEventListener('click', () => { if (phone.matches) grow(); start(); });
+  full.addEventListener('click', () => {
+    start();
+    if (stage.requestFullscreen && !phone.matches) stage.requestFullscreen().then(() => frame.contentWindow.focus()).catch(grow); else grow();
+  });
+  share.addEventListener('click', async () => {
+    const url = $('link[rel=canonical]').href;
+    try {
+      if (navigator.share && !mouse) return await navigator.share({ title: stage.dataset.name, url });
+      await navigator.clipboard.writeText(url); share.textContent = 'Link copied';
+    } catch (e) { if (e.name == 'AbortError') return; share.textContent = 'Copy failed'; }
+    setTimeout(() => share.textContent = 'Share', 2000);
+  });
+  if (!phone.matches) start(); // on a computer the game is simply there
+}
+
+/* ---------- Google ads, only when switched on ---------- */
+for (const _ of all('ins.adsbygoogle')) (window.adsbygoogle = window.adsbygoogle || []).push({});
+})();

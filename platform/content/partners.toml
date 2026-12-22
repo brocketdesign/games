@@ -1,0 +1,11 @@
+# Affiliate partners. Empty for now, so the site shows its own house ads.
+# Each partner gets a private link, /go/<id>, that sends visitors to `url`. The page adds the "Affiliate" label and
+# rel="sponsored nofollow" by itself. Copy this block, remove the # signs and fill it in:
+#
+# [[partner]]
+# id = "example-controller"
+# name = "A controller we like"
+# text = "One honest sentence about why."
+# button = "See the price"
+# image = "joystick"            # a picture in static/img/, without .webp
+# url = "https://partner.example/?tag=your-id"

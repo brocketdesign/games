@@ -1,0 +1,28 @@
+# Builds the UFOops site (platform/) together with the finished games. Run from the repo root.
+FROM rust:1.96-slim-bookworm AS build
+WORKDIR /src
+COPY platform/Cargo.toml platform/Cargo.lock ./
+RUN mkdir src && echo 'fn main(){}' > src/main.rs && cargo build --release --locked && rm -rf src
+COPY platform/src src
+RUN touch src/main.rs && cargo build --release --locked
+
+FROM debian:bookworm-slim AS games
+RUN apt-get update && apt-get install -y --no-install-recommends brotli
+WORKDIR /games
+# One pair of lines per game: the finished page and its icons.
+COPY black-hole-city/index.html black-hole-city/
+COPY black-hole-city/icon black-hole-city/icon
+COPY asteroid-grill/index.html asteroid-grill/
+COPY asteroid-grill/icon asteroid-grill/icon
+RUN for f in */index.html; do brotli -q 10 -k "$f" & gzip -9 -k "$f" & done; wait
+
+FROM debian:bookworm-slim
+WORKDIR /app
+COPY --from=build /src/target/release/ufoops /usr/local/bin/ufoops
+COPY --from=games /games /games
+COPY platform/content content
+COPY platform/static static
+ENV APP_DIR=/app GAMES_DIR=/games PORT=8080
+USER nobody
+EXPOSE 8080
+CMD ["ufoops"]

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "ufoops", "runtimeExecutable": "cargo", "runtimeArgs": ["run", "--manifest-path", "platform/Cargo.toml"], "port": 8080 }
+  ]
+}

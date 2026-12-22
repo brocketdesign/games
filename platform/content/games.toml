@@ -1,0 +1,89 @@
+# Every game on the site. Playable games come first; `folder` is the game's folder in this repo.
+# To add a game: copy a [[game]] block, add static/img/game-<slug>.webp (960x720), icon-<slug>.webp (160x160)
+# and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
+
+[[game]]
+slug = "black-hole-city"
+folder = "black-hole-city"
+name = "Black Hole City"
+genre = "Arcade"
+tagline = "Eat a pigeon. Then eat the skyline."
+title = "Black Hole City: play the hole-eats-city game free online"
+description = "Steer a hungry black hole through a toy city. Swallow cones, taxis and skyscrapers in two-minute matches. Free in your browser, no download."
+session = "2 minutes a match"
+added = "2026-12-22"
+about = [
+  "You are a hole in the road. At first you can manage a pigeon and a traffic cone. Everything you swallow makes you wider, so soon it's benches, then taxis, then the bank with everyone's money in it.",
+  "Five rival holes are doing the same thing. If one of them is clearly smaller than you, it's lunch. If it's clearly bigger, you are.",
+  "Prefer to eat in peace? The solo mode takes away the clock and the rivals and leaves you the whole city.",
+]
+controls = [["Mouse", "Move it where you want to go"], ["Phone or tablet", "Drag a finger"], ["Keyboard", "Arrow keys"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Start on a pavement: hydrants, cones and mailboxes all fit from the first second.", "Bigger holes also move faster, so early snacks pay twice.", "A rival has to be about 12% wider than you before it can eat you. Same size means nobody eats anybody."]
+faq = [
+  ["Is Black Hole City free?", "Yes. You play the whole game in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. Tap Play and drag a finger to steer. It works in a normal phone browser."],
+  ["What happens if a bigger hole eats me?", "You're out for three seconds and come back at half your mass. You keep your points."],
+]
+guide = "black-hole-city-tips"
+
+[[game]]
+slug = "asteroid-grill"
+folder = "asteroid-grill"
+name = "Asteroid Grill"
+genre = "Tycoon"
+tagline = "Hunt it, grill it, sell it to an alien."
+title = "Asteroid Grill: free space restaurant tycoon game online"
+description = "Hunt alien beasts, grill them and sell the steaks to hungry aliens. Fight pirates, hire robots and build a mothership. Free, no download."
+session = "Saves as you go"
+added = "2026-12-22"
+about = [
+  "You're a chef on a small pink asteroid with a blaster, a grill and no health inspector. Hunt the local wildlife, cook it, and serve the queue at the counter.",
+  "Then it gets out of hand. You add soda and burgers, hire robots to carry things, open branches on the Moon, Mars and Saturn, and save up for a mothership.",
+  "Pirates want your credits and will come for them. Build a laser fence and a few turrets, or defend the cash pile yourself.",
+]
+controls = [["Mouse", "Hold the button to walk"], ["Phone or tablet", "Drag a finger"], ["Keyboard", "Arrow keys"], ["Blaster", "Fires by itself"], ["Pause", "P or Esc"]]
+tips = ["You start with exactly enough credits for the grill and the counter. Build both straight away.", "You serve customers about twice as fast as a new robot cashier. Stand at the counter when the queue is long.", "Hire a hunter, a porter and a cashier, and the grill keeps earning while you're away."]
+faq = [
+  ["Does Asteroid Grill save my progress?", "Yes, in the browser you play in. Clearing your browser data erases the save, and it doesn't move to another device."],
+  ["Do I earn money while I'm away?", "Yes, for up to two hours, once you have branches or a full robot crew: a hunter, a porter and a cashier."],
+  ["Can I play it on my phone?", "Yes. Tap Play and drag a finger to walk. The blaster fires by itself."],
+]
+guide = "asteroid-grill-guide"
+
+# Coming soon. Ideas on the workbench, shown without a link or a date.
+[[soon]]
+slug = "cow-abduction"
+name = "Heavy Cow"
+line = "The beam is rated for 400 kg. The cow is not."
+[[soon]]
+slug = "gravity-granny"
+name = "Gravity Granny"
+line = "One armchair. One rocket. Bingo starts at six."
+[[soon]]
+slug = "toast-grand-prix"
+name = "Toast Grand Prix"
+line = "First one off the table is breakfast."
+[[soon]]
+slug = "goose-boss"
+name = "Goose Boss"
+line = "You are the goose. The village had it coming."
+[[soon]]
+slug = "duck-court"
+name = "Duck Court"
+line = "Every verdict is final. Most of them are bread."
+[[soon]]
+slug = "gnome-guard"
+name = "Gnome Guard"
+line = "Hold the flowerbed. The moles have a plan."
+[[soon]]
+slug = "cat-ceo"
+name = "Cat CEO"
+line = "Push things off the desk until profits rise."
+[[soon]]
+slug = "pigeon-airlines"
+name = "Pigeon Airlines"
+line = "Cardboard plane. Real passengers. Good luck."
+[[soon]]
+slug = "sock-heist"
+name = "Sock Heist"
+line = "Find out where the other one went."
