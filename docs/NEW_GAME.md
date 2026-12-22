@@ -155,6 +155,7 @@ Titles are a few big words in the game's lettering. They are not subtitles of th
 ## 7. Delivering
 
 - Copy the ad, posters and icon to `~/Downloads/<game>/`, where the owner looks for files.
+- Make the share page as a Claude artifact without being asked: `promo/page.html` with the posters, the ad (with a cover picture) and a caption to copy. Declare the `downloads` capability so its buttons work. Send the owner the link.
 - Before pushing, search the new files for private details. Keep raw recordings out of the repo.
 - GitHub Pages is already on for this repo. After a push, wait a minute, open the public link, and confirm it is the new version.
 - Tell the owner to upload the video file itself to social media, not a GitHub link.

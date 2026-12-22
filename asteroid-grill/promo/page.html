@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Asteroid Grill share kit</title>
+<meta name="claude:search" content="Social media kit for Asteroid Grill, a free browser game about a space chef who hunts, grills and sells to aliens. Shows a portrait poster, a wide poster and a vertical video ad, each with a download button, plus a caption to copy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap">
+<style>:root{color-scheme:light;--ink:#13233a}*{box-sizing:border-box;min-width:0}body{margin:0;background:#13233a;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(16px,3vw) 48px}h1{font:400 clamp(32px,6vw,46px)/1.05 Bungee,Nunito,sans-serif;margin:0 0 20px}
+.g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:24px;align-items:start}figure{margin:0}img{display:block;width:100%;height:auto;border:4px solid #fff4dc;border-radius:22px}
+button{width:100%;min-height:52px;margin-top:10px;border:0;border-radius:15px;background:#ffc62e;color:#13233a;font:400 19px/1.2 Bungee,Nunito,sans-serif;cursor:pointer;padding:8px 14px}button:hover{filter:brightness(1.07)}:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1{color:#fff4dc}#note{color:#fff4dc}video{display:block;width:100%;height:auto;border:4px solid #fff4dc;border-radius:22px;background:#080a18}section{background:#fff;border:4px solid #fff4dc;border-radius:22px;padding:18px 20px;margin-top:24px}section p{margin:0;white-space:pre-line}section button{background:var(--ink);color:#fff}#note{margin:10px 0 0;font-weight:800}
+@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}}</style></head><body><main>
+<h1>Asteroid Grill share kit</h1><div class="g">
+<div><figure><img src="portrait.jpg" width="2160" height="2700" alt="Poster: Hunt it. Grill it. Sell it. Then own the galaxy. A space chef shoots at a bear in front of an alien diner."><button data-f="portrait.jpg">Download portrait, 2160 × 2700</button></figure>
+<figure style="margin-top:24px"><img src="landscape.jpg" width="3200" height="1800" alt="The same poster in a wide format"><button data-f="landscape.jpg">Download wide, 3200 × 1800</button></figure></div>
+<div><figure><video src="ad.mp4" poster="cover.jpg" controls playsinline preload="metadata" width="1080" height="1920"></video><button data-f="ad.mp4">Download video, 24 seconds</button></figure>
+<section><p id="cap">Hunt it. Grill it. Sell it. Then own the galaxy.
+
+I asked Claude Opus 5.6 for a shop game in space and got Asteroid Grill: hunt alien beasts, cook them, fight off pirates, hire robots and land the mothership.
+
+The code is by Claude, the art comes from 8 AI image sheets, and it's free in your browser:
+https://brocketdesign.github.io/games/asteroid-grill/</p><button id="copy">Copy caption</button></section></div></div>
+<p id="note" role="status"></p></main>
+<script>{
+const note=t=>document.getElementById('note').textContent=t,hold='Press and hold the picture or video, or right-click it, to save it.';
+let dl=null,known=false;const ask=window.claude?.use?claude.use('downloads').then(d=>{dl=d;known=true},()=>{known=true}):Promise.resolve(known=true);
+const blobs={};for(const b of document.querySelectorAll('[data-f]')){const f=b.dataset.f;fetch(f).then(r=>r.blob()).then(x=>blobs[f]=x).catch(()=>{});
+ b.onclick=async()=>{if(!known){note('Getting ready…');await ask}if(!dl||!blobs[f])return note(hold);try{await dl.save({filename:'asteroid-grill-'+f,data:blobs[f]});note('Saved.')}catch{note(hold)}}}
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('cap').textContent);note('Caption copied.')}catch{note('Select the caption text to copy it.')}};
+}</script></body></html>
