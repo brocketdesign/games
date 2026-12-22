@@ -1,0 +1,46 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800&display=block"><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/game/src/assets.js"></script><script>
+// 9:16 game ad, 22 s at 30 fps. frame(n) draws frame n; render.cjs saves them.
+const W=1080,H=1920,g=c.getContext('2d'),F=ASSETS.frames,load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),out=x=>1-(1-cl(x))**3,inn=x=>cl(x)**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},mix=(a,b,t)=>a+(b-a)*t;
+let at,gr,ic,P={},cache={};
+// out start, out end, recording start, speed, zoom from, zoom to
+const CUT=[[0,4.9,2.4,1,1,1.75],[4.9,6,0,1,1.35,1.75],[6,7,18.25,1,1.3,1.7],[7,9,47.1,1,1.15,1.6],[9,11.9,49.1,.95,1.5,1],[11.9,13.2,63.35,1,1.05,1.05],[13.2,15.6,65,.95,1,1.3]];
+const FX=40,FY=430,FW=1000,FH=1318,HX=540,HY=430+1318*.478;
+const pat=(i,s)=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){x.setTransform(a?-1:1,0,0,b?-1:1,a*512,b*512);x.drawImage(gr,i*256,0,256,256,0,0,256,256)}const p=g.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(s,s*.72));return p};
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+function T(s,x,y,z,col,k=1,rot=0){if(k<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.textAlign='center';g.lineJoin='round';g.font=`${z}px "Lilita One"`;g.lineWidth=z*.2;g.strokeStyle='#1d2433';g.strokeText(s,0,z*.045+z*.33);g.strokeText(s,0,z*.33);g.fillStyle=col;g.fillText(s,0,z*.33);g.restore()}
+const spr=(n,x,y,h,r=0,k=1,f)=>{const q=F[n],w=h*q[2]/q[3];g.save();g.translate(x,y);g.rotate(r);g.scale(f?-k:k,k);g.drawImage(at,...q,-w/2,-h/2,w,h);g.restore()};
+const word=(t,a,b)=>t<a?0:t>b?1-inn((t-b)/.14):back((t-a)/.28);
+function sea(t){g.save();g.translate(-40+Math.sin(t*.8)*22,-40+t*9%1);g.fillStyle=P.sea;g.fillRect(-60,-60,W+200,H+200);g.restore();g.fillStyle='rgba(6,110,135,.5)';g.fillRect(0,0,W,H)}
+async function play(t){const q=CUT.find(q=>t<q[1])||CUT.at(-1),u=cl((t-q[0])/(q[1]-q[0])),n=Math.round((q[2]+(t-q[0])*q[3])*30),k='f'+String(n).padStart(5,'0');cache={[k]:cache[k]||await load('/src/'+k+'.jpg')};const im=cache[k];
+ const hit=[5.72,6.72,8.15,9.45,14.85].map(h=>t>=h&&t<h+.4?(1-(t-h)/.4)*(h>14?26:11):0).reduce((a,b)=>a+b),sx=Math.sin(t*90)*hit,sy=Math.cos(t*77)*hit;
+ g.save();g.translate(sx,sy);const pop=1+.025*Math.max(0,1-(t-q[0])/.18)*(q[0]>0);g.translate(HX,HY);g.scale(pop,pop);g.translate(-HX,-HY);
+ g.fillStyle='rgba(10,30,45,.35)';rr(FX,FY+18,FW,FH,58);g.fillStyle='#1d2433';rr(FX-10,FY-10,FW+20,FH+20,62);g.beginPath();g.roundRect(FX,FY,FW,FH,52);g.clip();
+ const z=mix(q[4],q[5],1-(1-u)**2);g.translate(HX,HY);g.scale(z,z);g.translate(-HX,-HY);g.drawImage(im,FX,FY,FW,FH);g.restore();
+ // the thing being named pops up big, then drops into the hole
+ for(const[n,a,b,pts,r]of[['mailbox',5.0,5.72,'+6',-.12],['car_s',6.2,6.72,'+24',.1],['pine',7.45,8.15,'+17',-.08]]){const y0=262;if(t>=a&&t<b){const d=inn((t-(b-.3))/.3);spr(n,mix(HX,HX,d),mix(y0,HY,d),300,r+d*3.2,back((t-a)/.24)*(1-d*.86))}const w=t-b;if(w>=0&&w<.44)T(pts,HX,HY-90-out(w/.6)*230,150,'#ffd21f',back(w/.2)*(1-inn((w-.3)/.14)),-.06)}
+ T('A city full of snacks',540,215,92,'#fff',word(t,.25,2.25));if(t>.4&&t<2.4)['cone','taxi_s','burger','pigeon','phone'].forEach((n,i)=>spr(n,160+i*190,340,118,Math.sin(t*5+i)*.12,back((t-.7-i*.13)/.25)*(1-inn((t-2.2)/.15))));
+ T('One tiny hole',540,240,124,'#ffd21f',word(t,2.42,4.75),-.02);T('Unstoppable!',540,235,150,'#fff',word(t,9.15,11.75),Math.sin(t*9)*.015-.02);
+ T('Uh-oh.',540,235,170,'#b6f04a',word(t,12.2,14.75),Math.sin(t*26)*.02);
+ const e=inn((t-15.1)/.42);if(e>0){g.fillStyle='#07080f';g.beginPath();g.ellipse(HX,HY,1700*e,1700*e,0,0,7);g.fill()}}
+// end card: the poster scene, moving
+function end(t){const u=t-15.52;sea(t);g.save();g.translate(540,1065);
+ const rx=455,ry=rx*.66;g.fillStyle='rgba(255,255,255,.7)';rr(-776,-332,2200,2000,120);g.fillStyle=P.sand;rr(-760,-318,2200,2000,110);g.fillStyle='#c9ccd2';rr(-686,-270,2100,1800,60);g.fillStyle=P.road;rr(-672,-258,2100,1800,50);g.fillStyle='rgba(255,255,255,.85)';for(let x=-630;x<900;x+=92)g.fillRect(x,-212,48,8);g.fillStyle='#d9dbe0';rr(-632,-160,2100,1600,70);g.fillStyle=P.walk;rr(-622,-150,2100,1600,62);
+ g.save();g.scale(1,.66);g.lineCap='round';for(const[r,a,l,o]of[[1.2,2.7,.9,.9],[1.14,3.4,.7,.6],[1.2,5.6,.7,.9],[1.13,.1,.8,.6],[1.19,1.1,.8,.9],[1.26,4.3,.4,.5]]){g.globalAlpha=o;g.strokeStyle='#ff6a2b';g.lineWidth=18;g.beginPath();g.arc(0,0,rx*r,a+t*1.5,a+l+t*1.5);g.stroke()}g.restore();g.globalAlpha=1;
+ [['brick',-470,-172,260],['clock',-358,-180,275],['office',-240,-178,290],['cinema',-88,-182,205],['pink',58,-180,265],['hotel',190,-178,288],['bank',340,-170,190],['deco',480,-172,285]].forEach(([n,x,y,h],i)=>{const k=back((u-.12-i*.05)/.35);if(k>0){const q=F[n],w=h*q[2]/q[3];g.drawImage(at,...q,x-w/2,y-20-h*k,w,h*k)}});
+ for(const[n,x,h]of[['tree',-420,100],['pine',430,112]])spr(n,x,-130-h/2,h);
+ g.save();g.scale(1,.66);g.fillStyle='rgba(20,24,40,.35)';g.beginPath();g.arc(0,26,rx*1.075,0,7);g.fill();const m=g.createLinearGradient(0,-rx,0,rx);m.addColorStop(0,'#ff9455');m.addColorStop(1,'#f4501a');g.fillStyle=m;g.beginPath();g.arc(0,0,rx*1.07,0,7);g.fill();g.beginPath();g.arc(0,0,rx,0,7);g.clip();const w=g.createLinearGradient(0,-rx,0,rx*.35);w.addColorStop(0,'#7a5648');w.addColorStop(.6,'#1c1b28');w.addColorStop(1,'#05060b');g.fillStyle=w;g.fillRect(-rx,-rx,2*rx,2*rx);g.strokeStyle='#ff6a2b';for(let i=0;i<5;i++){g.globalAlpha=.42-i*.06;g.lineWidth=12-i;g.beginPath();g.arc(0,rx*.14,rx*(.8-i*.14),i*1.7-t*2,i*1.7+2.3-t*2);g.stroke()}g.restore();
+ g.save();g.beginPath();g.rect(-3000,-3000,6000,3000);g.ellipse(0,0,rx*.995,ry*.995,0,0,7);g.clip();
+ // big things sink slowly, one after another
+ for(const[n,x,y,h,r,d]of[['gas',-285,-60,150,-.42,.15],['pine',318,-110,170,.49,.4],['bus_s',240,40,150,.5,.25],['deco',-20,40,480,.16,0],['burger',-215,110,205,-.3,.35],['police_s',165,195,105,-.45,.5],['phone',-65,205,100,-.5,.6]]){const v=u-d*.6;if(v<0)continue;spr(n,x*(1-v*.018),mix(-900,y,out(v/.55))+Math.max(0,v-.5)*13,h,r+v*.05,1,n=='bus_s')}g.restore();
+ ['hydrant','cone','cart','mailbox','bike','trash','dog','pigeon'].forEach((n,i)=>{const p=((t*.42+i/8)%1),a=i*2.4+p*5,q=(1-p)*rx*.93;spr(n,Math.cos(a)*q,Math.sin(a)*q*.66-30*(1-p),70,a*1.3,Math.min(1,p*6)*(1-p*.75)*cl(u*2))});
+ g.restore();
+ T('Black hole city',540,245,142,'#fff',back((t-15.62)/.35),-.015);T('Eat, or be eaten.',540,425,96,'#ffd21f',back((t-17.15)/.3));
+ const b=back((t-18.55)/.35);if(b>0){g.save();g.translate(540,1590);g.scale(b,b);g.fillStyle='#1d2433';rr(-490,-160,980,320,44);g.drawImage(ic,-456,-116,190,190);g.fillStyle='#fff';g.textAlign='left';g.font='66px "Lilita One"';g.fillText('Play it free',-232,-52);g.fillStyle='#ffd21f';g.font='800 40px Nunito';g.fillText('brocketdesign.github.io/games',-232,8);g.fillStyle='#d5dbe8';g.font='800 31px Nunito';g.fillText('Code on github.com/brocketdesign/games',-232,58);g.textAlign='center';g.font='800 31px Nunito';g.fillStyle='#ff9a6b';g.fillText('One prompt with Opus 5.6. Four images.',0,126);g.restore()}
+ const o=out(u/.45);if(o<1){g.fillStyle='#07080f';g.beginPath();g.rect(0,0,W,H);g.ellipse(HX,HY,1700*o,1700*o,0,0,Math.PI*2);g.fill('evenodd')}}
+window.frame=async n=>{const t=n/30;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(t<15.52){sea(t);await play(t)}else end(t);return c.toDataURL('image/jpeg',.95)};
+window.ready=(async()=>{[at,gr,ic]=await Promise.all([load(ASSETS.atlas),load(ASSETS.ground),load('/game/icon/icon.svg')]);await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('800 26px Nunito')]);P={sea:pat(4,1.1),sand:pat(5,.6),road:pat(0,.62),walk:pat(1,.62)};return document.fonts.check('80px "Lilita One"')})();
+// driven by render.cjs: ?list=0,1,2 renders those frames and posts them back
+const list=new URLSearchParams(location.search).get('list');if(list)(async()=>{try{if(!await ready)throw Error('font missing');for(const n of list.split(',')){const b=await(await fetch(await frame(+n))).blob();await fetch('/save/'+n,{method:'POST',body:b})}await fetch('/done')}catch(e){await fetch('/fail?'+encodeURIComponent(e.stack||e))}})();
+</script>
