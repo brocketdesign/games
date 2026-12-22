@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Black hole city">
+<defs>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd3e2"/><stop offset="1" stop-color="#0c8ea6"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a4a"/><stop offset="1" stop-color="#f4501a"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a40"/><stop offset=".5" stop-color="#141726"/><stop offset="1" stop-color="#05060b"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe052"/><stop offset=".72" stop-color="#ffb917"/><stop offset="1" stop-color="#8c4a12"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath>
+<clipPath id="in"><path d="M-200-300H1224V712H878A366 206 0 0 1 146 712H-200Z"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+<rect width="1024" height="1024" fill="url(#sea)"/>
+<g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" opacity=".9">
+<path d="M46 640A490 292 0 0 1 172 494"/><path d="M978 786A490 292 0 0 1 846 930"/></g>
+<g fill="none" stroke="#ff7a35" stroke-width="26" stroke-linecap="round"><path d="M850 490A490 292 0 0 1 966 610"/><path d="M178 934A490 292 0 0 1 62 806"/></g>
+<ellipse cx="512" cy="736" rx="424" ry="258" fill="#07708a"/>
+<ellipse cx="512" cy="712" rx="424" ry="258" fill="url(#rim)"/>
+<ellipse cx="512" cy="712" rx="366" ry="206" fill="url(#wall)"/>
+<path d="M250 760A262 130 0 0 0 480 862" fill="none" stroke="#ff7a35" stroke-width="14" stroke-linecap="round" opacity=".5"/>
+<g clip-path="url(#in)"><g transform="rotate(-11 512 700)">
+<rect x="364" y="176" width="296" height="760" rx="26" fill="url(#face)"/>
+<path d="M590 176h44a26 26 0 0 1 26 26v734h-70z" fill="#c26a10" opacity=".42"/>
+<path d="M392 96h240a22 22 0 0 1 21 16l24 92a22 22 0 0 1-21 28H368a22 22 0 0 1-21-28l24-92a22 22 0 0 1 21-16z" fill="#fff3bd"/>
+<path d="M412 128h200l15 62H397z" fill="#1d2433"/>
+<path d="M512 104V22" stroke="#1d2433" stroke-width="20" stroke-linecap="round"/><circle cx="512" cy="24" r="24" fill="#ff5a24"/>
+<g fill="#1d2433"><path d="M402 276h52v70h-52zM486 276h52v70h-52zM402 392h52v70h-52zM486 392h52v70h-52zM402 508h52v70h-52zM486 508h52v70h-52zM402 624h52v70h-52zM486 624h52v70h-52zM402 740h52v70h-52zM486 740h52v70h-52z"/></g>
+<g fill="#fffbe6"><path d="M486 392h52v70h-52zM402 624h52v70h-52z"/></g>
+</g></g>
+</g></svg>
