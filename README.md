@@ -5,6 +5,7 @@ Small browser games, one folder each.
 | Game | Play |
 |---|---|
 | Asteroid Grill | [Play in your browser](https://brocketdesign.github.io/games/asteroid-grill/) |
+| Heavy Cow | [Play in your browser](https://brocketdesign.github.io/games/heavy-cow/) |
 | Black hole city | [Play in your browser](https://brocketdesign.github.io/games/black-hole-city/) |
 
 The website that hosts them, UFOops, is in [platform/](platform/).

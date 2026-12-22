@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`.
 
 ## What the owner gives, what Claude does
 
@@ -60,6 +60,9 @@ Prompt for grounds:
 - Things that move need side, front and back views. Generate the right-facing side only and mirror it for left.
 - Shadows are drawn by the game, so the art must have none.
 - Look at each grid before cutting. The model does not always respect the grid: the buildings sheet came back with columns 20% wide instead of 25%. Correct the numbers in `pack.py`; don't pay for a new image.
+- Look for look-alikes too. Asked for "a three-eyed green alien", the model drew something very close to a film character. Describe our own characters instead: send a picture of Oop from `platform/static/img/` to the `edit` model.
+- Landscape layers: ask for four full-width strips on one transparent image. Drawn mirrored left and right, they repeat without a seam.
+
 ### Animation sheets
 
 Walk cycles make the biggest difference to how alive a game feels. Make the character sheet first, then:
@@ -102,15 +105,18 @@ Bugs already met once:
 
 Have the game play itself through full matches and check that it ends, restarts and shows no errors in the console. Then check speed, mouse, touch, and laptop and phone sizes. Claude can't judge sound by ear: say so, and ask the owner to listen once.
 
-Two traps:
+Traps:
 
 - The app's browser pane slows pages down while it is hidden (14 to 24 frames per second for games that really run at 60). Measure speed in a separate headless Chrome, with `--force_low_power_gpu` to get the built-in graphics.
+- Look at a narrow window (540x712, the size the recorder films) as well as phones: the score bar covered the player's ship there and nowhere else.
+- A computer player that aims at one thing can get stuck when two things sit on top of each other. Make it give up after some seconds.
 - For games about earning, let the computer player run a full game with `record.cjs --seconds 2400` and read when each thing is bought. The first Asteroid Grill numbers had a dead stretch between minutes 3 and 15 that no screenshot would have shown.
 
 ## 5. Icon and poster
 
 - **Icon:** hand-written SVG, no image generation. One idea, readable at 32 px. `promo/render.sh` makes the PNGs.
 - **Poster:** built from the game's sprites in `promo/poster.html`, not a screenshot. Portrait 2160×2700 and wide 3200×1800.
+- Put the scene in its own file with an option to leave out the words. The website covers and the end card of the ad then come from the same code.
 - The poster also sets the look of the ad: same background, lettering and colours.
 - Claims must be true. "One prompt, four images" is fine if that is what happened; credit the image model for the art.
 
@@ -150,6 +156,8 @@ If the owner does send a recording, use it, but crop the browser bar and skip an
 
 Titles are a few big words in the game's lettering. They are not subtitles of the voiceover.
 
+The bottom fifth of a Short is covered by YouTube's title and buttons: keep the address above it.
+
 **Check before delivering.** Look at frames across every cut. Give each joke time to land: the first cut went black before the viewer saw the player get eaten. Transcribe the final mix to confirm every word is clear over the music. Then ask the owner to listen once.
 
 ## 7. Delivering
@@ -174,6 +182,7 @@ The website lives in `platform/` (Rust). A new game needs no Rust code:
 
 Things that went wrong once:
 
+- The comment at the top of `games.toml` contains `[[game]]`. A script that looks for the first `[[game]]` pastes the new block into the comment; `cargo test` catches it.
 - Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.

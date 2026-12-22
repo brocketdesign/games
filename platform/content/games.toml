@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "heavy-cow"
+folder = "heavy-cow"
+name = "Heavy Cow"
+genre = "Arcade"
+tagline = "The beam is rated for 400 kg. The cow is not."
+title = "Heavy Cow: play the UFO cow abduction game free online"
+description = "Fly a small UFO and lift cows that are too heavy for your tractor beam. Pull, let go, catch them on the bounce. Free in your browser, no download."
+session = "1 minute a night"
+added = "2026-12-23"
+about = [
+  "Your tractor beam is rated for 400 kg. A cow weighs 650. Pull until the beam turns red, let go before it blows a fuse, then catch the cow on the bounce. Cows bounce. Nobody has looked into it.",
+  "You have seven nights to empty the farm, and each one ends at dawn. Roosters buy you six more seconds. The farmer throws boots. Do not beam up the tractor.",
+  "Done with quotas? Overtime has none. You keep beaming until the sun comes up or the ship falls down.",
+]
+controls = [["Mouse", "Move to fly, hold the button to beam"], ["Phone or tablet", "Hold a finger where you want the beam"], ["Keyboard", "Arrow keys to fly, hold Space to beam"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Catch a falling cow at the top of its bounce. It keeps its height, and the beam starts cool.", "The beam grabs everything inside it, so a sheep under your cow makes the load heavier.", "A boot that flies into your beam gets collected. It counts for 1 kg.", "Anything heavier than 50 kg that lands on the farmer keeps him out of the way for five seconds."]
+faq = [
+  ["Is Heavy Cow free?", "Yes. You play all seven nights in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. Hold a finger over an animal to fly there and beam, and lift your finger to let go."],
+  ["How do I lift Big Bertha?", "She weighs 1,100 kg, so one pull is never enough. Use short pulls and catch her on each bounce. Three or four usually do it."],
+]
+
+[[game]]
 slug = "black-hole-city"
 folder = "black-hole-city"
 name = "Black Hole City"
@@ -51,10 +74,6 @@ faq = [
 guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
-[[soon]]
-slug = "cow-abduction"
-name = "Heavy Cow"
-line = "The beam is rated for 400 kg. The cow is not."
 [[soon]]
 slug = "gravity-granny"
 name = "Gravity Granny"

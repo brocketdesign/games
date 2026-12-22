@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[at,st,ic]=await Promise.all([load(ASSETS.atlas),load(ASSETS.strips),load('../icon/icon.svg')]);await Promise.all([document.fonts.load('80px "Titan One"'),document.fonts.load('800 26px Figtree')]);
+const props=[['tree',-560,330],['silo',-420,300],['barn',-330,330],['pine',300,360],['house',470,320],['mill',215,330],['fence',-520,110],['fence',-345,110],['fence',330,110],['fence',505,110],['tree',700,340],['pine',-760,360]];
+const animals=[['sheep0',-330,120],['pig1',-445,125,1],['farmer2',385,190,1],['roo0',270,90,1],['bertha0',wide?640:520,235,1],['sheep1',wide?-620:-560,120]];
+if(wide)farm(g,at,st,W,H,{gy:760,s:.98,cx:clean?800:1080,t:1.3,shipY:220,shipW:470,moon:[clean?330:760,170,150],clouds:[[1450,130,120],[120,120,130]],props,animals,cow:{y:225,h:265,r:-.14}});
+else farm(g,at,st,W,H,{gy:1075,s:1.02,cx:540,t:1.3,shipY:485,shipW:470,moon:[905,380,150],clouds:[[170,420,130],[960,620,110]],props,animals,cow:{y:255,h:300,r:-.14}});
+if(!clean){if(wide){words(g,'The beam is',50,150,78,'#fff',1,0,'left');words(g,'rated for 400 kg.',50,245,78,'#fff',1,0,'left');words(g,'The cow is not.',50,365,92,'#ffc93c',1,0,'left')}
+else{words(g,'The beam is rated for 400 kg.',540,112,62,'#fff');words(g,'The cow is not.',540,232,112,'#ffc93c')}
+const bx=wide?44:40,bw=wide?640:1000,bh=124,by=H-bh-(wide?26:34);g.fillStyle='#1c1240';g.beginPath();g.roundRect(bx,by,bw,bh,30);g.fill();g.drawImage(ic,bx+16,by+14,96,96);g.textAlign='left';g.fillStyle='#fff3d6';g.font='42px "Titan One"';g.fillText('Heavy Cow',bx+132,by+56);g.font='800 25px Figtree';g.fillStyle='#ffc93c';g.fillText('Play it free at ufoops.com',bx+132,by+94);if(!wide){g.textAlign='right';g.fillStyle='#b9aee0';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+54);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+88)}}
+document.title='ready'})()</script>
