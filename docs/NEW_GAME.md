@@ -1,0 +1,144 @@
+# Making a new game
+
+One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
+
+Worked example for every step: `black-hole-city/`.
+
+## What the owner gives, what Claude does
+
+The owner gives the idea, and picks the music. Claude does the rest without being walked through it, including the ad: **don't ask the owner for a screen recording.**
+
+| Paid step | Limit per game |
+|---|---|
+| Image grids | 5 generations in total, retries included (the first game used 4) |
+| Voiceover for the ad | 1 generation |
+
+Ask before going over. Everything else is free: code, icon, poster, sound effects, filming, editing. Music is found, never generated.
+
+## Order of work
+
+1. Decide the rules, then list every object, background and character the game needs.
+2. Generate the image grids. Cut them into sprites.
+3. Build the game, with speed and sound designed in from the start.
+4. Let it play itself; fix what breaks. Measure the speed.
+5. Offer 3 or 4 music tracks; add the one the owner picks.
+6. Icon and poster, drawn in code from the game's own art.
+7. Film the game, record the voiceover, edit the ad.
+8. Commit. Push once the owner agrees, then open the public link and check it.
+
+## Folder layout
+
+```
+<game>/
+  index.html        built, one file, everything inside it
+  src/              game.html (edit this), pack.py, build.py, assets.js (made by pack.py)
+  art/              the raw image grids
+  music/            track + CREDIT.txt (title, author, licence, source link)
+  icon/             icon.svg + PNGs
+  promo/            poster.html, render.sh, bot.js, ad/
+tools/record.cjs    plays and films any game that has a promo/bot.js
+```
+
+Add the game to the table in `README.md`. The root `index.html` currently jumps straight to Black hole city: turn it into a small list when the second game arrives.
+
+## 1. Images: grids, not single pictures
+
+One generation holds 16 to 25 objects in the same style, so plan the full list before generating anything. Split by type: small props, vehicles or characters (with their directions), large things, ground textures.
+
+Model used: `openai/gpt-image-2.5/sunburst/text-to-image` on fal.ai, quality high, PNG, 2560 px wide, `background: transparent` (`opaque` for ground). Send all grids in one go.
+
+Prompt for objects. Keep the style and camera sentences **identical** in every grid, or the pieces won't look like one game:
+
+> Game sprite sheet on a fully transparent background: a strict 5 columns x 5 rows grid of 25 separate [things] for a [mood] game. Style: glossy smooth low-detail 3D render, chunky rounded toy proportions, saturated cheerful colours, soft light from the upper left. Camera identical for every sprite: straight-on front view tilted down about 40 degrees (not rotated isometric), so the front and the top are both visible. Each object is centred in its own equal square cell, fills about 75% of the cell, with wide empty transparent space around it, never touching or crossing a cell boundary. NO ground, NO base plate, NO cast shadow, NO text labels, NO grid lines.
+> Row 1: … Row 2: …
+
+Prompt for grounds:
+
+> Texture atlas for a [mood] game: a strict 3 columns x 3 rows grid of 9 equal square ground textures that touch edge to edge and fill the whole image, no gaps, no borders, no margins. Each square is a flat ground material seen from directly above, evenly lit, no shadows, no vignette, no objects, low contrast and uniform so it can tile.
+
+- Name every object row by row, with its colour.
+- Things that move need side, front and back views. Generate the right-facing side only and mirror it for left.
+- Shadows are drawn by the game, so the art must have none.
+- Look at each grid before cutting. The model does not always respect the grid: the buildings sheet came back with columns 20% wide instead of 25%. Correct the numbers in `pack.py`; don't pay for a new image.
+- `pack.py` finds each object by its outline, trims it, and packs everything into one WebP atlas plus one ground strip.
+
+## 2. The game: one file, fast from the first version
+
+The first version of Black hole city painted with the normal 2D canvas and took 50 to 65 ms a frame on a laptop with built-in graphics. The game logic took 0.4 ms. Drawing was the whole problem, and it had to be rewritten. **Start with WebGL2.**
+
+- Ground: one full-screen shader pass. Sprites: one instanced draw call from one atlas. `drawGL` in the example does both and can be copied.
+- Text and buttons are normal HTML on top of the canvas.
+- Keep a 2D canvas fallback (`?2d` forces it).
+- Lower the drawing resolution only after a warm-up, and only if many frames are late.
+- **Target: a new frame every 16.7 ms (60 per second), at laptop and phone size.** Measure it on built-in graphics, not only on a strong card.
+- Mouse, touch and arrow keys all work. Phone size works. Pause when the tab is hidden.
+- Images, music and code go inside `index.html`, so it runs from a double-click.
+- Expose `window.game` with the state, `start()`, and `auto(true)`, which hands the player to the computer opponents' logic. Testing and filming both depend on it.
+
+Bugs already met once:
+
+- A delayed "you win" timer fired inside the next match. Check that the match is still the same one before acting.
+- After switching from mouse to touch, the old mouse position kept steering. Clear one when the other starts.
+- A local variable with the same name as a shader input made textures vanish without an error.
+
+## 3. Music and sound effects
+
+- **Music:** search for free tracks that allow commercial use, CC0 first (OpenGameArt is good). Give the owner 3 or 4 links to listen to, and download only the one they pick. Write `CREDIT.txt`. Never AI-generated.
+- **Effects:** made in code with WebAudio, no files. Pitch follows size, combos rise. Limit how often a sound can repeat, and put a limiter on the output.
+- Music sits well under the effects (0.22 in the example) and dips when paused. Separate buttons for music and sound, remembered between visits.
+- Sound starts only after the first click; browsers block it before that.
+
+## 4. Testing
+
+Have the game play itself through full matches and check that it ends, restarts and shows no errors in the console. Then check speed, mouse, touch, and laptop and phone sizes. Claude can't judge sound by ear: say so, and ask the owner to listen once.
+
+## 5. Icon and poster
+
+- **Icon:** hand-written SVG, no image generation. One idea, readable at 32 px. `promo/render.sh` makes the PNGs.
+- **Poster:** built from the game's sprites in `promo/poster.html`, not a screenshot. Portrait 2160×2700 and wide 3200×1800.
+- The poster also sets the look of the ad: same background, lettering and colours.
+- Claims must be true. "One prompt, four images" is fine if that is what happened; credit the image model for the art.
+
+## 6. The video ad: Claude plays, films and edits
+
+Vertical 1080×1920, about 20 seconds, 30 frames a second. Fun, like a real mobile game ad, and not overdone.
+
+**Film.** `tools/record.cjs` plays the game in a hidden Chrome window and controls its clock, so the footage is perfectly smooth even on a slow computer, with no mouse pointer, Dock or notifications in the picture.
+
+```bash
+# 1. play a match and list its best moments (100 seconds of play takes about 8)
+node tools/record.cjs black-hole-city --seconds 100 --seed 1
+# 2. film only the moments you want (6 seconds of footage takes about 20)
+node tools/record.cjs black-hole-city --seed 1 --shots 2-4,57.5-59.5,73-75 --out <scratch folder>
+```
+
+The same seed gives the same match, so times from the first command are right in the second. Try a few seeds side by side and take the best match. Each game needs a small `promo/bot.js` (start the game, report moments). The recorder films silently: sound is added in the edit. It needs Node 22 or newer, Chrome and ffmpeg.
+
+If the owner does send a recording, use it, but crop the browser bar and skip any moment that shows their Dock, notes or notifications.
+
+**Write.** Pick the shots first, then the words, so every line matches something on screen. The shape that worked:
+
+1. Set the scene in one line. ("In a city full of snacks, one tiny hole had a dream.")
+2. Three quick things the player does, one per shot.
+3. A joke or a setback. The music stops for it.
+4. The poster comes alive: name, tagline, "Play it free in your browser", play link, GitHub link.
+
+**Voice.** `elevenlabs/tts/eleven-v4` on fal.ai, voice Brian, stability 0.4, `timestamps: true`, the whole script in one request. Directions in brackets work: `[epic movie trailer voice]`, `[excited]`, `[nervous]`, `[long pause]`. Use the returned timestamps to place cuts and pop-ups on the words.
+
+**Edit.** In `black-hole-city/promo/ad/`:
+
+- `ad.html` draws any frame of the ad: list of shots, titles, pop-ups, end card. It reads recording frames named by recording time × 30.
+- `render.cjs` renders frames in three browsers at once (660 frames in 33 seconds). Render about 20 stills and look at them before the full run; after a fix, render only the frames that changed.
+- `mix.py` lays the voice over the game's music, lowers the music under speech, and adds effects.
+- Join with ffmpeg: H.264, yuv420p, sound at -14 LUFS.
+
+Titles are a few big words in the game's lettering. They are not subtitles of the voiceover.
+
+**Check before delivering.** Look at frames across every cut. Give each joke time to land: the first cut went black before the viewer saw the player get eaten. Transcribe the final mix to confirm every word is clear over the music. Then ask the owner to listen once.
+
+## 7. Delivering
+
+- Copy the ad, posters and icon to `~/Downloads/<game>/`, where the owner looks for files.
+- Before pushing, search the new files for private details. Keep raw recordings out of the repo.
+- GitHub Pages is already on for this repo. After a push, wait a minute, open the public link, and confirm it is the new version.
+- Tell the owner to upload the video file itself to social media, not a GitHub link.

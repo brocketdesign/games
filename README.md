@@ -5,3 +5,5 @@ Small browser games, one folder each.
 | Game | Play |
 |---|---|
 | Black hole city | [Play in your browser](https://brocketdesign.github.io/games/black-hole-city/) |
+
+Making a new one: [docs/NEW_GAME.md](docs/NEW_GAME.md)
