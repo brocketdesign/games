@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Gravity Granny">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9be8"/><stop offset="1" stop-color="#ffd98a"/></linearGradient>
+<linearGradient id="fire" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffbf2e"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#sky)"/>
+<g stroke="#3b1a4a" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(20 250 520)"><path d="M150 760C120 880 190 940 250 1060 310 940 380 880 350 760Z" fill="url(#fire)"/><path d="M130 560L30 700 60 780 150 720Z" fill="#d92b2b"/><path d="M130 420H370V770H130Z" fill="#dfe6ee"/><path d="M130 420C130 260 190 160 250 100 310 160 370 260 370 420Z" fill="#e8342c"/></g>
+<path d="M330 1100V560C330 440 420 380 520 380H760C880 380 940 450 940 560V1100H330Z" fill="#2f8450"/>
+<path d="M390 1100C390 800 500 720 640 720S890 800 890 1100Z" fill="#8c3fb0"/>
+<g fill="#e3e1ea"><circle cx="440" cy="400" r="96"/><circle cx="500" cy="270" r="100"/><circle cx="640" cy="210" r="106"/><circle cx="780" cy="270" r="100"/><circle cx="840" cy="400" r="96"/></g>
+<path d="M640 270C800 270 860 370 850 520 840 680 750 770 640 770S440 680 430 520C420 370 480 270 640 270Z" fill="#f9c9a4"/></g>
+<g fill="#e3e1ea"><circle cx="500" cy="300" r="74"/><circle cx="640" cy="262" r="80"/><circle cx="780" cy="300" r="74"/></g>
+<g stroke="#3b1a4a" stroke-linecap="round"><path d="M452 392L590 440M828 392L690 440" stroke-width="36" stroke="#a9a5b8"/><g stroke-width="28"><circle cx="545" cy="520" r="84" fill="#fff"/><circle cx="735" cy="520" r="84" fill="#fff"/><path d="M628 512H652" fill="none"/></g><circle cx="572" cy="528" r="30" fill="#3b1a4a" stroke="none"/><circle cx="708" cy="528" r="30" fill="#3b1a4a" stroke="none"/><path d="M552 706C600 660 690 660 732 706" fill="none" stroke-width="28"/></g>
+</g></svg>

@@ -109,6 +109,8 @@ Have the game play itself through full matches and check that it ends, restarts 
 Traps:
 
 - The app's browser pane slows pages down while it is hidden (14 to 24 frames per second for games that really run at 60). Measure speed in a separate headless Chrome, with `--force_low_power_gpu` to get the built-in graphics.
+- To balance a game, step it without drawing (`game.step(1/60)` in a loop, with `requestAnimationFrame` switched off): 80 full matches take a few seconds. Give the pilot a `lazy` setting that forgets the button, and tune until the good pilot wins every day and the lazy one starts losing halfway through the week.
+- Things that happen in a match must run on game time, never on `setTimeout`: the first Gravity Granny card was renewed by a timer, so it never came back when the game was stepped quickly or paused.
 - Look at a narrow window (540x712, the size the recorder films) as well as phones: the score bar covered the player's ship there and nowhere else.
 - A computer player that aims at one thing can get stuck when two things sit on top of each other. Make it give up after some seconds.
 - For games about earning, let the computer player run a full game with `record.cjs --seconds 2400` and read when each thing is bought. The first Asteroid Grill numbers had a dead stretch between minutes 3 and 15 that no screenshot would have shown.
@@ -133,6 +135,8 @@ node tools/record.cjs black-hole-city --seconds 100 --seed 1
 # 2. film only the moments you want (6 seconds of footage takes about 20)
 node tools/record.cjs black-hole-city --seed 1 --shots 2-4,57.5-59.5,73-75 --out <scratch folder>
 ```
+
+For close-ups, let the bot move the game's own camera (`BOTZ` in `gravity-granny/promo/bot.js`) instead of enlarging the film: it stays sharp and changes nothing in the match.
 
 The same seed gives the same match, so times from the first command are right in the second. Try a few seeds side by side and take the best match. To choose shots cheaply, film long stretches with `--fps 2` and look at them as one contact sheet, then film only the winners at full speed. Each game needs a small `promo/bot.js` (start the game, report moments). The recorder films silently: sound is added in the edit. It needs Node 22 or newer, Chrome and ffmpeg.
 
@@ -183,6 +187,7 @@ The website lives in `platform/` (Rust). A new game needs no Rust code:
 
 Things that went wrong once:
 
+- OpenGameArt answers 403 to the automatic page reader. Its pages open normally in the app's browser, and its download links work with `curl`.
 - The comment at the top of `games.toml` contains `[[game]]`. A script that looks for the first `[[game]]` pastes the new block into the comment; `cargo test` catches it.
 - Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.

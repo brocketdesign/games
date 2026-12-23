@@ -16,6 +16,8 @@ COPY asteroid-grill/index.html asteroid-grill/
 COPY asteroid-grill/icon asteroid-grill/icon
 COPY heavy-cow/index.html heavy-cow/
 COPY heavy-cow/icon heavy-cow/icon
+COPY gravity-granny/index.html gravity-granny/
+COPY gravity-granny/icon gravity-granny/icon
 RUN for f in */index.html; do brotli -q 10 -k "$f" & gzip -9 -k "$f" & done; wait
 
 FROM debian:bookworm-slim

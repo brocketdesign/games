@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[at,st,big,ic]=await Promise.all([load(ASSETS.atlas),load(ASSETS.strips),load('../art/chars.webp'),load('../icon/icon.svg')]);await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('800 26px Figtree')]);
+if(wide)town(g,at,st,big,W,H,{gy:760,s:.95,cx:clean?800:1000,t:1.3,sun:[clean?1130:1330,400,70],clouds:[[clean?330:850,120,170],[1500,190,130],[clean?1290:90,clean?130:520,120]],props:[['tree',-560,330],['lamp',-420,250],['bush',-330,110],['lamp',clean?620:560,250],['tree',clean?-250:-250,280]],hall:clean?[330,400]:[330,420],doris:[clean?-60:-170,220],
+ birds:[['bird4',clean?1130:1420,clean?215:330,150,.3]],granny:{x:clean?730:940,y:clean?350:350,w:clean?560:520},balls:clean?[['6',1080,360,110],['22',1290,370,88],['17',420,230,80,1]]:[['6',1275,250,110],['22',1240,110,80]]});
+else town(g,at,st,big,W,H,{gy:1100,s:1.05,cx:540,t:1.3,sun:[850,640,86],clouds:[[170,420,170],[960,400,140]],props:[['tree',-500,340],['lamp',-330,260],['bush',-250,120],['lamp',480,260]],hall:[285,400],doris:[-270,240],birds:[['bird4',900,500,160,.3]],granny:{x:470,y:590,w:740},balls:[['6',985,665,112],['22',150,900,92,1],['88',95,300,92]]});
+if(!clean){if(wide){words(g,'One armchair.',50,150,84,'#fff',1,0,'left');words(g,'One rocket.',50,250,84,'#fff',1,0,'left');words(g,'Bingo',50,390,120,'#ffbf2e',1,0,'left');words(g,'starts at six.',50,490,84,'#ffbf2e',1,0,'left')}
+else{words(g,'One armchair. One rocket.',540,112,78,'#fff');words(g,'Bingo starts at six.',540,232,108,'#ffbf2e')}
+const bx=wide?44:40,bw=wide?640:1000,bh=124,by=H-bh-(wide?22:26);g.fillStyle='#3b1a4a';g.beginPath();g.roundRect(bx,by,bw,bh,30);g.fill();g.drawImage(ic,bx+16,by+14,96,96);g.textAlign='left';g.fillStyle='#fff4df';g.font='46px "Lilita One"';g.fillText('Gravity Granny',bx+132,by+58);g.font='800 25px Figtree';g.fillStyle='#ffbf2e';g.fillText('Play it free at ufoops.com',bx+132,by+96);if(!wide){g.textAlign='right';g.fillStyle='#d8c2e2';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+54);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+88)}}
+document.title='ready'})()</script>

@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "gravity-granny"
+folder = "gravity-granny"
+name = "Gravity Granny"
+genre = "Arcade"
+tagline = "One armchair. One rocket. Bingo starts at six."
+title = "Gravity Granny: play the rocket armchair game free online"
+description = "Fly a granny in a rocket armchair across town and be at bingo by six. One button, six trips and one rival called Doris. Free, no download."
+session = "1 minute a trip"
+added = "2026-12-24"
+about = [
+  "It is five o'clock. Bingo starts at six and the hall is on the other side of town. Granny has tied a rocket to her armchair. Hold to fire it, let go to fall, and try to miss the church.",
+  "She plays on the way. Gold balls carry the numbers on her card, and three in a row is BINGO: a burst of speed that goes straight through pigeons and bad weather.",
+  "Six trips, from a quiet Monday to a Saturday race against Doris, who has a mobility scooter with jets and wants the same chair. On Sunday there is no hall to reach, so she just flies until nap time.",
+]
+controls = [["Mouse", "Hold the button to fire the rocket, let go to dive"], ["Phone or tablet", "Hold a finger anywhere, lift it to dive"], ["Keyboard", "Hold Space or the up arrow"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Falling is free and makes you faster. Short burns and long dives beat hovering.", "The rocket runs on tea. A teapot fills 40% of the tank, and sitting still on the ground or a roof brews more.", "Numbers that finish a line are orange on the card. Those are worth a detour.", "Land on Doris and she stops for three seconds. Do say excuse me."]
+faq = [
+  ["Is Gravity Granny free?", "Yes. You play all six trips and the Sunday drive in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger: hold to fire the rocket, lift to dive. It works in a normal phone browser."],
+  ["How do I get three stars?", "Reach the bingo hall before 5:50 on Granny's clock, where one second is one minute. Before 5:55 is two stars, before six is one."],
+]
+
+[[game]]
 slug = "heavy-cow"
 folder = "heavy-cow"
 name = "Heavy Cow"
@@ -74,10 +97,6 @@ faq = [
 guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
-[[soon]]
-slug = "gravity-granny"
-name = "Gravity Granny"
-line = "One armchair. One rocket. Bingo starts at six."
 [[soon]]
 slug = "toast-grand-prix"
 name = "Toast Grand Prix"
