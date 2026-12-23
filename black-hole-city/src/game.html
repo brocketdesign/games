@@ -65,9 +65,9 @@ input{width:100%;height:46px;font:700 16px Nunito,sans-serif;border:3px solid va
 <script>/*ASSETS*/</script>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$('c'),F=ASSETS.frames;
+const $=i=>document.getElementById(i),F=ASSETS.frames;let cv=$('c');
 // WebGL draws everything; the 2D canvas is only a fallback for browsers without it
-const gl=/[?&]2d/.test(location.search)?null:cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}),g=gl?null:cv.getContext('2d');
+let gl=/[?&]2d/.test(location.search)?null:cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}),g=gl?null:cv.getContext('2d');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('bhc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bhc-'+k,JSON.stringify(v))}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -93,11 +93,11 @@ const BOTS=[['Gulp','#ffd21f'],['Nibbles','#35e0c2'],['Big Mo','#ff5fa2'],['Vacu
 /* ---------- images ---------- */
 const atlas=new Image,groundImg=new Image;let pat=[],ready=0;
 const G={road:0,walk:1,grass:2,brick:3,sea:4,sand:5,stone:6,meadow:7,dirt:8};
-groundImg.onload=()=>{if(gl)return boot(); // mirror each square so its edges always meet
+function patterns(){if(gl||!groundImg.naturalWidth)return; // plain canvas only: mirror each square so its edges always meet
  for(let i=0;i<9;i++){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
   for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){x.setTransform(a?-1:1,0,0,b?-1:1,a?512:0,b?512:0);x.drawImage(groundImg,i*256,0,256,256,0,0,256,256)}
-  const p=g.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(i==G.brick?.28:i==G.sea?.8:.45));pat[i]=p}
- boot()};
+  const p=g.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(i==G.brick?.28:i==G.sea?.8:.45));pat[i]=p}}
+groundImg.onload=()=>{patterns();boot()};
 atlas.onload=()=>boot();groundImg.src=ASSETS.ground;atlas.src=ASSETS.atlas;
 
 /* ---------- sound ---------- */
@@ -264,7 +264,7 @@ const keys={};let mouse=null,stick=null;
 const KD={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'){if(e.key=='Enter')$('play').click();return}if(KD[e.code]){keys[e.code]=1;mouse=null;if(mode=='play')e.preventDefault()}if((e.code=='KeyP'||e.code=='Escape')&&mode=='play'&&!over)pause(!paused);if(e.code=='KeyM')mute();if(e.code=='KeyN')toggleMusic()});
 addEventListener('keyup',e=>delete keys[e.code]);
-cv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')mouse=[e.clientX,e.clientY];else{mouse=null;stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{cv.setPointerCapture(e.pointerId)}catch{}}});
+function touch(){cv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')mouse=[e.clientX,e.clientY];else{mouse=null;stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};try{cv.setPointerCapture(e.pointerId)}catch{}}})}touch();
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse')mouse=[e.clientX,e.clientY];else if(stick&&stick.id==e.pointerId){let x=e.clientX-stick.x,y=e.clientY-stick.y,l=Math.hypot(x,y);if(l>56){stick.x+=x*(1-56/l);stick.y+=y*(1-56/l);x*=56/l;y*=56/l}stick.dx=x/56;stick.dy=y/56}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(stick&&stick.id==e.pointerId)stick=null});
 function steer(){let x=0,y=0,any=0;for(const k in keys)if(KD[k]){x+=KD[k][0];y+=KD[k][1];any=1}
@@ -369,7 +369,7 @@ void main(){o=vec4(0);
   else{over(mix(vec3(.4,.32,.29),vec3(.04,.047,.08),clamp((p.y+1.)/1.2,0.,1.)),1.);over(vec3(.02,.024,.045),smoothstep(1.02,.86,length(p-vec2(0,.26))));
    for(int i=0;i<4;i++){float f=float(i);over(c,arc(p-vec2(0,.16),.72-f*.16,.015,-t*(1.+f*.3)+f*1.7,2.1,aa)*(.32-f*.06));}over(c,1.-C(L-1.));}}
  else{float a=smoothstep(.5,.4,length(q))*B.w;o=vec4(E.rgb*a,a);}}`;
-function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'c');['a','b','u','e'].forEach((n,i)=>gl.bindAttribLocation(p,i+1,n));gl.linkProgram(p);return p}
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'c');['a','b','u','e'].forEach((n,i)=>gl.bindAttribLocation(p,i+1,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'graphics context lost');return p}
 function initGL(){GP=prog(VG,FG);SP=prog(VS,FS);const U=(p,n)=>gl.getUniformLocation(p,n);UG={view:U(GP,'view'),kind:U(GP,'kind'),t:U(GP,'t'),tex:U(GP,'tex')};US={view:U(SP,'view'),tex:U(SP,'tex')};
  const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
  const quad=()=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v};
@@ -381,7 +381,12 @@ function initGL(){GP=prog(VG,FG);SP=prog(VS,FS);const U=(p,n)=>gl.getUniformLoca
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<9;i++){x.drawImage(groundImg,i*256,0,256,256,0,0,256,256);gl.texSubImage3D(TA,0,0,0,i,256,256,1,gl.RGBA,gl.UNSIGNED_BYTE,c)}
  gl.generateMipmap(TA);gl.texParameteri(TA,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(TA,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(TA,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
-if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',initGL)}
+// iPhones before iOS 16 have no roundRect
+CanvasRenderingContext2D.prototype.roundRect||=function(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+// Some phones offer WebGL2 and then refuse or drop it: carry on with the plain canvas. It needs a new canvas, one that never had WebGL.
+function plain(why){if(!gl)return;console.warn('WebGL off:',why);gl=null;const n=cv.cloneNode();cv.replaceWith(n);cv=n;g=cv.getContext('2d');touch();size();patterns()}
+function tryGL(){if(gl)try{initGL()}catch(e){plain(e)}}
+if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(gl&&gl.isContextLost())plain('context lost')},1500)});cv.addEventListener('webglcontextrestored',tryGL)}
 function put(x,y,w,h,rot,flip,kind,al,u0,u1,u2,u3,e0,e1,e2,e3){if(count>=MAXI)return;let i=count++*ST;data[i++]=x;data[i++]=y;data[i++]=w;data[i++]=h;data[i++]=rot;data[i++]=flip;data[i++]=kind;data[i++]=al;data[i++]=u0;data[i++]=u1;data[i++]=u2;data[i++]=u3;data[i++]=e0;data[i++]=e1;data[i++]=e2;data[i]=e3}
 const RGB={};const rgb=c=>RGB[c]||(RGB[c]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255));
 const seen=[],byKey=(a,b)=>a.key-b.key;
@@ -445,6 +450,6 @@ $('play').onclick=()=>start(true);$('solo').onclick=()=>start(false);$('again').
 for(const b of document.querySelectorAll('button'))if(!['play','solo','again','mute','tune'].includes(b.id))b.addEventListener('click',()=>{audio();SFX.click()});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac?.suspend()}else ac?.resume()});
 let last=0;function frame(t){const gap=t-last;last=t;watch(gap);let dt=Math.min(.1,gap/1000||0);if(!paused&&!over)while(dt>0){step(Math.min(dt,.034));dt-=.034}else if(over)camera(Math.min(dt,.05));draw();soundscape();if(mode=='play'&&t-hudT>200){hudT=t;hud()}requestAnimationFrame(frame)}
-function boot(){if(++ready<2)return;if(gl)initGL();menu();window.game={gl,get audio(){return{ac,song,level:song?.gain.value}},get quality(){return quality},SFX,wire,step,draw,hud,start,get s(){return{holes,me,ents,time,over,eaten,total,tier,cam,paused}},auto(v){Object.assign(me,{bot:v,skill:1,pace:1})}};requestAnimationFrame(frame)}
+function boot(){if(++ready<2)return;tryGL();menu();window.game={get gl(){return gl},get audio(){return{ac,song,level:song?.gain.value}},get quality(){return quality},SFX,wire,step,draw,hud,start,get s(){return{holes,me,ents,time,over,eaten,total,tier,cam,paused}},auto(v){Object.assign(me,{bot:v,skill:1,pace:1})}};requestAnimationFrame(frame)}
 }
 </script></body></html>

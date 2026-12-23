@@ -91,7 +91,7 @@ The first version of Black hole city painted with the normal 2D canvas and took 
 Bugs already met once:
 
 - A delayed "you win" timer fired inside the next match. Check that the match is still the same one before acting.
-- On an iPhone 8, Heavy Cow stopped at a menu with empty buttons: the graphics setup most likely failed there, and the menu was only filled in after it. Fill in the menu first, and if WebGL fails or its context is lost, switch to the 2D canvas (`plain` in `heavy-cow/src/game.html`). Test it by making `getShaderParameter` return null.
+- On an iPhone 8, Heavy Cow stopped at a menu with empty buttons: the graphics setup most likely failed there, and the menu was only filled in after it. Fill in the menu first, and if WebGL fails or its context is lost, switch to the 2D canvas (`plain` in `heavy-cow/src/game.html`). Test it by making `getShaderParameter` return null. iPhones before iOS 16 also lack `roundRect` on the canvas: `black-hole-city/` has a stand-in.
 - After switching from mouse to touch, the old mouse position kept steering. Clear one when the other starts.
 - A local variable with the same name as a shader input made textures vanish without an error.
 
