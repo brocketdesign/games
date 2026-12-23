@@ -66,8 +66,8 @@ h1{font-size:clamp(42px,12vw,62px);line-height:.95;margin:0 0 8px;color:var(--re
 <script>/*ASSETS*/</script>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$('c'),F=ASSETS.frames;
-const gl=/[?&]2d/.test(location.search)?null:cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}),g=gl?null:cv.getContext('2d');
+const $=i=>document.getElementById(i),F=ASSETS.frames;let cv=$('c');
+let gl=/[?&]2d/.test(location.search)?null:cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}),g=gl?null:cv.getContext('2d');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('hc-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hc-'+k,JSON.stringify(v))}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;
@@ -220,10 +220,9 @@ const keys={};let ptr=null,auto=null; // ptr: {x, down, touch}
 const KD={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1},KB={Space:1,ArrowDown:1,KeyS:1};
 addEventListener('keydown',e=>{if(KD[e.code]||KB[e.code]){if(mode=='play'&&!paused&&!over){keys[e.code]=1;ptr=null;e.preventDefault()}}if((e.code=='KeyP'||e.code=='Escape')&&mode=='play'&&!over)pause(!paused);if(e.code=='KeyM')mute();if(e.code=='KeyN')toggleMusic()});
 addEventListener('keyup',e=>delete keys[e.code]);
-cv.addEventListener('pointerdown',e=>{if(e.button)return;ptr={x:e.clientX,down:true,touch:e.pointerType!='mouse',id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch{}});
+function touch(){cv.addEventListener('pointerdown',e=>{if(e.button)return;ptr={x:e.clientX,down:true,touch:e.pointerType!='mouse',id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch{}});cv.addEventListener('contextmenu',e=>e.preventDefault())}touch();
 addEventListener('pointermove',e=>{if(ptr&&ptr.down&&ptr.id==e.pointerId)ptr.x=e.clientX;else if(e.pointerType=='mouse'&&!(ptr&&ptr.down))ptr={x:e.clientX,down:false}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(ptr&&ptr.id==e.pointerId){if(ptr.touch)ptr=null;else ptr.down=false}});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
 function steer(){let d=0,b=false,k=false;for(const c in keys){if(KD[c]){d+=KD[c];k=true}if(KB[c]){b=true;k=true}}
  if(ptr&&!k){ship.tx=clamp((ptr.x-vw/2)/cam.z+cam.x,60,W-60);ship.hold=ptr.down}else{ship.tx=d?ship.x+d*160:null;ship.hold=b;if(b&&!ship.on&&ship.alt<HI+60&&ship.blown<=0&&!over)ship.on=true}}
 // the computer pilot: used on the menu, for testing and for filming
@@ -298,7 +297,7 @@ void main(){
  else if(B.z<2.5){float y=q.y+.5,w=mix(.3,.87,y),d=abs(q.x*2.)/w;float a=smoothstep(1.,.8,d)*(.55+.45*d*d);float r=fract(y*5.+t*1.6);a*=.74+.22*sin(r*6.283)+.06*sin(t*13.);a*=smoothstep(1.,.93,y)*.35+.65;o=vec4(E.rgb*a*B.w,a*B.w*.35);}
  else if(B.z<3.5){float a=smoothstep(1.,0.,length(q)*2.);o=vec4(E.rgb*a*a*B.w,0);}
  else{float a=smoothstep(.5,.38,length(q))*B.w;o=vec4(E.rgb*a,a);}}`;
-function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'c');['a','b','u','e'].forEach((n,i)=>gl.bindAttribLocation(p,i+1,n));gl.linkProgram(p);return p}
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'c');['a','b','u','e'].forEach((n,i)=>gl.bindAttribLocation(p,i+1,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'graphics context lost');return p}
 function initGL(){GP=prog(VG,FG);SP=prog(VS,FS);const U=(p,n)=>gl.getUniformLocation(p,n);UG={};for(const n of['view','tint','t','d','wide','lay','moon','tex'])UG[n]=U(GP,n);US={view:U(SP,'view'),tex:U(SP,'tex'),t:U(SP,'t')};
  const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
  const quad=()=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v};
@@ -309,7 +308,10 @@ function initGL(){GP=prog(VG,FG);SP=prog(VS,FS);const U=(p,n)=>gl.getUniformLoca
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(TA,gl.createTexture());gl.texStorage3D(TA,4,gl.RGBA8,3072,LH,4);const c=document.createElement('canvas');c.width=3072;c.height=LH;const x=c.getContext('2d');
  for(let i=0;i<4;i++){x.clearRect(0,0,3072,LH);x.drawImage(strips,0,i*LH,3072,LH,0,0,3072,LH);gl.texSubImage3D(TA,0,0,0,i,3072,LH,1,gl.RGBA,gl.UNSIGNED_BYTE,c)}
  gl.generateMipmap(TA);P(TA,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);P(TA,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);P(TA,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
-if(gl){cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',initGL)}
+// Some phones offer WebGL2 and then refuse or drop it: carry on with the plain canvas. It needs a new canvas, one that never had WebGL.
+function plain(why){if(!gl)return;console.warn('WebGL off:',why);gl=null;const n=cv.cloneNode();cv.replaceWith(n);cv=n;g=cv.getContext('2d');touch();size()}
+function tryGL(){if(gl)try{initGL()}catch(e){plain(e)}}
+if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(gl&&gl.isContextLost())plain('context lost')},1500)});cv.addEventListener('webglcontextrestored',tryGL)}
 function putGL(kind,x,y,w,h,rot,flip,al,spr,r=1,gg=1,b=1,e=0){if(cnt>=MAXI)return;let i=cnt++*ST;const f=spr?F[spr]:null,A=atlas.width,H=atlas.height;data[i++]=x;data[i++]=y;data[i++]=w;data[i++]=h;data[i++]=rot;data[i++]=flip;data[i++]=kind;data[i++]=al;if(f){data[i++]=f[0]/A;data[i++]=f[1]/H;data[i++]=f[2]/A;data[i++]=f[3]/H}else i+=4;data[i++]=r;data[i++]=gg;data[i++]=b;data[i]=e}
 const MOON=()=>[.8,Math.min(500,(cam.gy/cam.z)*.72)];
 function drawGL(){if(gl.isContextLost())return;const z=cam.z,sx=shake>.3?rnd(-shake,shake):0,sy=shake>.3?rnd(-shake,shake):0,cx=cam.x+sx,top=cam.gy/z+sy,w=vw/z,h=vh/z,m=MOON();
@@ -359,6 +361,7 @@ function mute(){muted=!muted;store.set('muted',muted);audio();if(bus)bus.gain.va
 $('play').onclick=()=>start(sel);$('extra').onclick=()=>start(7);$('back').onclick=$('quit').onclick=()=>{ship.id=(ship.id||0)+1;menu();audio();SFX.click()};$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);$('mute').onclick=mute;$('tune').onclick=toggleMusic;tune();
 addEventListener('blur',()=>{for(const k in keys)delete keys[k];if(ptr)ptr.down=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac?.suspend()}else ac?.resume()});
 let last=0,hudT=0;function frame(t){const gap=t-last;last=t;watch(gap);let dt=Math.min(.1,gap/1000||0);if(!paused)while(dt>1e-4){const d=Math.min(dt,.0167);step(d);dt-=d}draw();soundscape();if(mode=='play'&&t-hudT>120){hudT=t;hud()}requestAnimationFrame(frame)}
-function boot(){if(++ready<2)return;scenery();if(gl)initGL();menu();window.game={gl,SFX,wire,step,draw,start,menu,say,NIGHTS,T,ship,get quality(){return quality},get audio(){return{ac,song,level:song?.gain.value}},get s(){return{mode,items,time,over,kg,count,dents,load,night,cam,paused,big,stars:stars(kg),dawn}},auto(v){auto=v?(typeof v=='object'?v:{cut:.78}):null;aim=null}};requestAnimationFrame(frame)}
+function boot(){if(++ready<2)return;tryGL();window.game={get gl(){return gl},SFX,wire,step,draw,start,menu,say,NIGHTS,T,ship,get quality(){return quality},get audio(){return{ac,song,level:song?.gain.value}},get s(){return{mode,items,time,over,kg,count,dents,load,night,cam,paused,big,stars:stars(kg),dawn}},auto(v){auto=v?(typeof v=='object'?v:{cut:.78}):null;aim=null}};requestAnimationFrame(frame)}
+scenery();menu(); // the menu never waits for the pictures or the graphics card
 }
 </script></body></html>
