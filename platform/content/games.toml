@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "goose-boss"
+folder = "goose-boss"
+name = "Goose Boss"
+genre = "Arcade"
+tagline = "You are the goose. The village had it coming."
+title = "Goose Boss: play the boss fight where you are the boss"
+description = "Be the final boss, who is a goose. Pull back, let go and bowl a whole village over, brooms and all. Six grudges, free in your browser, no download."
+session = "A minute or less a grudge"
+added = "2026-12-25"
+about = [
+  "This is a boss fight and you are the boss. The health bar at the top is yours. The people climbing over the fence with brooms, nets and dustbin lids think they are the heroes.",
+  "Pull back and let go, and the goose charges. Everything you hit flies into everything behind it. Four villagers in one charge is a strike, and the pond counts too.",
+  "You have six grudges to settle, from the sign on the lawn to the mayor himself. Drop to 40 health and phase two begins. After that there is an endless one, for geese who cannot let go.",
+]
+controls = [["Mouse", "Hold, pull back and let go to charge. Click to honk"], ["Phone or tablet", "Drag back and lift your finger to charge. Tap to honk"], ["Keyboard", "Arrows to aim, hold and release Space to charge, H to honk"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Time slows down while you aim. Use it to look at where the dots end.", "A baguette hurts when you stand still. Charge into it and it is lunch: 6 health.", "The constable's lid stops you from the front. Honk to make him drop it, or bounce off the fence and hit him from behind.", "Wheelbarrows run over their own friends. Stand behind a crowd and wait."]
+faq = [
+  ["Is Goose Boss free?", "Yes. You play all six grudges and the endless one in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger: drag back anywhere on the screen, let go to charge, tap to honk."],
+  ["How do I get three stars?", "Finish a grudge with 70 health or more. 40 or more is two stars, anything above zero is one."],
+]
+
+[[game]]
 slug = "toast-grand-prix"
 folder = "toast-grand-prix"
 name = "Toast Grand Prix"
@@ -120,10 +143,6 @@ faq = [
 guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
-[[soon]]
-slug = "goose-boss"
-name = "Goose Boss"
-line = "You are the goose. The village had it coming."
 [[soon]]
 slug = "duck-court"
 name = "Duck Court"

@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`.
 
 ## What the owner gives, what Claude does
 
@@ -124,6 +124,7 @@ Traps:
 - Things that happen in a match must run on game time, never on `setTimeout`: the first Gravity Granny card was renewed by a timer, so it never came back when the game was stepped quickly or paused.
 - Look at a narrow window (540x712, the size the recorder films) as well as phones: the score bar covered the player's ship there and nowhere else.
 - A computer player that aims at one thing can get stuck when two things sit on top of each other. Make it give up after some seconds.
+- Three pilots (careful, average, careless) over all levels at laptop and phone size show the whole difficulty curve in ten seconds. The first Goose Boss was won 100% of the time by the careless one, and no screenshot showed it.
 - For games about earning, let the computer player run a full game with `record.cjs --seconds 2400` and read when each thing is bought. The first Asteroid Grill numbers had a dead stretch between minutes 3 and 15 that no screenshot would have shown.
 
 ## 5. Icon and poster
@@ -198,6 +199,7 @@ The website lives in `platform/` (Rust). A new game needs no Rust code:
 
 Things that went wrong once:
 
+- Poster lists like `[sprite, x, y, height, flip, turn]` must not get their index added at the end: a short list shifts, the numbers become NaN, and the canvas draws nothing without an error. Put the index first.
 - The disk filled up in the middle of an ad: every hidden Chrome left its profile folder behind. `tools/record.cjs` and `toast-grand-prix/promo/ad/render.cjs` now remove theirs; copy that render script, not an older one.
 - `promo/scene.js` and `ad.html` share names with the game's model file. A second `const HX` stops the whole script without a message in the renderer: run `node --check` on all scripts joined together.
 - A cut-off download still plays. Compare the size of a music file with the size on its page.

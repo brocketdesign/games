@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Goose Boss">
+<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#a55be0"/><stop offset="1" stop-color="#4a1c7c"/></radialGradient>
+<linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#f5a300"/></linearGradient>
+<linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa22e"/><stop offset="1" stop-color="#f26a0c"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="#fff" opacity=".1"><path d="M512 520L300-100H420ZM512 520L604-100H724ZM512 520L1100 60V200ZM512 520L-80 60V200ZM512 520L1100 560V720ZM512 520L-80 560V720Z"/></g>
+<g stroke="#2b1640" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<path d="M150 1100C160 900 300 820 512 820S864 900 874 1100Z" fill="#7a35b8"/>
+<path d="M318 1100V560H706V1100Z" fill="#fff"/>
+<path d="M512 270C700 270 800 400 790 560 782 720 670 820 512 820S242 720 234 560C224 400 324 270 512 270Z" fill="#fff"/>
+<path d="M318 312L262 92 408 190 500 40 602 184 744 76 706 312C600 262 420 262 318 312Z" fill="url(#au)"/>
+<circle cx="390" cy="500" r="92" fill="#fff"/><circle cx="634" cy="500" r="92" fill="#fff"/></g>
+<circle cx="418" cy="516" r="38" fill="#2b1640"/><circle cx="606" cy="516" r="38" fill="#2b1640"/><circle cx="430" cy="502" r="12" fill="#fff"/><circle cx="618" cy="502" r="12" fill="#fff"/>
+<path d="M262 372L486 462M762 372L538 462" stroke="#2b1640" stroke-width="66" stroke-linecap="round"/>
+<g stroke="#2b1640" stroke-width="30" stroke-linejoin="round"><path d="M352 640C400 560 624 560 672 640 690 700 600 780 512 780S334 700 352 640Z" fill="url(#bk)"/><path d="M362 662C440 700 584 700 662 662" fill="none" stroke-linecap="round"/></g>
+</g></svg>

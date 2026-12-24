@@ -1,0 +1,33 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@800&display=block"><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/game/src/assets.js"></script><script src="/game/promo/scene.js"></script><script>
+// 9:16 game ad, 22.2 s at 30 fps. frame(n) draws frame n; render.cjs saves them.
+const W=1080,H=1920,g=c.getContext('2d'),load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('no '+s));i.src=s});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),out=x=>1-(1-cl(x))**3,inn=x=>cl(x)**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},mix=(a,b,t)=>a+(b-a)*t;
+let im,ic,cache={};const OPEN=4.55,EAT=[10.95,12.75],END=16.5;
+// start, end, folder, that folder's first second, from second, to second, zoom from, zoom to, zoom centre x and y
+const CUT=[[OPEN,7.2,'strike/shot1',7,7.25,9.9,1.1,1,.3,.5],[7.2,8.45,'rage/shot1',2.4,2.45,3.6,1.05,1.15,.45,.45],[8.45,9.65,'rage/shot2',8.2,8.35,9.55,1.05,1.15,.4,.5],[9.65,EAT[0],'bread/shot1',5,5.25,6.55,1.02,1.12,.45,.55],[EAT[1],15.05,'rage/shot1',2.4,3.7,6,1.02,1.15,.35,.5],[15.05,END,'z1/shot1',11.9,12.25,13.7,1,1.1,.4,.5]];
+const FX=40,FY=470,FW=1000,FH=1318,HX=540,HY=FY+FH/2;
+const T=(s,x,y,z,c,k=1,r=0)=>words(g,s,x,y+z*.36,z,c,k,r),word=(t,a,b)=>t<a?0:t>b?1-inn((t-b)/.14):back((t-a)/.26);
+function rays(t,a,b){const s=g.createRadialGradient(540,900,0,540,900,1200);s.addColorStop(0,a);s.addColorStop(1,b);g.fillStyle=s;g.fillRect(0,0,W,H);g.save();g.translate(540,900);g.rotate(t*.12);g.fillStyle='rgba(255,226,140,.12)';for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(-230,-1700);g.lineTo(230,-1700);g.fill()}g.restore()}
+const FOLK=[['broom2',160,1420,250],['cop1',360,1480,250],['mayor3',610,1500,320],['baker2',820,1430,250,1],['cart3',930,1560,250,1]];
+function open(t){const up=out((t-2.75)/1.1);village(g,im,W,H,{gy:1130,s:1.25,cx:540,bh:820,t,rise:t<2.75?0:up,folk:t<2.7?[['broom'+(t*5&1),mix(-60,420,t/2.7),1400,250],['baker'+((t*5+1)&1),mix(1120,700,t/2.7),1470,260,1]]:[['broom5',mix(420,-200,(t-2.9)/1.5),1400,250,1],['baker5',mix(700,1300,(t-3)/1.5),1470,260]]});
+ T('Every village',540,130,140,'#fff',word(t,.15,2.3),-.01);T('has a final boss',540,300,130,'#fff',word(t,1.0,2.3),.01);
+ T('This one',540,130,140,'#fff',word(t,2.6,4.4));T('is a goose.',540,310,176,'#ffc02e',word(t,3.72,4.4),-.02)}
+async function play(t){rays(t,'#8a3fc4','#3a1668');const q=CUT.find(q=>t>=q[0]&&t<q[1])||CUT.at(-1),u=cl((t-q[0])/(q[1]-q[0])),n=Math.round((mix(q[4],q[5],u)-q[3])*30),k=q[2]+'/f'+String(n).padStart(5,'0');cache={[k]:cache[k]||await load('/src/'+k+'.jpg')};
+ const hit=[6.2,8.25,12.85,14.5,15.4].map(h=>t>=h&&t<h+.4?(1-(t-h)/.4)*17:0).reduce((a,b)=>a+b),pop=1+.03*Math.max(0,1-(t-q[0])/.18);
+ g.save();g.translate(Math.sin(t*90)*hit,Math.cos(t*77)*hit);g.translate(HX,HY);g.scale(pop,pop);g.translate(-HX,-HY);g.fillStyle='#2b1640';g.beginPath();g.roundRect(FX-12,FY-12,FW+24,FH+24,62);g.fill();g.beginPath();g.roundRect(FX,FY,FW,FH,52);g.clip();
+ const z=mix(q[6],q[7],1-(1-u)**2),cx=FX+FW*q[8],cy=FY+FH*q[9];g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy);g.drawImage(cache[k],FX,FY,FW,FH);g.restore();
+ T('Pull back.',540,130,140,'#fff',word(t,4.62,6.15),-.01);T('Let go.',540,310,170,'#fff',word(t,5.5,6.15),.01);T('STRIKE!',540,225,250,'#ffc02e',t<6.4?0:word(t,6.4,7.05)*(1+.04*Math.sin(t*18)),-.03);
+ T('They brought',540,125,120,'#fff',word(t,7.3,10.85));T('brooms',540,295,200,'#ffc02e',word(t,7.75,8.35),-.02);T('nets',540,295,200,'#ffc02e',word(t,8.98,9.55),.02);T('bread',540,295,200,'#ffc02e',word(t,10.18,10.85),-.02);
+ T('Now he\u2019s',540,130,140,'#fff',word(t,13.3,14.95));T('ANGRY',540,310,220,'#ff5a3c',t<13.75?0:word(t,13.75,14.95)*(1+.03*Math.sin(t*40)),-.02);
+ if(t>15.05)T('Honk.',540,225,240,'#ffc02e',word(t,15.2,16.3),-.03)}
+function eat(t){const u=t-EAT[0];rays(t,'#ffd98a','#f08a3a');const f=ASSETS.raw.goose.eat,h=1050*(1+.012*Math.sin(t*22)),w=h*f[2]/f[3]*(1-.012*Math.sin(t*22));g.save();g.translate(540,1560+mix(700,0,back(u/.35)));g.drawImage(im.goose,...f,-w/2,-h,w,h);g.restore();
+ T('Bread',540,150,190,'#fff',word(t,11.32,12.62),-.01);T('was a mistake.',540,340,136,'#ffc02e',word(t,11.75,12.62),.01)}
+function end(t){const u=t-END,k=i=>back((u-.35-i*.07)/.3);village(g,im,W,H,{gy:990,s:1.2,cx:540,bh:700,t,rise:out(u/.6),k,folk:[...FOLK.slice(0,5).map(f=>[f[0],f[1],f[2]-275,f[3]*.88,f[4]]),['cop4',130,480,190,0,.3],['baker4',955,520,190,1,-.3]]});
+ T('Goose Boss',540,170,205,'#fff',back((t-16.92)/.3),-.02);
+ const a=back((t-18.3)/.3);if(a>0){g.save();g.translate(540,1420);g.scale(a,a);g.fillStyle='#2b1640';g.beginPath();g.roundRect(-500,-160,1000,325,48);g.fill();g.drawImage(ic,-470,-140,130,130);g.textAlign='left';g.fillStyle='#fff6e2';g.font='82px "Lilita One"';g.fillText('Play it free at',-310,-48);g.restore();T('ufoops.com',540,1498,158,'#ffc02e',back((t-19.6)/.3))}}
+function iris(o){if(o<1){g.fillStyle='#2b1640';g.beginPath();g.rect(0,0,W,H);g.arc(HX,HY,1700*Math.max(0,o),0,Math.PI*2);g.fill('evenodd')}}
+window.frame=async n=>{const t=n/30;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(t<OPEN)open(t);else if(t>=EAT[0]&&t<EAT[1])eat(t);else if(t<END)await play(t);else end(t);if(t>END-.25)iris(t<END?1-inn((t-END+.25)/.25):out((t-END)/.4));return c.toDataURL('image/jpeg',.95)};
+window.ready=(async()=>{const[goose,vil,things]=await Promise.all(['goose','village','things'].map(n=>load('/game/art/'+n+'.webp')));im={goose,village:vil,things};ic=await load('/game/icon/icon.svg');await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('800 26px Figtree')]);return document.fonts.check('80px "Lilita One"')})();
+const list=new URLSearchParams(location.search).get('list');if(list)(async()=>{try{if(!await ready)throw Error('font missing');for(const n of list.split(',')){const b=await(await fetch(await frame(+n))).blob();await fetch('/save/'+n,{method:'POST',body:b})}await fetch('/done')}catch(e){await fetch('/fail?'+encodeURIComponent(e.stack||e))}})();
+</script>

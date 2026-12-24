@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[goose,vil,things,ic]=await Promise.all(['../art/goose.webp','../art/village.webp','../art/things.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('800 26px Figtree')]);const im={goose,village:vil,things};
+if(wide){const x=clean?0:250;village(g,im,W,H,{gy:clean?590:640,s:.92,cx:800+x,bh:clean?600:570,t:1.3,off:clean?0:2,folk:[['broom2',520+x,800,185],['cop1',690+x,845,190],['baker3',830+x,770,175],['cart3',1080+x,850,180,1],['fisher2',1010+x,745,170,1],...(clean?[['mayor3',300,860,225],['broom3',1300,800,180,1],['cop4',330,300,165,0,.3],['baker4',1290,250,160,1,-.3],['fisher4',1180,450,130]]:[['cop4',760,250,150,0,.3],['baker4',1470,240,140,1,-.3]])]})}
+else village(g,im,W,H,{gy:890,s:1.1,cx:540,bh:640,t:1.3,folk:[['broom2',150,1115,215],['cop1',330,1150,215],['mayor3',560,1165,270],['baker2',770,1120,215,1],['cart3',940,1175,215,1],['cop4',130,510,190,0,.3],['baker4',960,600,190,1,-.3]]});
+if(!clean){if(wide){words(g,'Every village',50,120,86,'#fff',1,0,'left');words(g,'has a final boss.',50,215,86,'#fff',1,0,'left');words(g,'This one',50,335,104,'#ffc02e',1,0,'left');words(g,'is a goose.',50,440,104,'#ffc02e',1,0,'left')}
+else{words(g,'Every village has a final boss.',540,100,70,'#fff');words(g,'This one is a goose.',540,212,104,'#ffc02e')}
+const bx=wide?44:40,bw=wide?640:1000,bh=124,by=H-bh-(wide?22:26);g.fillStyle='#2b1640';g.beginPath();g.roundRect(bx,by,bw,bh,30);g.fill();g.drawImage(ic,bx+16,by+14,96,96);g.textAlign='left';g.fillStyle='#fff6e2';g.font='46px "Lilita One"';g.fillText('Goose Boss',bx+132,by+58);g.font='800 25px Figtree';g.fillStyle='#ffc02e';g.fillText('Play it free at ufoops.com',bx+132,by+96);if(!wide){g.textAlign='right';g.fillStyle='#cdb6e6';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+54);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+88)}}
+document.title='ready'})()</script>
