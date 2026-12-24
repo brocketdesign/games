@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "toast-grand-prix"
+folder = "toast-grand-prix"
+name = "Toast Grand Prix"
+genre = "Racing"
+tagline = "First one off the table is breakfast."
+title = "Toast Grand Prix: free 3D breakfast racing game online"
+description = "Race a slice of toast on cookie wheels around a breakfast table. Three laps, five rivals, butter, jam and a long way down. Free, no download."
+session = "1 minute a race"
+added = "2026-12-24"
+about = [
+  "Six breakfasts on cookie wheels race three laps around the table. You can be toast, rye, a bagel, a waffle, a crumpet or a tart with too much icing. They all drive the same, so pick the face you like.",
+  "Hold a turn and your toast starts to brown. Straighten up once it is hot and you get a burst of speed. Hold it too long and it burns, which is slower and smells.",
+  "Butter pushes you, jam holds you, and a cracker makes a decent ramp. The table has edges. Nobody put up a fence.",
+]
+controls = [["Keyboard", "Left and right arrows to steer, down to brake"], ["Mouse", "Hold the left or right side of the screen"], ["Phone or tablet", "Hold the left or right side, or both to brake"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["The browning bar turns red after about a second. That is the moment to straighten up.", "Speed carries you through jam. Hit the butter first and the puddle does nothing.", "The orange rolls back and forth across the road. Aim for where it just was.", "Start on Soft: it nudges you back towards the road near the edge. Crispy does not."]
+faq = [
+  ["Is Toast Grand Prix free?", "Yes. You play all six racers and all three levels in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. Hold the left or right side of the screen to steer. It needs a browser with WebGL 2, which most phones have."],
+  ["What happens if I fall off the table?", "You are back on the road about a second and a half later, at the place where you left it. The others don't wait."],
+]
+
+[[game]]
 slug = "gravity-granny"
 folder = "gravity-granny"
 name = "Gravity Granny"
@@ -97,10 +120,6 @@ faq = [
 guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
-[[soon]]
-slug = "toast-grand-prix"
-name = "Toast Grand Prix"
-line = "First one off the table is breakfast."
 [[soon]]
 slug = "goose-boss"
 name = "Goose Boss"

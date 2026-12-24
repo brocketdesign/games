@@ -18,6 +18,8 @@ COPY heavy-cow/index.html heavy-cow/
 COPY heavy-cow/icon heavy-cow/icon
 COPY gravity-granny/index.html gravity-granny/
 COPY gravity-granny/icon gravity-granny/icon
+COPY toast-grand-prix/index.html toast-grand-prix/
+COPY toast-grand-prix/icon toast-grand-prix/icon
 RUN for f in */index.html; do brotli -q 10 -k "$f" & gzip -9 -k "$f" & done; wait
 
 FROM debian:bookworm-slim

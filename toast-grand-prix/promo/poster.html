@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<style>@font-face{font-family:"Lilita One";src:url(../src/LilitaOne.ttf)}
+body{margin:0;overflow:hidden;font-family:"Lilita One"}canvas{position:fixed;inset:0;width:100vw;height:100vh}
+.w{position:fixed;color:#fff;-webkit-text-stroke:.2em #3b1f2b;paint-order:stroke fill;line-height:1;white-space:nowrap;text-align:center}
+#a{left:0;right:0;top:44px;font-size:92px}#b{left:0;right:0;top:146px;font-size:122px;color:#ffc93b}
+#bar{position:fixed;left:40px;right:40px;bottom:28px;height:128px;border-radius:32px;background:#3b1f2b;color:#fff6e4;display:flex;align-items:center;gap:22px;padding:0 20px;box-sizing:border-box;font-size:50px;line-height:1.1}#bar img{width:98px}#bar small{display:block;font-size:29px;color:#ffc93b}
+.wide #a,.wide #b{left:52px;right:auto;text-align:left}.wide #a{top:52px;font-size:82px}.wide #b{top:144px;font-size:108px}.wide #bar{right:auto;width:640px;bottom:26px}.clean .w,.clean #bar{display:none}</style>
+<canvas id="c"></canvas><div class="w" id="a">First off the table</div><div class="w" id="b">is breakfast.</div><div id="bar"><img src="../icon/icon.svg"><div>Toast Grand Prix<small>Play it free at ufoops.com</small></div></div>
+<script src="../src/engine.js"></script><script src="../src/models.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean');document.body.className=(wide?'wide ':'')+(clean?'clean':'');
+const cv=document.getElementById('c');cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;const get=cv.getContext.bind(cv);cv.getContext=(t,o)=>get(t,{...o,preserveDrawingBuffer:true});
+const E=new Engine(cv),P=racerParts(E);{const v=[.62,.72,.36],l=Math.hypot(...v);E.sun=v.map(x=>x/l)}
+const cars=[[0,37,-.6,.12,0,.06],[5,33.5,3.3,-.12,0,-.04],[3,32,-4.1,.2,0,.05],[1,27.5,1.2,0],[2,24.5,-2.6,.1,0,.05],[4,20,3.4,-.1]];
+document.fonts.load('80px "Lilita One"').then(()=>{picture(E,P,wide?{i:40,cars,eye:[clean?-2.2:-3.6,2.1,8.6],at:[clean?-.3:-2.7,clean?2.2:2.9,-4],fov:clean?.72:.76,crumbs:26,oranges:[[13,-7]]}:{i:40,cars,eye:[-1.8,2,9.6],at:[-.35,3.1,-4],fov:1.02,crumbs:26,oranges:[[13,-7]]});document.title='ready'})
+</script>

@@ -75,6 +75,17 @@ Walk cycles make the biggest difference to how alive a game feels. Make the char
 
 - `pack.py` finds each object by its outline, trims it, and packs everything into one WebP atlas plus one ground strip.
 
+### Or no images at all: 3D from code
+
+For racing, rolling, physics or anything that turns, build the models in code instead. `toast-grand-prix/` is the example: $0 of art, about 90 KB before music, and new angles, posters and close-ups cost nothing. Keep image grids for side views and for characters that need a lot of expression.
+
+- Copy `src/engine.js` (shapes, one sun with shadows, no library) and write new things in `src/models.js`. Faces sell it: big eyes on a plain shape are enough.
+- `solid()` collects a warning for every object that stands in the road or hangs off the table. Read `game.WARN` after moving anything.
+- The cost is pixels, not triangles. Skipping faces that point away, drawing near things first and the room last, and a cap of 1.3 million pixels took late frames from 18% to 0% on built-in graphics.
+- If parts vanish when faces are skipped, the surface directions are wrong, and so is their light. Fix `Shape.p`, don't turn skipping off.
+- There is no 2D fallback for a 3D game: show a clear message when WebGL 2 is missing.
+- The sun stands behind the racers when they drive at the camera. Give posters their own sun (`E.sun`).
+
 ## 2. The game: one file, fast from the first version
 
 The first version of Black hole city painted with the normal 2D canvas and took 50 to 65 ms a frame on a laptop with built-in graphics. The game logic took 0.4 ms. Drawing was the whole problem, and it had to be rewritten. **Start with WebGL2.**
@@ -187,6 +198,9 @@ The website lives in `platform/` (Rust). A new game needs no Rust code:
 
 Things that went wrong once:
 
+- The disk filled up in the middle of an ad: every hidden Chrome left its profile folder behind. `tools/record.cjs` and `toast-grand-prix/promo/ad/render.cjs` now remove theirs; copy that render script, not an older one.
+- `promo/scene.js` and `ad.html` share names with the game's model file. A second `const HX` stops the whole script without a message in the renderer: run `node --check` on all scripts joined together.
+- A cut-off download still plays. Compare the size of a music file with the size on its page.
 - OpenGameArt answers 403 to the automatic page reader. Its pages open normally in the app's browser, and its download links work with `curl`.
 - The comment at the top of `games.toml` contains `[[game]]`. A script that looks for the first `[[game]]` pastes the new block into the comment; `cargo test` catches it.
 - Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.

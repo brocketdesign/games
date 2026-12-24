@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Toast Grand Prix</title>
+<link rel="icon" type="image/svg+xml" href="icon/icon.svg"><link rel="apple-touch-icon" href="icon/icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Lilita One";src:url(data:font/ttf;base64,/*FONT*/)}
+:root{color-scheme:light;--ink:#3b1f2b;--cream:#fff6e4;--red:#d8343f;--gold:#ffc93b;--teal:#1f7f83}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f2d3ad;color:var(--ink);font:600 16px/1.4 system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1,h2,button,.big{font-family:"Lilita One",system-ui,sans-serif;font-weight:400}[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#tools{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
+#tools button{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--cream);cursor:pointer;display:grid;place-items:center;padding:0}
+.lab{color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;font-family:"Lilita One",system-ui,sans-serif}
+#pos{position:absolute;left:18px;top:8px;font-size:64px;line-height:1}#pos small{font-size:28px}
+#lap{position:absolute;left:18px;top:76px;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}
+#map{position:absolute;right:12px;top:66px;width:150px;height:104px;overflow:visible}
+#msg{position:absolute;left:12px;right:12px;top:24%;text-align:center;font-size:clamp(34px,8vw,76px);line-height:1;-webkit-text-stroke-width:12px;opacity:0;transition:opacity .18s}#msg.on{opacity:1}
+#heat{position:absolute;left:50%;bottom:26px;width:min(260px,60vw);transform:translateX(-50%);opacity:0;transition:opacity .15s}#heat.on{opacity:1}
+#heat div{height:16px;border-radius:10px;background:var(--cream);border:4px solid var(--ink);overflow:hidden}#heat i{display:block;height:100%;background:#e8862b;transform-origin:0 0}#heat.hot i{background:var(--red)}
+.sheet{position:fixed;inset:0;overflow:auto;display:grid;place-items:center start;padding:14px 14px 14px 6vw;pointer-events:none}
+.card{width:min(430px,100%);background:var(--cream);border-radius:24px;padding:20px 22px 22px;border:5px solid var(--ink);pointer-events:auto}
+h1{font-size:clamp(42px,12vw,62px);line-height:.92;margin:0 0 8px;color:var(--red)}h2{font-size:34px;line-height:1.05;margin:0 0 8px}.card p{margin:0 0 12px}
+#pick{display:flex;align-items:center;gap:10px;margin:0 0 4px}#pick div{flex:1;text-align:center}#pick b{display:block;font:400 25px/1.1 "Lilita One",system-ui}#pick span{font-size:14px}
+#pick button{flex:none;width:48px;height:54px;border:3px solid var(--ink);border-radius:14px;background:var(--gold);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#lev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#lev button{min-height:44px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-size:17px;cursor:pointer}#lev button[aria-pressed=true]{background:var(--gold)}
+.go{display:block;width:100%;min-height:54px;border:0;border-radius:16px;font-size:23px;background:var(--red);color:#fff;cursor:pointer;margin-top:10px;padding:8px}.go.two{background:var(--ink);color:var(--cream)}.go:hover{filter:brightness(1.1)}.go:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.tip{font-size:14px;margin:12px 0 0!important}
+#res{list-style:none;padding:0;margin:0 0 8px}#res li{display:flex;gap:10px;align-items:center;padding:5px 10px;border-radius:10px}#res li.me{background:var(--gold)}#res i{width:18px;height:18px;border-radius:6px;border:2px solid var(--ink)}#res span{flex:1}#res b,#res em{font-variant-numeric:tabular-nums;font-style:normal}
+@media(max-width:760px){.sheet{place-items:end center;padding:12px}#map{width:112px;height:78px}#pos{font-size:50px}#lap{top:62px;font-size:18px}h1{font-size:44px}}
+@media(max-height:600px){.card{padding:12px 16px 14px}h1{font-size:34px}h2{font-size:28px}.go{min-height:46px;font-size:19px;margin-top:8px}.card p{margin-bottom:8px;font-size:15px}#pick button{height:46px}#res li{padding:1px 10px}#end .card,#paused .card{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#end .card>:not(.go),#paused .card>:not(.go){grid-column:1/-1}}
+</style></head><body>
+<canvas id="c" aria-label="Toast racing around a breakfast table"></canvas>
+<div id="hud" hidden>
+ <div id="pos" class="lab"></div><div id="lap" class="lab"></div>
+ <div id="tools"><button id="tune" aria-label="Music" hidden><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16V5l10-2v11"/><circle cx="5.5" cy="16" r="2.6" fill="currentColor"/><circle cx="15.5" cy="14" r="2.6" fill="currentColor"/><path id="slash" d="M3 3l16 16"/></svg></button><button id="mute" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 8v6h4l5 4V4L7 8z" fill="currentColor" stroke-linejoin="round"/><path id="wave" d="M15.5 8a4 4 0 0 1 0 6M18 5.5a8 8 0 0 1 0 11"/></svg></button><button id="pause" aria-label="Pause"><svg width="20" height="20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button></div>
+ <svg id="map" viewBox="-80 -54 160 108" aria-hidden="true"></svg>
+ <div id="msg" class="lab" role="status"></div><div id="heat"><div><i></i></div></div>
+</div>
+<div class="sheet" id="menu"><div class="card">
+ <h1>Toast Grand Prix</h1><p>Three laps around breakfast. Hold a turn to brown your toast, then straighten up for a burst of speed. Don't fall off the table.</p>
+ <div id="pick"><button id="prev" aria-label="Previous racer"><svg width="18" height="22" fill="currentColor"><path d="M16 1v20L2 11z"/></svg></button><div><b id="rn"></b><span id="rl"></span></div><button id="nextr" aria-label="Next racer"><svg width="18" height="22" fill="currentColor"><path d="M2 1v20l14-10z"/></svg></button></div>
+ <div id="lev" role="group" aria-label="Difficulty"></div>
+ <button class="go" id="play">Race</button>
+ <p class="tip" id="how">Arrow keys or A and D to steer, Down to brake. Or hold the left or right side of the screen.</p>
+</div></div>
+<div class="sheet" id="end" hidden><div class="card"><h2 id="et"></h2><p id="es"></p><ol id="res"></ol><button class="go" id="again">Race again</button><button class="go two" id="back">Change racer</button></div></div>
+<div class="sheet" id="paused" hidden><div class="card"><h2>Paused</h2><p>The toast is going cold.</p><button class="go" id="resume">Keep racing</button><button class="go two" id="quit">Quit to menu</button></div></div>
+<div class="sheet" id="sorry" hidden><div class="card"><h2>No 3D here</h2><p>This game needs WebGL 2, and this browser has it switched off or doesn't have it. A newer browser should work.</p></div></div>
+<script>/*ENGINE*/
+/*MODELS*/</script>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('tgp-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tgp-'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- tuning ---------- */
+const LAPS=3,VMAX=27,ACC=1.25,TURN=2.25,SCRUB=.2,ROUGH=.58,PUSH=13,GRAV=30,HEAT=1.1,OVER=2.6;
+const SKILL=[.965,.95,.93,.91,.885]; // rival top speed against yours
+// how fast rivals are, how much they wait for you, how strongly the road keeps you from the edge
+const LEVEL=[{name:'Soft',k:.85,wait:.24,help:.9},{name:'Golden',k:.95,wait:.17,help:.35},{name:'Crispy',k:1,wait:.115,help:0}];
+
+/* ---------- sound, all made here ---------- */
+let ac,bus,noise,eng,engF,muted=store.get('muted',false);
+function audio(){try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();const l=ac.createDynamicsCompressor();l.threshold.value=-14;l.ratio.value=8;bus=ac.createGain();bus.gain.value=muted?0:1.5;bus.connect(l).connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=ac.createBufferSource();n.buffer=noise;n.loop=true;engF=ac.createBiquadFilter();engF.type='bandpass';engF.Q.value=1.2;eng=ac.createGain();eng.gain.value=0;n.connect(engF).connect(eng).connect(bus);n.start()}if(ac.state=='suspended')ac.resume();music()}catch(e){console.warn('no sound',e)}}
+function env(t,d,v){const a=ac.createGain(),n=ac.currentTime+t;a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(v,n+Math.min(.015,d*.2));a.gain.exponentialRampToValueAtTime(.0008,n+d);a.connect(bus);return[a,n]}
+function tone(f,t,d,v=.12,type='sine',to){if(!ac||muted)return;const[a,n]=env(t,d,v),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);o.connect(a);o.start(n);o.stop(n+d+.02)}
+function hiss(t,d,v,type,f,to,q=.8){if(!ac||muted)return;const[a,n]=env(t,d,v),b=ac.createBufferSource(),l=ac.createBiquadFilter();b.buffer=noise;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,n);if(to)l.frequency.exponentialRampToValueAtTime(to,n+d);b.connect(l).connect(a);b.start(n,rnd(1));b.stop(n+d+.02)}
+const SFX={beep(){tone(440,0,.18,.2,'triangle')},go(){tone(880,0,.45,.2,'triangle');tone(130,0,.3,.25,'sine',500)},
+ boost(p=1){tone(220*p,0,.4,.18,'sawtooth',760*p);hiss(0,.45,.2,'bandpass',700,3200)},hot(){tone(990,0,.12,.13,'triangle');tone(1320,.07,.16,.13,'triangle')},burnt(){hiss(0,.5,.22,'lowpass',2600,200);tone(200,0,.35,.14,'square',70)},
+ jam(){for(const t of[0,.08,.17])tone(190-t*400,t,.13,.22,'sine',70);hiss(0,.25,.16,'lowpass',600,150)},bump(){tone(150,0,.13,.26,'triangle',55);hiss(0,.08,.14,'lowpass',1600,300)},
+ land(){tone(95,0,.18,.28,'triangle',40);hiss(0,.14,.14,'lowpass',900,150)},jump(){tone(260,0,.35,.14,'sine',720)},fall(){tone(900,0,.9,.18,'sine',120)},lap(){[659,880,1175].forEach((f,i)=>tone(f,i*.08,.25,.14,'triangle'))},
+ win(){[523,659,784,1047,784,1047].forEach((f,i)=>{tone(f,i*.13,.34,.14,'triangle');tone(f/2,i*.13,.34,.09)})},lose(){[392,349,311,262].forEach((f,i)=>tone(f,i*.2,.35,.13,'triangle'))}};
+// the track is added by build.py from music/; without one the music button stays hidden
+// Music: "Joyfully" by MintoDog, CC0, opengameart.org/content/joyfully
+const MUSIC="/*MUSIC*/";let song,songSrc,songOn=store.get('music',true),songLoading=false;
+async function music(){if(songLoading||!MUSIC)return;songLoading=true;try{const b=atob(MUSIC),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);const buf=await ac.decodeAudioData(u.buffer),d=buf.getChannelData(0);let a=0,z=d.length-1;while(a<z&&Math.abs(d[a])<.003)a++;while(z>a&&Math.abs(d[z])<.003)z--;
+ const n=songSrc=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=a/buf.sampleRate;n.loopEnd=(z+1)/buf.sampleRate;song=ac.createGain();song.gain.value=0;n.connect(song).connect(ac.destination);n.start(0,n.loopStart)}catch(e){console.warn('music',e)}}
+const songLevel=()=>muted||!songOn?0:paused?.05:mode=='menu'||over?.14:.2;
+function tune(){$('tune').hidden=!MUSIC;$('slash').style.display=songOn?'none':'';$('tune').setAttribute('aria-label',songOn?'Turn music off':'Turn music on')}
+function toggleMusic(){songOn=!songOn;store.set('music',songOn);audio();tune()}
+const last={};function cry(k,gap=200,...a){const n=performance.now();if(n-(last[k]??-1e9)>gap){last[k]=n;SFX[k](...a)}}
+
+/* ---------- state ---------- */
+let level=clamp(store.get('level',0),0,2),mode='menu',paused=false,me=store.get('racer',0),cars=[],clock=0,count=0,over=false,overT=0,auto=null,now=0,shake=0,crumbs=[],orange={},sayT=0,steerIn=0,brakeIn=false;
+const cam={x:0,y:8,z:0,a:0,f:0};
+const ORANGE=352;
+function grid(){const order=[1,2,3,4,5].map(i=>(me+i)%6);const all=[...order,me]; // you start last
+ cars=all.map((id,g)=>{const i=TN-6-g*3.4,off=g%2?2.3:-2.3,p=spot(i,off);return{id,me:id==me,x:p.x,z:p.z,y:9+g*1.6,vy:0,a:p.a,dir:p.a,v:0,st:0,heat:0,boost:0,push:1,jam:0,spin:0,kx:0,kz:0,i:Math.floor(i),prog:i-TN,off:rnd(-1.5,1.5),lane:0,skill:id==me?1:SKILL[g]*LEVEL[level].k,out:0,safe:0,fin:0,roll:0,sq:0,nod:0,best:0,lapT:0,lap:0,ph:rnd(9)}});}
+const player=()=>cars.find(c=>c.me);
+function rank(){return[...cars].sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog)}
+
+/* ---------- step ---------- */
+function crumb(x,y,z,c,n=1,p=4,s=.28){for(let i=0;i<n;i++){if(crumbs.length>150)crumbs.shift();crumbs.push({x,y,z,vx:rnd(-p,p),vy:rnd(p*.4,p*1.5),vz:rnd(-p,p),c,s:s*rnd(.6,1.3),t:rnd(.35,.8),a:rnd(6)})}}
+const COL={toast:hex('#e2a04f'),hot:hex('#ff7a2a'),burnt:hex('#33211c'),jam:hex('#c21a48'),butter:hex('#ffe14a')};
+// where the pilot wants to go: a point ahead on the road, moved sideways for jam, butter and slower cars
+function pilot(c,dt){const lazy=c.me&&auto&&auto.lazy;let want=c.off;const at=((c.i%TN)+TN)%TN;
+ for(const j of JAMS){const d=(j.i-at+TN)%TN;if(d<34&&d>0&&Math.abs(want-j.o)<j.r+1.6)want=j.o+(j.o>0?-1:1)*(j.r+1.9)}
+ for(const p of PADS){const d=(p.i-at+TN)%TN;if(d<40&&d>0)want=p.o}
+ {const d=(ORANGE-at+TN)%TN;if(d<26&&d>0&&Math.abs(orange.o)<HALF+1)want=orange.o>0?-3.2:3.2}
+ for(const o of cars)if(o!=c&&!o.out){const g=o.prog-c.prog;if(g>0&&g<8&&o.v<c.v+1){const oo=(o.x-tp(c.i).x)*-tp(c.i).tz+(o.z-tp(c.i).z)*tp(c.i).tx;if(Math.abs(oo-want)<2.4)want=oo+(oo>0?-2.8:2.8)}}
+ c.lane+=(clamp(want,-4,4)-c.lane)*Math.min(1,dt*2.4);
+ const p=spot(c.i+7+c.v*.28,c.lane),d=wrap(Math.atan2(p.x-c.x,p.z-c.z)-c.a);let s=clamp(-d*2.9,-1,1);if(lazy)s=clamp(s+Math.sin(clock*1.3+c.ph)*lazy,-1,1);
+ return{s,b:Math.abs(d)>.75&&c.v>17}}
+function spill(c){c.out=1.5;c.boost=c.heat=c.jam=0;if(c.me){SFX.fall();say('Off the table!',1.3)}}
+function back(c){const p=spot(c.i,0);Object.assign(c,{x:p.x,z:p.z,y:5,vy:0,a:p.a,dir:p.a,v:6,out:0,safe:1.6,spin:0,kx:0,kz:0,st:0,lane:0});}
+function car(c,dt){
+ if(c.out){c.out-=dt;c.vy-=GRAV*dt;c.y+=c.vy*dt;c.x+=Math.sin(c.dir)*c.v*dt;c.z+=Math.cos(c.dir)*c.v*dt;c.nod+=dt*4;if(c.out<=0){c.nod=0;back(c)}return}
+ const racing=count<=0,ground=c.y<=c.h0+.001;let s=0,b=false;
+ if(racing){if(c.me&&!auto&&!c.fin){s=steerIn;b=brakeIn}else({s,b}=pilot(c,dt))}
+ if(c.me&&racing&&!c.fin&&LEVEL[level].help){const p=tp(c.i),q=tp(c.i+8),lat=-(c.x-p.x)*p.tz+(c.z-p.z)*p.tx,e=clamp((Math.abs(lat)-3)/3,0,1);if(e){const d=wrap(Math.atan2(q.x-c.x,q.z-c.z)-c.a);s=clamp(mix(s,clamp(-d*2.5,-1,1),e*LEVEL[level].help),-1,1)}}
+ c.st+=(s-c.st)*Math.min(1,dt*9);
+ // browning: hold a turn to warm up, let go for a push; hold far too long and it burns
+ const turning=Math.abs(c.st)>.55&&c.v>12&&ground&&!c.jam;
+ if(turning){const h=c.heat;c.heat+=dt;if(c.heat>HEAT&&h<=HEAT&&c.me)cry('hot');if(c.heat>.25&&Math.random()<dt*40)crumb(c.x-Math.sin(c.a)*1.4,.3,c.z-Math.cos(c.a)*1.4,c.heat>HEAT?COL.hot:COL.toast,1,2.5,.24);
+  if(c.heat>OVER){c.heat=0;c.v*=.72;crumb(c.x,1.5,c.z,COL.burnt,14,4);if(c.me){SFX.burnt();say('Burnt!',.8)}}}
+ else if(c.heat){if(c.heat>HEAT){c.boost=Math.max(c.boost,.55+(c.heat-HEAT)*.5);if(c.me)SFX.boost(1.15)}c.heat=0}
+ const p=tp(c.i),rx=-p.tz,rz=p.tx,lat=(c.x-p.x)*rx+(c.z-p.z)*rz,rough=Math.abs(lat)>HALF+.5&&c.y<1;
+ c.boost=Math.max(0,c.boost-dt);c.jam=Math.max(0,c.jam-dt);c.safe=Math.max(0,c.safe-dt);c.spin=Math.max(0,c.spin-dt);
+ let top=VMAX*c.skill*(1-SCRUB*Math.abs(c.st));if(!c.me||auto){}if(!c.me&&!c.fin&&racing){const g=c.prog-player().prog;top*=1-clamp(g/50,-.4,1)*LEVEL[level].wait}
+ if(c.fin)top*=.6;if(rough&&!c.boost)top*=ROUGH;if(c.jam)top*=.34;if(b)top*=.35;if(c.boost)top+=PUSH;if(!racing)top=0;
+ if(ground)c.v+=(top-c.v)*Math.min(1,dt*(top<c.v?(b||c.jam||rough?3.2:1.6):c.boost?5:ACC));
+ c.a-=c.st*TURN*Math.min(1,c.v/11)*(ground?1:.35)*dt;c.dir+=wrap(c.a-c.dir)*Math.min(1,dt*(c.boost?9:6.5));
+ c.x+=(Math.sin(c.dir)*c.v+c.kx)*dt;c.z+=(Math.cos(c.dir)*c.v+c.kz)*dt;const k=Math.exp(-dt*4);c.kx*=k;c.kz*=k;c.roll+=c.v*dt/.56;c.sq*=Math.exp(-dt*7);
+ // ramp and height
+ const q=TRACK[RAMP.i],dx=c.x-q.x,dz=c.z-q.z,al=dx*q.tx+dz*q.tz,ac_=-dx*q.tz+dz*q.tx,on=Math.abs(ac_)<3.7&&al>-3.2&&al<3,gy=on?(al+3.2)/6.2*1.7:0;
+ if(c.wasOn&&!on&&al>=3&&c.y<=1.75&&c.y>1){c.vy=c.v*.34;if(c.me)SFX.jump()}c.wasOn=on;
+ if(on&&c.y<gy-1.1){c.v*=.6;c.x-=q.tx*Math.sign(al||1)*-.2} // drove into its side
+ c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){if(c.vy<-7){c.sq=Math.min(.45,-c.vy*.03);crumb(c.x,.3,c.z,COL.toast,6,4);if(c.me){SFX.land();shake=.25}}c.y=gy;c.vy=0}c.h0=gy;
+ if(outside(c.x,c.z)>.3&&c.y<1){spill(c);return}
+ if(racing&&c.y<.5){for(const p of PADS)if(!c.fin&&(c.x-p.x)**2+(c.z-p.z)**2<6.2&&c.boost<.5){c.boost=1;crumb(c.x,.5,c.z,COL.butter,10,5);if(c.me)SFX.boost()}
+  for(const j of JAMS)if(!c.safe&&!c.boost&&(c.x-j.x)**2+(c.z-j.z)**2<(j.r+.6)**2){if(!c.jam){crumb(c.x,.5,c.z,COL.jam,12,5);if(c.me)cry('jam',500)}c.jam=.35}}
+ // solid things
+ for(const o of SOLID){const ex=c.x-o.x,ez=c.z-o.z,r=o.r+1.35,d=ex*ex+ez*ez;if(d<r*r&&c.y<3){const l=Math.sqrt(d)||1,nx=ex/l,nz=ez/l,into=-(Math.sin(c.dir)*nx+Math.cos(c.dir)*nz);c.x=o.x+nx*r;c.z=o.z+nz*r;if(into>.05){c.kx+=nx*c.v*into*.7;c.kz+=nz*c.v*into*.7;c.v*=1-.55*into;const t=Math.sin(c.a)*nz-Math.cos(c.a)*nx;c.a+=(t>0?1:-1)*-into*.18;if(c.me&&into>.25){cry('bump');shake=.2}crumb(c.x-nx,1,c.z-nz,COL.toast,4,4)}}}
+ {const ex=c.x-orange.x,ez=c.z-orange.z,l=Math.hypot(ex,ez);if(l<3.4&&c.y<3&&!c.safe){c.kx+=ex/l*16;c.kz+=ez/l*16;c.v*=.5;c.safe=.6;crumb(c.x,1.5,c.z,COL.hot,10,5);if(c.me){SFX.bump();shake=.3}}}
+ // progress: look for the nearest road point close to the last one, so nobody can skip half a lap
+ let bi=0,bd=1e9;for(let j=-14;j<=14;j++){const p=tp(c.i+j),d=(p.x-c.x)**2+(p.z-c.z)**2;if(d<bd){bd=d;bi=j}}c.i+=bi;c.prog=c.i-TN;
+ if(bd>16**2){c.lost=(c.lost||0)+dt;if(c.lost>1.2){c.lost=0;back(c)}}else c.lost=0;
+ if(racing&&c.v<2&&!c.fin){c.stuck=(c.stuck||0)+dt;if(c.stuck>2.2){c.stuck=0;back(c)}}else c.stuck=0;
+ if(racing)c.lapT+=dt;const lap=Math.floor(c.prog/TN);if(lap>c.lap){c.lap=lap;if(c.lapT<(c.best||1e9))c.best=c.lapT;c.lapT=0;
+  if(lap>=LAPS){if(!c.fin){c.fin=clock;if(c.me)finish()}}else if(c.me){SFX.lap();say(lap==LAPS-1?'Last lap!':'Lap '+(lap+1),1.2)}}
+}
+function step(dt){now+=dt;for(let i=crumbs.length;i--;){const p=crumbs[i];p.t-=dt;p.vy-=16*dt;p.x+=p.vx*dt;p.y=Math.max(.1,p.y+p.vy*dt);p.z+=p.vz*dt;if(p.t<=0)crumbs.splice(i,1)}
+ const o=Math.sin(now*.9)*8;const p=spot(ORANGE,o);orange={x:p.x,z:p.z,o,a:p.a};shake=Math.max(0,shake-dt);if(sayT>0&&(sayT-=dt)<=0)$('msg').classList.remove('on');
+ if(mode=='menu')return;
+ if(count>0){const a=Math.ceil(count);count-=dt;const b=Math.ceil(count);if(b!=a){if(b<=0){SFX.go();say('Go!',.8)}else if(b<=3){SFX.beep();say(String(b),.8)}}}else clock+=dt;
+ for(const c of cars)car(c,dt);
+ for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j];if(a.out||b.out||Math.abs(a.y-b.y)>2)continue;const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;if(l<2.8){const nx=dx/l,nz=dz/l,p=(2.8-l)/2,va=a.boost?1.6:1,vb=b.boost?1.6:1;a.x-=nx*p;a.z-=nz*p;b.x+=nx*p;b.z+=nz*p;const h=3.5;a.kx-=nx*h*vb;a.kz-=nz*h*vb;b.kx+=nx*h*va;b.kz+=nz*h*va;if(a.me||b.me)cry('bump',350)}}
+ if(over){overT+=dt;if(overT>2.2&&$('end').hidden)results()}}
+function finish(){over=true;overT=0;const r=rank().findIndex(c=>c.me)+1;r<=3?SFX.win():SFX.lose();say(r==1?'You win!':'Finished!',2)}
+
+/* ---------- picture ---------- */
+let E,world,body,wheel,ball,bits,buf;
+function build(){E=new Engine($('c'));world=worldShapes().map(s=>E.mesh(s));body=RACERS.map(r=>E.mesh(racerShape(r.id)));wheel=E.mesh(wheelShape());ball=E.mesh(orangeShape());buf=new Float32Array(150*12*11);bits=E.mesh(null,buf.byteLength)}
+const TET=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],FACE=[[0,1,2],[0,3,1],[0,2,3],[1,3,2]];
+function crumbMesh(){let k=0;for(const p of crumbs){const c=Math.cos(p.a+p.t*9),s=Math.sin(p.a+p.t*9),r=p.s*Math.min(1,p.t*4);for(const f of FACE){const o=6-f[0]-f[1]-f[2],n=TET[o];for(const i of f){const[x,y,z]=TET[i];buf[k++]=p.x+(x*c+z*s)*r;buf[k++]=p.y+y*r;buf[k++]=p.z+(z*c-x*s)*r;buf[k++]=-(n[0]*c+n[2]*s);buf[k++]=-n[1];buf[k++]=-(n[2]*c-n[0]*s);buf[k++]=p.c[0];buf[k++]=p.c[1];buf[k++]=p.c[2];buf[k++]=.2;buf[k++]=0}}}E.fill(bits,buf,crumbs.length*12)}
+const mul=(...m)=>m.reduce(M4.mul);
+function carList(list,c){const wob=c.v?Math.sin(now*17+c.ph)*.02*Math.min(1,c.v/15):0,hot=c.heat>HEAT?.35+.2*Math.sin(now*30):c.safe>.1?.25+.25*Math.sin(now*24):0,lean=c.st*.2*Math.min(1,c.v/15);
+ const base=mul(M4.move(c.x,c.y,c.z),M4.ry(c.a-c.st*.22*Math.min(1,c.v/15)),M4.rx(c.nod-clamp(c.vy*.02,-.3,.3)));const q=1-c.sq;
+ list.push([body[c.id],mul(base,M4.rz(-lean+wob),M4.rx(c.boost?-.12:0),M4.size(1+c.sq*.5,q+Math.sin(now*9+c.ph)*.012,1+c.sq*.5)),hot,1]);
+ for(const x of[-1.3,1.3])for(const z of[-.98,.98])list.push([wheel,mul(base,M4.move(x,.56,z),M4.ry(z>0?-c.st*.4:0),M4.rx(c.roll)),0,1])}
+function draw(dt){const w=innerWidth,h=innerHeight,asp=w/h,wide=asp>1;let eye,at,focus,fov=wide?.98:Math.min(1.5,2*Math.atan(Math.tan(.47)/asp));const list=[];
+ list.push([ball,mul(M4.move(orange.x,2.1,orange.z),M4.ry(orange.a),M4.rz(orange.o/2.1),M4.rx(.6)),0,1]);
+ if(mode=='menu'){const p=spot(16,0),t=now*(calm?0:.45)+.5;carList(list,{id:me,x:p.x,y:0,z:p.z,a:p.a+Math.PI+Math.sin(t)*.7-1.05,v:0,st:0,heat:0,safe:0,sq:Math.max(0,.3-pickT)*Math.sin(pickT*40)*.6,nod:0,vy:0,roll:0,ph:0,boost:0});
+  // keep the racer clear of the card: right of it on wide screens, above it on tall ones
+  const a=p.a+Math.PI-1.05,f=[Math.sin(a),Math.cos(a)],d=wide?8.6:9.5;eye=[p.x+f[0]*d,3.6,p.z+f[1]*d];const side=wide?2.7:0;at=[p.x-f[1]*-side*-1,wide?1.9:-.6,p.z+f[0]*-side*-1];eye[0]+=-f[1]*side*.6;eye[2]+=f[0]*side*.6;focus=[p.x,0,p.z];fov=wide?.8:.95}
+ else{const c=player();for(const o of cars)carList(list,o);const k=1-Math.exp(-dt*5);
+  if(over){const t=overT*.35+c.a+2.6;eye=[c.x+Math.sin(t)*9,Math.max(4.5,c.y+4),c.z+Math.cos(t)*9];at=[c.x,c.y+1.4,c.z];const m=Math.min(1,overT);eye=eye.map((v,i)=>mix([cam.x,cam.y,cam.z][i],v,m*m*(3-2*m)))}
+  else{if(cam.cut){cam.a=c.a;cam.cut=0;cam.px=c.x;cam.pz=c.z}if(!c.out){cam.a+=wrap(c.dir-cam.a)*k;cam.px=c.x;cam.pz=c.z}cam.f+=((c.boost?.16:0)-cam.f)*k;const d=wide?9.2:10.5,s=Math.sin(cam.a),q=Math.cos(cam.a),up=count>0?Math.max(0,count-2)*3:0;
+   cam.x=cam.px-s*(d+up*2);cam.y=5.6+Math.max(0,c.y*.4)*(count>0?0:1)+up;cam.z=cam.pz-q*(d+up*2);eye=[cam.x,cam.y,cam.z];at=[cam.px+s*6,1.6,cam.pz+q*6];fov+=cam.f}
+  if(shake&&!calm)eye=eye.map(v=>v+rnd(-shake,shake)*.7);focus=[c.x+Math.sin(cam.a)*22,0,c.z+Math.cos(cam.a)*22]}
+ if(window.game&&game.view&&mode=='play'){const v=game.view(player(),now);if(v){eye=v[0];at=v[1];fov=v[2]||fov}}
+ crumbMesh();list.push([bits,M4.id(),0,1],[world[0],M4.id(),0,1],[world[1],M4.id(),0,0],[world[2],M4.id(),0,0]);E.draw(list,eye,at,fov,focus)}
+
+/* ---------- on-screen text ---------- */
+let pickT=9;const ord=n=>['','st','nd','rd','th','th','th'][n],mmss=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
+function say(t,s=1){$('msg').textContent=t;$('msg').classList.add('on');sayT=s}
+{let d='';TRACK.forEach((p,i)=>{if(i%4==0)d+=(i?'L':'M')+p.x.toFixed(1)+' '+p.z.toFixed(1)});$('map').innerHTML=`<path d="${d}Z" fill="none" stroke="#3b1f2b" stroke-width="15" stroke-linejoin="round"/><path d="${d}Z" fill="none" stroke="#fff6e4" stroke-width="8" stroke-linejoin="round"/>`+RACERS.map((r,i)=>`<circle r="6" fill="${r.c}" stroke="#3b1f2b" stroke-width="2.5" id="d${i}"/>`).join('')}
+let hudOld='';function hud(){const c=player();if(!c)return;const r=rank().indexOf(c)+1,t=`${r}|${clamp(c.lap+1,1,LAPS)}|${mmss(c.fin||clock)}`;if(t!=hudOld){hudOld=t;$('pos').innerHTML=`${r}<small>${ord(r)}</small>`;$('lap').textContent=`Lap ${clamp(c.lap+1,1,LAPS)}/${LAPS}  ${mmss(c.fin||clock)}`}
+ for(const o of cars)$('d'+o.id).setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.z.toFixed(1)}) scale(${o.me?1.5:1})`);
+ const on=c.heat>.25&&!over;$('heat').classList.toggle('on',on);if(on){$('heat').classList.toggle('hot',c.heat>HEAT);$('heat').querySelector('i').style.transform=`scaleX(${Math.min(1,c.heat/HEAT)})`}}
+function results(){const r=rank(),n=r.findIndex(c=>c.me)+1,c=player(),old=store.get('best'+level,0),rec=!old||c.fin<old;if(rec&&!auto)store.set('best'+level,c.fin);
+ $('et').textContent=['','First off the table!','Second. Nicely toasted','Third. Lightly toasted','Fourth. Still warm','Fifth. A bit soggy','Last. That is crumbs'][n];$('es').textContent=rec?`${mmss(c.fin)}, your best time.`:`${mmss(c.fin)}. Your best is ${mmss(old)}.`;
+ $('res').innerHTML=r.map((o,i)=>`<li class="${o.me?'me':''}"><b>${i+1}</b><i style="background:${RACERS[o.id].c}"></i><span>${RACERS[o.id].name}</span><em>${o.fin?mmss(o.fin):'racing'}</em></li>`).join('');$('end').hidden=false;$('hud').hidden=true;$('again').focus({preventScroll:true})}
+function choose(d){me=(me+d+6)%6;pickT=0;store.set('racer',me);$('rn').textContent=RACERS[me].name;$('rl').textContent=RACERS[me].line}
+
+LEVEL.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l.name;b.onclick=()=>setLevel(i);$('lev').append(b)});
+function setLevel(i){level=i;store.set('level',i);[...$('lev').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i))}setLevel(level);
+/* ---------- flow and controls ---------- */
+function show(id){for(const i of['menu','end','paused'])$(i).hidden=i!=id;$('hud').hidden=mode=='menu'}
+function start(){audio();grid();mode='play';clock=0;count=4;over=false;overT=0;crumbs=[];paused=false;cam.cut=1;hudOld='';sayT=0;$('msg').classList.remove('on');for(const k in keys)delete keys[k];ptrs.clear();input();show('');document.activeElement?.blur()}
+function menu(){mode='menu';paused=false;auto=null;show('menu');choose(0)}
+function pause(v=!paused){if(mode!='play'||over)return;paused=v;show(v?'paused':'');if(v)$('resume').focus({preventScroll:true})}
+const keys={},ptrs=new Map;
+function input(){let s=0,b=false;const l=keys.ArrowLeft||keys.KeyA,r=keys.ArrowRight||keys.KeyD;s=(r?1:0)-(l?1:0);b=!!(keys.ArrowDown||keys.KeyS);if(ptrs.size){let L=0,R=0,x=0;for(const v of ptrs.values()){v<innerWidth/2?L=1:R=1;x=v}if(L&&R)b=true;else s=(L?-1:1)*clamp(.45+Math.abs(x/innerWidth-.5)*2.4,.5,1)}steerIn=s;brakeIn=b}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.code=='KeyM')return mute();if(e.code=='KeyN')return toggleMusic();if(e.code=='KeyP'||e.code=='Escape')return pause();if(mode=='menu'){if(e.code=='ArrowLeft')choose(-1);if(e.code=='ArrowRight')choose(1);return}if(e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=1;input()});
+addEventListener('keyup',e=>{delete keys[e.code];input()});
+$('c').addEventListener('pointerdown',e=>{if(e.button)return;ptrs.set(e.pointerId,e.clientX);try{$('c').setPointerCapture(e.pointerId)}catch{}input()});
+addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,e.clientX);input()}});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{ptrs.delete(e.pointerId);input()});
+$('c').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',()=>{for(const k in keys)delete keys[k];ptrs.clear();input()});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac?.suspend()}else ac?.resume()});
+function mute(){muted=!muted;store.set('muted',muted);audio();if(bus)bus.gain.value=muted?0:1.5;wave()}function wave(){$('wave').style.display=muted?'none':'';$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')}wave();tune();$('tune').onclick=toggleMusic;
+$('play').onclick=$('again').onclick=start;$('back').onclick=$('quit').onclick=menu;$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause();$('mute').onclick=mute;$('prev').onclick=()=>choose(-1);$('nextr').onclick=()=>choose(1);
+
+/* ---------- loop ---------- */
+const Q=[1,.8,.62,.5];let quality=clamp(store.get('quality',0),0,3),slow=0,seen=0,prev=0,acc=0;
+function size(){const c=$('c'),d=Math.min(devicePixelRatio||1,2,Math.sqrt(1.3e6/(innerWidth*innerHeight)))*Q[quality];c.width=Math.max(1,Math.round(innerWidth*d));c.height=Math.max(1,Math.round(innerHeight*d))}addEventListener('resize',size);
+function frame(t){requestAnimationFrame(frame);const raw=(t-prev)/1000;prev=t;if(document.hidden)return;const dt=Math.min(.05,Math.max(0,raw));
+ // draw fewer pixels only if most frames arrive late after a warm-up
+ if(raw<.2&&++seen>90){slow+=raw>.021?1:0;if(seen>=210){if(slow>24&&quality<3){quality++;store.set('quality',quality);size()}slow=0;seen=90}}
+ if(!paused){acc+=dt;pickT+=dt;while(acc>=1/60-1e-6){step(1/60);acc-=1/60}}if(mode=='play')hud();draw(paused?0:dt);
+ if(song){song.gain.setTargetAtTime(songLevel(),ac.currentTime,.15);songSrc.playbackRate.setTargetAtTime(mode=='play'&&!over&&player().lap==LAPS-1?1.06:1,ac.currentTime,.3)}
+ if(ac&&eng){const c=mode=='play'&&!paused&&!over&&count<=0?player():null;eng.gain.setTargetAtTime(c&&!c.out&&c.y<.5?.05+c.v*.004:0,ac.currentTime,.06);if(c)engF.frequency.setTargetAtTime(160+c.v*22+(c.boost?500:0),ac.currentTime,.06)}}
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();pause(true)});$('c').addEventListener('webglcontextrestored',()=>{try{build()}catch(e){fail(e)}});
+function fail(e){console.warn('No 3D:',e);$('menu').hidden=true;$('sorry').hidden=false}
+choose(0);try{build();size();step(0);window.game={start,menu,step,draw,hud,pause,WARN,get E(){return E},get song(){return song?.gain.value},level:setLevel,auto(o){auto=o===false?null:o===true?{}:o},get s(){return{mode,cars,clock,over,count,player:player(),rank:rank(),quality,paused}},input:(s,b)=>{steerIn=s;brakeIn=b}};requestAnimationFrame(t=>{prev=t;frame(t)})}catch(e){fail(e)}
+}
+</script></body></html>

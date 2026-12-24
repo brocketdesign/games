@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Toast Grand Prix">
+<defs><clipPath id="t"><rect width="1024" height="1024" rx="230"/></clipPath><pattern id="g" width="256" height="256" patternUnits="userSpaceOnUse"><rect width="256" height="256" fill="#fff6e4"/><path d="M0 0H128V256H0ZM0 0H256V128H0Z" fill="#38a0a4" fill-opacity=".5"/></pattern></defs>
+<g clip-path="url(#t)"><rect width="1024" height="1024" fill="url(#g)"/><path d="M-20 800H1044V1044H-20Z" fill="#fbe9c6"/><path d="M-20 800H1044" stroke="#f2577f" stroke-width="44"/>
+<g transform="rotate(-7 512 560)" stroke="#3b1f2b" stroke-width="32" stroke-linejoin="round" stroke-linecap="round">
+<path d="M300 730C270 730 262 715 262 690V430C170 390 170 180 360 160 430 150 470 170 512 178 554 170 594 150 664 160 854 180 854 390 762 430V690C762 715 754 730 724 730Z" fill="#b9702c"/>
+<path d="M338 676V396C250 360 262 236 372 226 430 220 470 240 512 246 554 240 594 220 652 226 762 236 774 360 686 396V676Z" fill="#f6cf90" stroke="none"/>
+<rect x="190" y="700" width="644" height="104" rx="34" fill="#e0a552"/>
+<g fill="#c4833c"><circle cx="290" cy="832" r="104"/><circle cx="734" cy="832" r="104"/></g>
+<g fill="#4a2413" stroke="none"><circle cx="258" cy="800" r="19"/><circle cx="318" cy="812" r="19"/><circle cx="286" cy="866" r="19"/><circle cx="702" cy="800" r="19"/><circle cx="762" cy="812" r="19"/><circle cx="730" cy="866" r="19"/></g>
+<g fill="#fff" stroke-width="26"><circle cx="418" cy="410" r="94"/><circle cx="606" cy="410" r="94"/></g>
+<g fill="#3b1f2b" stroke="none"><circle cx="446" cy="418" r="44"/><circle cx="634" cy="418" r="44"/></g>
+<path d="M440 566C470 640 556 640 586 566Z" fill="#8e2a3d" stroke-width="26"/></g></g></svg>

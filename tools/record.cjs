@@ -15,7 +15,9 @@ Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^
 window.requestAnimationFrame=f=>(raf.push([++id,f]),id);window.cancelAnimationFrame=i=>{raf=raf.filter(r=>r[0]!=i)};
 window.setTimeout=(f,ms=0,...a)=>(tm.push([++id,now+ms,f,a]),id);window.clearTimeout=i=>{tm=tm.filter(r=>r[0]!=i)};
 window.__reseed=()=>{s=${seed}>>>0};window.__tick=()=>{now+=1000/60;const due=tm.filter(r=>r[1]<=now);tm=tm.filter(r=>r[1]>now);due.forEach(r=>r[2](...r[3]));const q=raf;raf=[];q.forEach(r=>r[1](now))}})()`;
-async function browser(){const kid=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--hide-scrollbars','--no-first-run','--allow-file-access-from-files','--remote-debugging-port=0','--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'rec-')),'about:blank'],{stdio:['ignore','ignore','pipe']});
+// each hidden Chrome gets its own profile folder; remove them at the end, or they fill the disk
+const made=[],profile=k=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),k));made.push(d);return d};process.on('exit',()=>{Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,500);for(const d of made)try{fs.rmSync(d,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch{}});
+async function browser(){const kid=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--mute-audio','--hide-scrollbars','--no-first-run','--allow-file-access-from-files','--remote-debugging-port=0','--user-data-dir='+profile('rec-'),'about:blank'],{stdio:['ignore','ignore','pipe']});
  const url=await new Promise((r,j)=>{let b='';kid.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)r(m[0])});kid.on('exit',()=>j(Error('Chrome did not start')))});
  const list=await(await fetch('http://'+new URL(url).host+'/json')).json(),ws=new WebSocket(list.find(t=>t.type=='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
  let n=0;const wait={};ws.onmessage=e=>{const m=JSON.parse(e.data),p=wait[m.id];if(p){delete wait[m.id];m.error?p[1](Error(m.error.message)):p[0](m.result)}};
