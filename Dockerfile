@@ -20,6 +20,8 @@ COPY gravity-granny/index.html gravity-granny/
 COPY gravity-granny/icon gravity-granny/icon
 COPY goose-boss/index.html goose-boss/
 COPY goose-boss/icon goose-boss/icon
+COPY duck-court/index.html duck-court/
+COPY duck-court/icon duck-court/icon
 COPY toast-grand-prix/index.html toast-grand-prix/
 COPY toast-grand-prix/icon toast-grand-prix/icon
 RUN for f in */index.html; do brotli -q 10 -k "$f" & gzip -9 -k "$f" & done; wait

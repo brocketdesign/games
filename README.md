@@ -5,6 +5,7 @@ Small browser games, one folder each.
 | Game | Play |
 |---|---|
 | Asteroid Grill | [Play in your browser](https://brocketdesign.github.io/games/asteroid-grill/) |
+| Duck Court | [Play in your browser](https://brocketdesign.github.io/games/duck-court/) |
 | Goose Boss | [Play in your browser](https://brocketdesign.github.io/games/goose-boss/) |
 | Toast Grand Prix | [Play in your browser](https://brocketdesign.github.io/games/toast-grand-prix/) |
 | Gravity Granny | [Play in your browser](https://brocketdesign.github.io/games/gravity-granny/) |

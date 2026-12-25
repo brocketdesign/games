@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "duck-court"
+folder = "duck-court"
+name = "Duck Court"
+genre = "Quick thinking"
+tagline = "Every verdict is final. Most of them are bread."
+title = "Duck Court: play the judge game where the judge is a duck"
+description = "Be a judge who is a duck. Read the law, look at the accused, press Guilty or Free before you fall asleep. Six courts, free in your browser, no download."
+session = "1 to 2 minutes a court"
+added = "2026-12-26"
+about = [
+  "You are the judge, and you are a duck in a wig. Animals step up one by one with hats, fish and moustaches. The law hangs at the top of the screen. Read it, look at them, and press Guilty or Free.",
+  "Then the law changes. Hats are guilty, but frogs in hats are free, and bread is always innocent. When two laws disagree, the top one wins. Raccoons swap the evidence while you think. If somebody brings a lawyer, do the opposite.",
+  "The guilty go through the trapdoor and bake you bread. Three wrong verdicts close the court. You have six courts to get through, and after that a night court that never ends.",
+]
+controls = [["Mouse", "Press Free or Guilty, or drag left or right"], ["Phone or tablet", "Tap a button, or swipe left for free and right for guilty"], ["Keyboard", "Left arrow for free, right arrow for guilty"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Read the law from the top and stop at the first line that fits. Everything below it no longer matters.", "Judge in the first half of the bar and you get two loaves instead of one. Five right in a row is five more.", "Look at the queue. The next in line is already showing you the hat.", "A quick verdict on a raccoon beats the swap. Only what you see when you press counts."]
+faq = [
+  ["Is Duck Court free?", "Yes. You play all six courts and the night court in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. Tap Free or Guilty with your thumbs, or swipe left and right. It works in a normal phone browser."],
+  ["How do I get three stars?", "Bake at least 82% of the loaves a court has to offer. 62% is two stars, and finishing the court is one."],
+]
+
+[[game]]
 slug = "goose-boss"
 folder = "goose-boss"
 name = "Goose Boss"
@@ -143,10 +166,6 @@ faq = [
 guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
-[[soon]]
-slug = "duck-court"
-name = "Duck Court"
-line = "Every verdict is final. Most of them are bread."
 [[soon]]
 slug = "gnome-guard"
 name = "Gnome Guard"

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Duck Court">
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#d8433a"/><stop offset="1" stop-color="#7a1522"/></radialGradient>
+<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ebe0"/><stop offset="1" stop-color="#c3b9ad"/></linearGradient>
+<linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb92e"/><stop offset="1" stop-color="#f27a0c"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#bg)"/>
+<g stroke="#2c0f14" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<path d="M120 1100C130 920 300 850 512 850S894 920 904 1100Z" fill="#2f2a33"/>
+<path d="M440 830L390 1060H500L512 900 524 1060H634L584 830Z" fill="#fff"/>
+<path d="M512 96C744 96 850 250 850 430V520H174V430C174 250 280 96 512 96Z" fill="url(#wg)"/>
+<path d="M512 262C680 262 744 390 740 550 736 740 650 860 512 860S288 740 284 550C280 390 344 262 512 262Z" fill="#fff"/>
+<g fill="url(#wg)"><circle cx="196" cy="470" r="92"/><circle cx="184" cy="630" r="92"/><circle cx="206" cy="790" r="92"/><circle cx="828" cy="470" r="92"/><circle cx="840" cy="630" r="92"/><circle cx="818" cy="790" r="92"/></g>
+<circle cx="408" cy="500" r="84" fill="#fff"/><circle cx="616" cy="500" r="84" fill="#fff"/></g>
+<g fill="none" stroke="#a3988c" stroke-width="22" stroke-linecap="round"><path d="M196 440a30 30 0 1 0 30 30M184 600a30 30 0 1 0 30 30M206 760a30 30 0 1 0 30 30M828 440a30 30 0 1 1-30 30M840 600a30 30 0 1 1-30 30M818 760a30 30 0 1 1-30 30M330 236C420 180 604 180 694 236"/></g>
+<circle cx="434" cy="516" r="36" fill="#2c0f14"/><circle cx="590" cy="516" r="36" fill="#2c0f14"/><circle cx="446" cy="502" r="12" fill="#fff"/><circle cx="602" cy="502" r="12" fill="#fff"/>
+<path d="M300 382L474 452M724 382L550 452" stroke="#2c0f14" stroke-width="58" stroke-linecap="round"/>
+<g stroke="#2c0f14" stroke-width="30" stroke-linejoin="round"><path d="M352 668C400 586 624 586 672 668 690 728 600 800 512 800S334 728 352 668Z" fill="url(#bk)"/><path d="M362 688C440 722 584 722 662 688" fill="none" stroke-linecap="round"/></g>
+</g></svg>

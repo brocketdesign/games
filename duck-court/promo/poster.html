@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[suspects,judge,things,ic]=await Promise.all(['../art/suspects.webp','../art/judge.webp','../art/things.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Alfa Slab One"'),document.fonts.load('800 26px Figtree')]);const im={suspects,judge,things};
+const A={sp:'raccoon',hat:'topper',item:'fish'},B={sp:'frog',hat:'party',face:'glasses'},C={sp:'pig',hat:'crown',face:'tash',item:'bread'},E={sp:'penguin',hat:'prop',item:'cactus'},Q={sp:'cat',face:'glasses',item:'teapot'};
+const pile=(dr,top,w,cx)=>{for(let r=0,n=5;n>0;n--,r++)for(let i=0;i<n;i++)dr((r+i*2)%5==3?'gold':'loaf',cx+(i-(n-1)/2)*62,top+8-r*36,56)};
+if(wide){const x=clean?800:1130;court(g,im,W,H,{fy:clean?620:630,s:1,cx:x,dh:clean?368:362,bw:clean?640:620,t:1.3,duck:'raise',deco:[...(clean?[['window',x-610,440,400]]:[]),['column',x-(clean?410:400),650,520],['column',x+(clean?410:400),650,520],['window',x+610,440,400]],top:(dr,t,w)=>pile(dr,t,w,x+w*.33),
+ folk:clean?[[A,300,840,300],[B,590,865,285],[C,1010,865,295],[E,1300,840,300]]:[[A,x-350,800,265],[B,x-125,825,255],[C,x+115,825,265],[E,x+345,800,265]]})}
+else court(g,im,W,H,{fy:990,s:1.1,cx:540,dh:455,bw:770,t:1.3,duck:'raise',deco:[['column',70,1010,640],['column',1010,1010,640]],top:(dr,t,w)=>pile(dr,t,w,790),folk:[[A,150,1150,290],[B,410,1178,280],[C,670,1178,290],[E,925,1150,290]]});
+if(!clean){if(wide){words(g,'The judge',50,130,92,'#fff',1,0,'left');words(g,'is a duck.',50,240,104,'#f7b733',1,0,'left');words(g,'Every verdict is final.',50,350,45,'#fff',1,0,'left');words(g,'Most of them are bread.',50,412,45,'#fff',1,0,'left')}
+else{words(g,'The judge',540,108,92,'#fff');words(g,'is a duck.',540,224,118,'#f7b733')}
+const bx=wide?44:40,bw=wide?560:1000,bh=124,by=H-bh-(wide?26:26);g.fillStyle='#2c0f14';g.beginPath();g.roundRect(bx,by,bw,bh,30);g.fill();g.drawImage(ic,bx+16,by+14,96,96);g.textAlign='left';g.fillStyle='#fff4dc';g.font='42px "Alfa Slab One"';g.fillText('Duck Court',bx+132,by+58);g.font='800 25px Figtree';g.fillStyle='#f7b733';g.fillText('Play it free at ufoops.com',bx+132,by+96);if(!wide){g.textAlign='right';g.fillStyle='#e5b9ae';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+54);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+88)}}
+document.title='ready'})()</script>

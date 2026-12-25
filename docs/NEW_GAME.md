@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`.
 
 ## What the owner gives, what Claude does
 
@@ -125,6 +125,7 @@ Traps:
 - Look at a narrow window (540x712, the size the recorder films) as well as phones: the score bar covered the player's ship there and nowhere else.
 - A computer player that aims at one thing can get stuck when two things sit on top of each other. Make it give up after some seconds.
 - Three pilots (careful, average, careless) over all levels at laptop and phone size show the whole difficulty curve in ten seconds. The first Goose Boss was won 100% of the time by the careless one, and no screenshot showed it.
+- For a game about thinking, balance it with pilots that read at different speeds and make different shares of mistakes (`t`, `l` and `err` in `duck-court/`), and count what the random cases look like: how many are guilty, how many have two rules that disagree, the longest run of one answer. Two rules that together covered everybody showed up only there.
 - For games about earning, let the computer player run a full game with `record.cjs --seconds 2400` and read when each thing is bought. The first Asteroid Grill numbers had a dead stretch between minutes 3 and 15 that no screenshot would have shown.
 
 ## 5. Icon and poster
@@ -169,6 +170,7 @@ If the owner does send a recording, use it, but crop the browser bar and skip an
 - `render.cjs` renders frames in three browsers at once (660 frames in 33 seconds). Render about 20 stills and look at them before the full run; after a fix, render only the frames that changed.
 - `mix.py` lays the voice over the game's music, lowers the music under speech, and adds effects.
 - Join with ffmpeg: H.264, yuv420p, sound at -14 LUFS. Frames are JPEGs, so add `-vf "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p"`; without it ffmpeg writes `yuvj420p`, which some apps show with wrong colours.
+- When the voice says the verdict or the punchline, let the picture hit just after the word, not on it. Then the sound effect fits the picture and the word stays clear.
 - Keep explosions and other loud effects off the spoken words: put them in the pauses. They hid "the pirates came" in the first Asteroid Grill mix.
 
 Titles are a few big words in the game's lettering. They are not subtitles of the voiceover.
@@ -206,6 +208,8 @@ Things that went wrong once:
 - OpenGameArt answers 403 to the automatic page reader. Its pages open normally in the app's browser, and its download links work with `curl`.
 - The comment at the top of `games.toml` contains `[[game]]`. A script that looks for the first `[[game]]` pastes the new block into the comment; `cargo test` catches it.
 - Sprites on a 5 x 5 sheet can reach into the next cell. Cut by whole shapes (see `platform/tools/cut_art.py`), not along the grid lines, or one sprite gets another one's feet.
+- Two pieces of copied code can use the same short name: a list called `SP` stopped Duck Court because the graphics code has a program called `SP`. Run `node --check` on the script after copying.
+- `cargo test` started at the same moment as the script that makes the pictures fails with broken links. Make the pictures first.
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.
 - `cargo test` doesn't rebuild the program that `target/debug/ufoops` runs. Run `cargo build` before testing the site in a browser, or you test the old one.
