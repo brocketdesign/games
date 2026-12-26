@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "gnome-guard"
+folder = "gnome-guard"
+name = "Gnome Guard"
+genre = "Defence"
+tagline = "Hold the flowerbed. The moles have a plan."
+title = "Gnome Guard: play the garden defence game with gnomes"
+description = "Moles drew their plan on your lawn. Tap the grass and a garden gnome lands on it, and on them. Six plans, free in your browser, no download."
+session = "About a minute a plan"
+added = "2026-12-27"
+about = [
+  "Nine flowers, one lawn and a lot of moles. Every mole follows a dotted line, so you can see where it is going and which flower it wants. Tap the grass and the nearest gnome jumps there, boots first.",
+  "A mole that reaches a flower digs it up and runs for the fence. Land on him before he gets there and the flower flies back to its place. A gnome that lands on nothing gets stuck in the lawn and has time to think about it.",
+  "Plan A is digging. Plan B is digging with flower pots on their heads. Later there are drills, burglars and a General in a very big hat. When Plan F fails there is Plan Z, which has no end.",
+]
+controls = [["Mouse", "Click where a gnome should land"], ["Phone or tablet", "Tap where a gnome should land"], ["Keyboard", "Arrows to aim, Space to jump"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Where two lines cross, wait. One gnome can land on everybody who gets there at the same time.", "Three moles in one jump bring back a stolen flower.", "Land on the lawn mower and it crosses the whole garden. It needs 13 seconds before it goes back.", "A gnome standing on a line stops the mole too, but he falls over and needs three seconds to get up."]
+faq = [
+  ["Is Gnome Guard free?", "Yes. You play all six plans and the endless one in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger: tap the lawn and the nearest gnome jumps there. It works in a normal phone browser."],
+  ["How do I get three stars?", "Finish a plan with eight or nine flowers left. Five is two stars, and one flower is enough for one."],
+]
+
+[[game]]
 slug = "duck-court"
 folder = "duck-court"
 name = "Duck Court"
@@ -167,10 +190,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "gnome-guard"
-name = "Gnome Guard"
-line = "Hold the flowerbed. The moles have a plan."
-[[soon]]
 slug = "cat-ceo"
 name = "Cat CEO"
 line = "Push things off the desk until profits rise."
@@ -182,3 +201,7 @@ line = "Cardboard plane. Real passengers. Good luck."
 slug = "sock-heist"
 name = "Sock Heist"
 line = "Find out where the other one went."
+[[soon]]
+slug = "crab-barber"
+name = "Crab Barber"
+line = "Two scissors. No licence. Take a seat."

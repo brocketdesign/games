@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[gnomes,moles,things,ic]=await Promise.all(['../art/gnomes.webp','../art/moles.webp','../art/things.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('800 26px Figtree')]);const im={gnomes,moles,things};
+if(wide){const c=clean?800:1090;garden(g,im,W,H,{gy:clean?430:440,s:.92,cx:c,by:clean?610:600,bw:clean?300:275,bh:clean?420:410,bx:0,gap:230,t:1.3,off:3,lines:[[c-470,800,c-130,640,-60],[c+440,810,c+120,650,60,'#ffdf90'],[c+20,850,c+10,690,30,'#ff6a4d']],
+ folk:[['mole0',c-480,830,150],['pot0',c+450,840,180,1],['drill1',c+20,880,165],['g12',c-400,620,200,0,-.12,110],['g22',c+400,610,195,0,.12,120],['g41',c-250,790,170],['g30',c+260,790,190]]})}
+else garden(g,im,W,H,{gy:640,s:1.12,cx:540,by:850,bw:300,bh:430,gap:200,t:1.3,off:3,lines:[[130,1130,400,880,-60],[950,1130,690,880,60,'#ffdf90'],[540,1190,545,960,30,'#ff6a4d']],
+ folk:[['mole0',135,1160,170],['pot0',945,1165,200,1],['drill1',540,1205,180],['g12',150,890,225,0,-.12,150],['g22',930,880,220,0,.12,160],['g41',315,1100,190],['g30',770,1105,215]]});
+if(!clean){if(wide){words(g,'The moles',50,130,96,'#fff',1,0,'left');words(g,'have a plan.',50,232,96,'#fff',1,0,'left');words(g,'You have',50,370,112,'#ffc02e',1,0,'left');words(g,'gnomes.',50,485,128,'#ffc02e',1,0,'left')}
+else{words(g,'The moles have a plan.',540,92,84,'#fff');words(g,'You have gnomes.',540,206,116,'#ffc02e')}
+const bx=wide?44:40,bw=wide?460:1000,bh=124,by=H-bh-(wide?22:18);g.fillStyle='#14284a';g.beginPath();g.roundRect(bx,by,bw,bh,30);g.fill();g.drawImage(ic,bx+16,by+14,96,96);g.textAlign='left';g.fillStyle='#fff6e2';g.font='46px "Lilita One"';g.fillText('Gnome Guard',bx+132,by+58);g.font='800 25px Figtree';g.fillStyle='#ffc02e';g.fillText('Play it free at ufoops.com',bx+132,by+96);if(!wide){g.textAlign='right';g.fillStyle='#a9c4ee';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+54);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+88)}}
+document.title='ready'})()</script>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Gnome Guard">
+<defs><radialGradient id="bg" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3f8cf0"/><stop offset="1" stop-color="#1546a0"/></radialGradient>
+<linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5b48"/><stop offset="1" stop-color="#c51f1a"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#bg)"/>
+<path d="M128 0V1024M256 0V1024M384 0V1024M512 0V1024M640 0V1024M768 0V1024M896 0V1024M0 128H1024M0 256H1024M0 384H1024M0 512H1024M0 640H1024M0 768H1024M0 896H1024" stroke="#fff" stroke-width="6" opacity=".2"/>
+<g stroke="#14284a" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="222" cy="640" r="66" fill="#f5b08a"/><circle cx="802" cy="640" r="66" fill="#f5b08a"/>
+<path d="M250 540H774V700H250Z" fill="#f9bd97"/>
+<path d="M226 640C250 700 330 716 400 700L512 730 624 700C694 716 774 700 798 640 850 860 700 1090 512 1090S174 860 226 640Z" fill="#fff"/>
+<path d="M200 560C230 360 380 120 560 40 640 20 690 70 650 130 700 250 800 400 824 560 640 490 384 490 200 560Z" fill="url(#hat)"/>
+<circle cx="392" cy="610" r="52" fill="#fff"/><circle cx="632" cy="610" r="52" fill="#fff"/></g>
+<circle cx="408" cy="620" r="26" fill="#14284a"/><circle cx="616" cy="620" r="26" fill="#14284a"/>
+<path d="M300 528L462 582M724 528L562 582" stroke="#14284a" stroke-width="74" stroke-linecap="round"/><path d="M300 528L462 582M724 528L562 582" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
+<ellipse cx="512" cy="704" rx="92" ry="80" fill="#f08a68" stroke="#14284a" stroke-width="30"/><ellipse cx="482" cy="680" rx="24" ry="16" fill="#ffd0b8"/>
+<path d="M404 846C460 806 564 806 620 846" fill="none" stroke="#14284a" stroke-width="30" stroke-linecap="round"/>
+</g></svg>

@@ -1,0 +1,12 @@
+// For the ad only: sets the moles up for one shot each. The jumps, hits and lines are the game's own.
+// window.SHOT = tap, cross, mower or boss. Copy it over promo/bot.js (with SHOT set) to film again.
+window.BOT={n:0,ready:()=>window.game,start(){const k=SHOT;document.getElementById('msg').style.display='none';game.LEVELS[0].cap=0;game.LEVELS[4].cap=0;game.LEVELS[5].cap=0;game.start(k=='mower'?4:k=='boss'?5:0)},
+ cam(z,x,y){const c=game.cam;c.z=z;c.ox=innerWidth/2;c.oy=innerHeight/2;c.x=x;c.y=y},
+ tick(t){const s=game.s,o=[],k=SHOT;if(s.intro>0){this.t0=t;return o}const u=t-this.t0;
+  if(k=='tap'){if(!this.a&&u>.2){this.a=1;game.attack('one','mole');const m=s.moles[0];const y=175,a=[-330,y+40],b=[60,y-55],p=[],l=[0];for(let i=0;i<=40;i++)p.push([a[0]+(b[0]-a[0])*i/40,a[1]+(b[1]-a[1])*i/40-Math.sin(i/40*3.14)*30]);for(let i=1;i<p.length;i++)l.push(l[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));m.q={p,l,len:l.at(-1)};m.v=62;m.s=60;m.f=1;s.gnomes[2].x=175;s.gnomes[2].y=190;s.gnomes[0].x=400}
+   {const m=s.moles[0];if(m&&m.st=='dig')this.mx=m.x;this.cam(1.4,(this.mx||-250)*.55+20,112)}if(this.a==1&&u>3.0){this.a=2;const m=s.moles[0];game.jump(m.x+30,m.y);o.push('jump')}}
+  if(k=='cross'){if(!this.a&&u>.2){this.a=1;game.attack('cross','mole')}const m=s.moles[0];if(m&&this.a==1){const P=m.q.p[35];if(!this.P)this.P=P;const w=(m.q.l[35]-m.s)/m.v,g=s.gnomes.reduce((a,b)=>Math.hypot(a.x-P[0],a.y-P[1])<Math.hypot(b.x-P[0],b.y-P[1])?a:b),f=.26+Math.hypot(g.x-P[0],g.y-P[1])/900;if(w<=f+.03){this.a=2;game.jump(...P);o.push('jump')}}if(this.P)this.cam(1.3,this.P[0]*.75,this.P[1]*.75)}
+  if(k=='mower'){const d=s.devs.find(d=>d.k=='mower');if(!this.a&&u>.2){this.a=1;for(let i=0;i<7;i++){game.attack('one',i==3?'pot':'mole');const m=s.moles.at(-1),x=-s.A*.52+i*s.A*.23,y0=d.y-125+(i%2)*26,p=[],l=[0];for(let j=0;j<=40;j++)p.push([x+(0-x)*Math.max(0,j-22)/18*.8,y0+j*6]);for(let j=1;j<p.length;j++)l.push(l[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));m.q={p,l,len:l.at(-1)};m.v=30;m.s=8+(i%3)*6;m.f=1}}
+   this.cam(1.0,0,-70);if(this.a==1&&u>2.6){this.a=2;game.jump(d.x,d.y);o.push('jump')}}
+  if(k=='boss'){if(!this.a&&u>.1){this.a=1;game.attack('one','boss');const m=s.moles[0];m.s=m.q.len*.93;m.call=2.2}this.cam(1.15,0,-95)}
+  for(const f of s.floats)if(!f.seen){f.seen=1;o.push(f.s)}for(const d of s.devs){if(d.run>0&&!d.was)o.push('goes');d.was=d.run>0}return o}};

@@ -20,6 +20,8 @@ COPY gravity-granny/index.html gravity-granny/
 COPY gravity-granny/icon gravity-granny/icon
 COPY goose-boss/index.html goose-boss/
 COPY goose-boss/icon goose-boss/icon
+COPY gnome-guard/index.html gnome-guard/
+COPY gnome-guard/icon gnome-guard/icon
 COPY duck-court/index.html duck-court/
 COPY duck-court/icon duck-court/icon
 COPY toast-grand-prix/index.html toast-grand-prix/
