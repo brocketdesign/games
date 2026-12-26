@@ -32,9 +32,15 @@ Then run `cargo test`: it fails if a picture is missing, a link is broken or a d
 
 An ad space shows Google ads if they are on, otherwise a partner, otherwise one of our own ads. Ads never sit on top of a game or beside its buttons, where they'd be clicked by accident.
 
+## Play counter
+
+Each game card shows how many times the game was played. A play counts at the first click, tap or key press inside the game, once per visitor per game every 10 minutes (`src/plays.rs`). A game nobody has played yet shows no counter. Pages are cached for 5 minutes, so the number can lag a little.
+
+The totals live in `plays.json` on a Railway volume attached to the `web` service. The server finds it through `RAILWAY_VOLUME_MOUNT_PATH`, which Railway sets by itself. The image runs as `nobody`, so the service also needs `RAILWAY_RUN_UID=0` to be allowed to write there. Without a volume, as on your own computer, counts start again at every restart.
+
 ## News by email
 
-Someone types an address in a pop-up, gets a letter, and joins the list "UFOops players" in Resend after pressing the button in it. The site stores nothing. The pop-up for arriving opens after 6 seconds, but not on game pages. The one for leaving opens when the mouse heads for the tabs, or when a phone player leaves a game. Each shows once in 14 days, and never again after signing up.
+Someone types an address in a pop-up, gets a letter, and joins the list "UFOops players" in Resend after pressing the button in it. The site doesn't store the address. The pop-up for arriving opens after 6 seconds, but not on game pages. The one for leaving opens when the mouse heads for the tabs, or when a phone player leaves a game. Each shows once in 14 days, and never again after signing up.
 
 After a new game or article is live, write the news as a draft, look at it in Resend and press Send there:
 

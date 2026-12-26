@@ -85,11 +85,19 @@ const stage = $('#stage');
 if (stage) {
   const cover = $('#cover'), leave = $('#leave'), full = $('#full'), share = $('#share'), phone = matchMedia('(max-width: 760px), (max-height: 500px)');
   let frame, pushed = false;
+  // A play counts at the first click, tap or key inside the game, because on a computer the game loads by itself.
+  const count = w => {
+    const hits = ['pointerdown', 'keydown'], hit = () => {
+      hits.forEach(k => w.removeEventListener(k, hit, true));
+      fetch(stage.dataset.src.replace('/play/', '/api/played/').replace(/\/$/, ''), { method: 'POST', keepalive: true }).catch(() => {});
+    };
+    hits.forEach(k => w.addEventListener(k, hit, true));
+  };
   const start = () => {
     if (frame) return;
     frame = document.createElement('iframe'); frame.src = stage.dataset.src; frame.title = stage.dataset.name; frame.allow = 'autoplay; fullscreen; gamepad';
     stage.classList.add('loading');
-    frame.onload = () => { stage.classList.remove('loading'); cover.hidden = true; if (scrollY < 200 || big()) frame.contentWindow.focus(); };
+    frame.onload = () => { stage.classList.remove('loading'); cover.hidden = true; if (scrollY < 200 || big()) frame.contentWindow.focus(); count(frame.contentWindow); };
     stage.append(frame);
   };
   const big = () => stage.classList.contains('big');

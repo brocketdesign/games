@@ -3,6 +3,7 @@ use crate::{
     Site,
     ads::{Shape, ad},
     content::{Game, Post},
+    plays,
 };
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde_json::{Value, json};
@@ -155,11 +156,13 @@ fn popups(s: &Site) -> Markup {
 }
 
 fn game_card(s: &Site, g: &Game, eager: bool) -> Markup {
+    let played = s.plays.of(&g.slug);
     html! {
         a.game-card href={"/games/" (g.slug)} {
             div.pic {
                 img src=(s.asset(&format!("img/game-{}.webp", g.slug))) alt={(g.name) " artwork"} width="960" height="720" loading=(if eager { "eager" } else { "lazy" });
                 video muted loop playsinline preload="none" data-src=(s.asset(&format!("video/{}.mp4", g.slug))) aria-hidden="true" {}
+                @if played > 0 { span.tag.plays { (plays::label(played)) } }
             }
             div.info {
                 div {
@@ -450,9 +453,10 @@ pub fn privacy(s: &Site) -> Markup {
     layout(s, p, html! {
         div.wrap.page.plain {
             h1 { "Privacy, in normal words" }
-            p { "Last changed on 22 December 2026." }
+            p { "Last changed on 26 December 2026." }
             h2 { "What we collect" }
             p { "We have no accounts, we don't ask for your name, and we don't run visitor tracking." }
+            p { "We count how many times each game is played. To avoid counting you twice, the server remembers your IP address for a few minutes, in memory only. All we keep is the total for each game." }
             @if s.mail.is_some() {
                 h2 #mail { "If you sign up for email" }
                 p { "We ask for your email address and nothing else. We use it to tell you about new games and new articles, and you only join the list after you press the button in the letter we send you. To stop, use the unsubscribe link at the bottom of any letter. To have your address deleted, write to us." }

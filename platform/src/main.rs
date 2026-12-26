@@ -3,6 +3,7 @@ mod ads;
 mod content;
 mod mail;
 mod pages;
+mod plays;
 mod seo;
 
 use axum::{
@@ -25,6 +26,7 @@ pub struct Site {
     pub contact: Option<String>,
     /// News by email. Without a Resend key the pop-ups and the sign-up address don't exist.
     pub mail: Option<mail::Mail>,
+    pub plays: plays::Plays,
     /// Changes whenever a file in static/ changes, so browsers can keep static files for a year.
     version: String,
 }
@@ -70,6 +72,7 @@ fn site(root: &Path) -> Result<Site, String> {
         adsense: ads::AdSense::from_env(setting),
         contact: setting("CONTACT_EMAIL"),
         mail: mail::Mail::from_env(setting),
+        plays: plays::Plays::load(setting("RAILWAY_VOLUME_MOUNT_PATH").as_deref().map(Path::new))?,
         version: fingerprint(&root.join("static")),
     })
 }
@@ -122,6 +125,7 @@ fn router(site: Arc<Site>, root: &Path, games: &Path) -> Router {
         .merge(pages)
         .route("/go/{id}", get(partner))
         .route("/api/subscribe", on_post(subscribe).layer(DefaultBodyLimit::max(2048)))
+        .route("/api/played/{slug}", on_post(played))
         .route("/confirm", get(confirm))
         .route("/health", get(|| async { "ok" }))
         .fallback(|State(s): App| async move { not_found(&s) })
@@ -170,6 +174,13 @@ async fn subscribe(State(s): App, h: HeaderMap, Json(f): Json<SignUp>) -> Respon
         Err(mail::Refused::Failed) => (StatusCode::BAD_GATEWAY, "Our post office didn't answer. Try again in a minute."),
     };
     (code, Json(serde_json::json!({"error": why}))).into_response()
+}
+
+/// The game page calls this at the first click, tap or key press inside the game.
+async fn played(State(s): App, h: HeaderMap, UrlPath(slug): UrlPath<String>) -> Response {
+    if s.content.game(&slug).is_none() { return not_found(&s) }
+    s.plays.add(&slug, h.get("x-real-ip").and_then(|v| v.to_str().ok()).unwrap_or("unknown"));
+    StatusCode::NO_CONTENT.into_response()
 }
 
 #[derive(Deserialize)]
@@ -296,6 +307,18 @@ mod tests {
         for p in ["/nope", "/games/nope", "/blog/nope", "/go/nope", "/ads.txt", "/static/nope.css", "/static/../Cargo.toml"] {
             assert_eq!(fetch(&app, p).await.0, 404, "{p}");
         }
+    }
+
+    #[tokio::test]
+    async fn plays_show_on_the_card() {
+        let (_, app) = app();
+        assert!(!fetch(&app, "/").await.2.contains("class=\"tag plays\""), "no counter before the first play");
+        let play = async |slug: &str, ip: &str| app.clone().oneshot(Request::post(format!("/api/played/{slug}")).header("x-real-ip", ip).body(Body::empty()).unwrap()).await.unwrap().status();
+        for ip in ["1.1.1.1", "1.1.1.1", "2.2.2.2"] { assert_eq!(play("heavy-cow", ip).await, 204) }
+        assert_eq!(play("nope", "1.1.1.1").await, 404);
+        let home = fetch(&app, "/").await.2;
+        assert!(home.contains(">2 plays<"));
+        assert_eq!(home.matches("class=\"tag plays\"").count(), 1);
     }
 
     /// Stands in for Resend and writes down what it was asked.
