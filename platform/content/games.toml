@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "cat-ceo"
+folder = "cat-ceo"
+name = "Cat CEO"
+genre = "Physics"
+tagline = "Push things off the desk until profits rise."
+title = "Cat CEO: play the game where a cat runs the company"
+description = "The share price is falling and the boss is a cat. Push mugs, vases and a safe off the desk until profits rise. Free in your browser, no download."
+session = "1 minute a quarter"
+added = "2026-12-28"
+about = [
+  "The share price is falling. It always is. You are the paw of the chief executive, who is a cat, and the only plan is on the desk. Push a mug off and the price goes up a little. Push a vase off and it goes up more.",
+  "Things that crash together are a merger, and a merger pays better: the second one counts double, the third one triple. The accountant sometimes comes to look. While he is watching, everything counts double again.",
+  "The interns are dogs with cushions and they try to catch what you drop. There is also a cactus, a goldfish who is on the board, and somebody with a laser pointer. You have six quarters. There is no Q5, but the cat insists.",
+]
+controls = [["Mouse", "Hold the button and drag the paw"], ["Phone or tablet", "Drag a finger, lift it to move the paw over things"], ["Keyboard", "Arrows to push, hold Space to lift the paw"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Sweep things into a row first, then push the whole row over the edge. The fifth thing in a merger counts five times.", "One intern follows your paw. Show him the left side of the desk, then push on the right.", "Nobody can catch a monitor, a printer or the safe. An intern who tries needs four seconds to get up.", "Never touch the cactus. Push it with something else. It is worth more than the vase."]
+faq = [
+  ["Is Cat CEO free?", "Yes. You play all six quarters and the endless one in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger, and the desk changes its shape to fit an upright screen."],
+  ["How do I get three stars?", "Each quarter ends at five o'clock, which is after one minute. The chart has three dotted lines. Be above the top one at the bell."],
+]
+
+[[game]]
 slug = "gnome-guard"
 folder = "gnome-guard"
 name = "Gnome Guard"
@@ -190,10 +213,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "cat-ceo"
-name = "Cat CEO"
-line = "Push things off the desk until profits rise."
-[[soon]]
 slug = "pigeon-airlines"
 name = "Pigeon Airlines"
 line = "Cardboard plane. Real passengers. Good luck."
@@ -205,3 +224,7 @@ line = "Find out where the other one went."
 slug = "crab-barber"
 name = "Crab Barber"
 line = "Two scissors. No licence. Take a seat."
+[[soon]]
+slug = "ghost-landlord"
+name = "Ghost Landlord"
+line = "The rent is late. So are you."

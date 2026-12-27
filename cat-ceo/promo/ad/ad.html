@@ -1,0 +1,39 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@800&display=block"><canvas id="c" width="1080" height="1920"></canvas>
+<script src="/game/src/assets.js"></script><script src="/game/promo/scene.js"></script><script>
+// 9:16 game ad, 22.4 s at 30 fps, told in words on the screen. frame(n) draws frame n; render.cjs saves them.
+const W=1080,H=1920,g=c.getContext('2d'),load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('no '+s));i.src=s});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),out=x=>1-(1-cl(x))**3,inn=x=>cl(x)**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},mix=(a,b,t)=>a+(b-a)*t;
+let im,ic,cache={};const OPEN=3.5,PLAY=6.9,END=18;
+// start, end, folder, first and last second of that film, zoom from, zoom to, zoom centre x and y
+const CUT=[[PLAY,9.6,'merge',.5,3.2,1,1.04,.8,.75],[9.6,12.2,'watch',.4,3.0,1,1.04,.9,.6],[12.2,15.1,'dogs',.2,3.1,1,1.08,.45,.8],[15.1,END,'safe',.2,3.1,1,1.22,.5,.85]],HIT=[[5.62,20],[8.62,14],[11.48,12],[16.88,30]];
+const FX=40,FY=470,FW=1000,FH=1318,HX=540,HY=FY+FH/2;
+const T=(s,x,y,z,c,k=1,r=0)=>words(g,s,x,y+z*.36,z,c,k,r),word=(t,a,b)=>t<a?0:t>b?1-inn((t-b)/.14):back((t-a)/.26),GOLD='#ffc341';
+const jolt=t=>HIT.reduce((a,[h,p])=>a+(t>=h&&t<h+.45?(1-(t-h)/.45)*p:0),0);
+const DOWN=[.86,.8,.83,.66,.7,.55,.58,.4,.33,.36,.2],UP=[.2,.18,.24,.22,.55,.5,.72,.68,.9];
+const ROOM=[['cabinet',110,330],['cooler',965,350]],DESK=[['mug',180,1420,120],['laptop',330,1385,140],['clock',500,1430,120]];
+function open(t){const u=t-OPEN,s={top:1240,d:220,f:170,x0:50,x1:1030,s:1.2,panels:3,t,room:ROOM};
+ if(u<0){office(g,im,W,H,{...s,cat:[t<1.9?'c0':'c8',520,570*(1+.05*Math.max(0,1-Math.abs(t-1.95)*6))],on:[...DESK,['vase',740,1420,210]],off:[['a0',230,1850,250],['b0',820,1860,255]]});graph(g,60,395,960,290,out(t/2.6),DOWN,'#ff5a4a');
+  T('The share price',540,130,108,'#fff',word(t,.1,1.65),-.01);T('is falling.',540,290,140,'#ff8a7a',word(t,.55,1.65),.01);T('The CEO',540,125,130,'#fff',word(t,1.85,3.4),-.01);T('is a cat.',540,290,160,GOLD,word(t,2.35,3.4),.01);return}
+ // he looks at you, and pushes it, slowly
+ const p=cl((u-.35)/1.35),px=mix(700,905,p),vx=px+62,f=cl((u-1.72)/.4),fall=u>1.72,crash=t>=5.62,on=[...DESK],off=[['a'+(crash?0:u>1.5?1:0),mix(230,480,cl((u-1.5)/.5)),1850,250],['b0',mix(820,690,cl((u-1.5)/.5)),1862,255]];
+ if(!fall)on.push(['vase',vx,1420+(p>.9?Math.sin(t*40)*3:0),210,(p>.86?(p-.86)*1.6:0)]);else if(!crash)off.push(['vase',vx+20-f*50,mix(1380,1740,f*f),210,.25+f*1.7,1,1]);else off.push(['shards',930,1850,160*back((t-5.62)/.16)]);
+ const j=jolt(t);g.save();g.translate(Math.sin(t*90)*j,Math.cos(t*77)*j);office(g,im,W,H,{...s,cat:[crash?'c4':'c8',520,570+(crash?14*Math.exp(-(t-5.62)*6):0),crash?Math.sin(t*9)*.015:0],arm:[720,1130,px,1395,106,-.2],on,off});
+ if(crash){const k=t-5.62;for(let i=0;i<26;i++){const a=i*2.4,v=260+(i*97%340),x=930+Math.cos(a)*v*k,y=1800-Math.abs(Math.sin(a))*v*1.5*k+900*k*k;g.globalAlpha=cl(1.2-k*1.3);g.fillStyle=i%3?'#fff':'#4a7be0';g.beginPath();g.arc(x,y,13-(i%5)*2,0,7);g.fill()}g.globalAlpha=1}g.restore();
+ T('He has',540,150,150,'#fff',word(t,3.62,5.45),-.01);T('one idea.',540,340,172,GOLD,word(t,4.1,5.45),.01);
+ if(crash){graph(g,60,395,960,290,out((t-5.7)/.7),UP);T('Profits rise!',540,200,130,'#7df0a8',word(t,5.75,6.8),-.02)}}
+function wall(t){const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#4a2496');s.addColorStop(1,'#7a45d6');g.fillStyle=s;g.fillRect(0,0,W,H);g.fillStyle='rgba(30,8,80,.15)';for(let x=-140+t*26%140;x<W;x+=140)g.fillRect(x,0,70,H)}
+async function play(t){wall(t);const q=CUT.find(q=>t>=q[0]&&t<q[1])||CUT.at(-1),u=cl((t-q[0])/(q[1]-q[0])),n=Math.min(119,Math.round(mix(q[3],q[4],u)*30)),k=q[2]+'/out/shot1/f'+String(n).padStart(5,'0');cache={[k]:cache[k]||await load('/src/'+k+'.jpg')};
+ const j=jolt(t),pop=1+.03*Math.max(0,1-(t-q[0])/.18);g.save();g.translate(Math.sin(t*90)*j,Math.cos(t*77)*j);g.translate(HX,HY);g.scale(pop,pop);g.translate(-HX,-HY);g.fillStyle='#241b33';g.beginPath();g.roundRect(FX-12,FY-12,FW+24,FH+24,44);g.fill();g.beginPath();g.roundRect(FX,FY,FW,FH,34);g.clip();
+ const z=mix(q[5],q[6],1-(1-u)**2),cx=FX+FW*q[7],cy=FY+FH*q[8];g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy);g.drawImage(cache[k],FX,FY,FW,FH);g.restore();
+ T('Push them all',540,135,124,'#fff',word(t,7.0,8.55),-.01);T('at once.',540,310,150,'#fff',word(t,7.35,8.55),.01);T('MERGER!',540,225,168,GOLD,t<8.7?0:word(t,8.7,9.5)*(1+.03*Math.sin(t*20)),-.03);
+ T('Someone watching?',540,140,86,'#fff',word(t,9.7,12.1),-.01);T('DOUBLE.',540,315,196,GOLD,word(t,11.3,12.1),.01);
+ T('The interns',540,130,136,'#fff',word(t,12.3,15.0),-.01);T('catch things.',540,310,136,GOLD,word(t,12.75,15.0),.01);
+ T('Not the safe.',540,220,132,'#fff',word(t,15.35,16.6),-.01);T('OW.',540,230,280,'#ff8a7a',t<17.05?0:word(t,17.05,17.9),.03)}
+function end(t){const u=t-END;office(g,im,W,H,{top:1060,d:180,f:150,x0:50,x1:1030,s:1.2,panels:3,t,room:ROOM,cat:['c11',540,640*mix(.9,1,out(u/.5)),Math.sin(t*5)*.012],on:[['fish',190,1225,165],['trophy',890,1220,170]],off:[['a5',170,1850,230],['b5',910,1850,230]]});
+ T('Cat CEO',540,155,204,GOLD,back((u-.2)/.3),-.02);T('Push things off the desk',540,318,62,'#fff',back((u-.7)/.3));T('until profits rise.',540,398,62,'#fff',back((u-.85)/.3));
+ const a=back((u-1.3)/.3);if(a>0){g.save();g.translate(540,1440);g.scale(a,a);g.fillStyle='#241b33';g.strokeStyle=GOLD;g.lineWidth=8;g.beginPath();g.roundRect(-500,-165,1000,335,36);g.fill();g.stroke();g.drawImage(ic,-465,-138,130,130);g.textAlign='left';g.fillStyle='#fff8ea';g.font='76px "Alfa Slab One"';g.fillText('Play it free at',-300,-48);g.restore();T('ufoops.com',540,1502,130,GOLD,back((u-1.7)/.3))}}
+function iris(o){if(o<1){g.fillStyle='#241b33';g.beginPath();g.rect(0,0,W,H);g.arc(HX,HY,1700*Math.max(0,o),0,Math.PI*2);g.fill('evenodd')}}
+window.frame=async n=>{const t=n/30;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;if(t<PLAY)open(t);else if(t<END)await play(t);else end(t);if(t>END-.2)iris(t<END?1-inn((t-END+.2)/.2):out((t-END)/.4));return c.toDataURL('image/jpeg',.95)};
+window.ready=(async()=>{const[cat,staff,things]=await Promise.all(['cat','staff','things'].map(n=>load('/game/art/'+n+'.webp')));im={cat,staff,things};ic=await load('/game/icon/icon.svg');await Promise.all([document.fonts.load('80px "Alfa Slab One"'),document.fonts.load('800 26px Figtree')]);return document.fonts.check('80px "Alfa Slab One"')})();
+const list=new URLSearchParams(location.search).get('list');if(list)(async()=>{try{if(!await ready)throw Error('font missing');for(const n of list.split(',')){const b=await(await fetch(await frame(+n))).blob();await fetch('/save/'+n,{method:'POST',body:b})}await fetch('/done')}catch(e){await fetch('/fail?'+encodeURIComponent(e.stack||e))}})();
+</script>

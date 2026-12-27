@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`. For pushing things around with simple physics, a stretchy arm, and one chart that is the clock, the score and the goal, see `cat-ceo/`.
 
 ## What the owner gives, what Claude does
 
@@ -177,6 +177,8 @@ If the owner does send a recording, use it, but crop the browser bar and skip an
 
 Titles are a few big words in the game's lettering. They are not subtitles of the voiceover.
 
+**No voice?** If fal.ai refuses the voiceover (`balance_exhausted`), don't top it up and don't use another paid service: let the titles tell the whole story in short sentences, and let music and effects do the rest. `cat-ceo/promo/ad/` is the example. Make the grids first, then the voice, so that what is missing is the part the ad can do without.
+
 The bottom fifth of a Short is covered by YouTube's title and buttons: keep the address above it.
 
 **Check before delivering.** Look at frames across every cut. Give each joke time to land: the first cut went black before the viewer saw the player get eaten. Transcribe the final mix to confirm every word is clear over the music. Then ask the owner to listen once.
@@ -213,7 +215,11 @@ Things that went wrong once:
 - Two pieces of copied code can use the same short name: a list called `SP` stopped Duck Court because the graphics code has a program called `SP`. Run `node --check` on the script after copying.
 - `node --check` accepts two functions with the same name, and the last one wins without a word: in Gnome Guard `wave()` was both the attack and the sound icon, so no mole ever came. List the names that appear twice: `grep -oE "^function \w+|\}function \w+" game.js | sed 's/.*function //' | sort | uniq -d`.
 - Sprites that nearly touch the row below become one shape at the usual cutting size. Cut with smaller blocks (`k=4`) and a higher threshold, and check the count `pack.py` prints.
-- The first version of Gnome Guard was won 100% of the time by the careless pilot too..
+- The first version of Gnome Guard was won 100% of the time by the careless pilot too.
+- When every pilot gets the same score, look at the supply: in the first Cat CEO everybody pushed everything off as fast as it arrived. Fewer things and a real reward for waiting (mergers) made skill count.
+- A pilot that does nothing at all looks like a game that is too hard. Print how many actions it took next to the score.
+- With touch, put the player's hand under the finger at once. If it flies there first, a quick flick passes over the thing it aims at.
+- Test 640x480, 667x375 and 568x320 as well: rules for narrow and for short screens apply together there, and Cat CEO's chart covered its buttons.
 - `cargo test` started at the same moment as the script that makes the pictures fails with broken links. Make the pictures first.
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.

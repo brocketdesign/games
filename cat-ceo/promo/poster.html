@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[cat,staff,things,ic]=await Promise.all(['../art/cat.webp','../art/staff.webp','../art/things.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Alfa Slab One"'),document.fonts.load('800 26px Figtree')]);const im={cat,staff,things};
+if(wide){const x=clean?800:1080;office(g,im,W,H,{top:470,d:150,f:120,x0:x-440,x1:x+440,s:.95,panels:4,cat:['c3',x-20,400],room:[['cabinet',x-395,240],['tree',x-545,280],['cooler',x+350,270],['shelf',x+505,330]],arm:[x+165,390,x+300,585,82,-.2],
+ on:[['fish',x-355,570,130],['mug',x-215,600,84],['laptop',x-90,585,104],['cactus',x+45,600,110],['trophy',x+175,560,112]],off:[['vase',x+375,660,165,.5,1,1],['papers',x-300,845,90],['shards',x+20,870,96],['b0',x-420,860,205],['a1',x+230,870,215],['mug',x-150,700,90,-.7,1,1],['soil',x+480,880,100]]})}
+else office(g,im,W,H,{top:700,d:200,f:150,x0:60,x1:1020,s:1.15,panels:3,cat:['c3',500,520],room:[['cabinet',92,300],['shelf',985,400]],arm:[720,600,850,860,104,-.2],
+ on:[['fish',170,840,160],['mug',330,880,104],['laptop',470,850,126],['cactus',620,880,138]],off:[['vase',935,955,215,.5,1,1],['b0',170,1200,250],['a1',650,1205,260],['mug',385,1000,112,-.7,1,1],['shards',400,1205,110],['papers',900,1205,110]]});
+if(!clean){if(wide){words(g,'Profits are',44,112,86,'#fff',1,0,'left');words(g,'falling.',44,208,86,'#fff',1,0,'left');words(g,'So is',44,345,120,'#ffc341',1,0,'left');words(g,'the vase.',44,470,96,'#ffc341',1,0,'left')}
+else{words(g,'Profits are falling.',540,88,90,'#fff');words(g,'So is the vase.',540,196,112,'#ffc341')}
+const bx=wide?44:40,bw=wide?480:1000,bh=wide?124:112,by=H-bh-(wide?22:18);g.fillStyle='#241b33';g.beginPath();g.roundRect(bx,by,bw,bh,22);g.fill();g.drawImage(ic,bx+14,by+(bh-92)/2,92,92);g.textAlign='left';g.fillStyle='#fff8ea';g.font='44px "Alfa Slab One"';g.fillText('Cat CEO',bx+128,by+bh/2-4);g.font='800 25px Figtree';g.fillStyle='#ffc341';g.fillText('Play it free at ufoops.com',bx+128,by+bh/2+34);if(!wide){g.textAlign='right';g.fillStyle='#c3b2e6';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+48);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+80)}}
+document.title='ready'})()</script>

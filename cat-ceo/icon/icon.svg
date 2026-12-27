@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Cat CEO">
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#8a55e6"/><stop offset="1" stop-color="#4b2496"/></radialGradient>
+<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa53a"/><stop offset="1" stop-color="#ee7a14"/></linearGradient>
+<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath><clipPath id="eyes"><path d="M190 470H834V640H190Z"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#bg)"/>
+<g stroke="#241b33" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 1060C70 860 200 760 512 760S954 860 964 1060Z" fill="#4a4752"/>
+<path d="M330 770L512 1000 694 770 780 860 640 1060H384L244 860Z" fill="#fff"/>
+<path d="M452 830H572L590 900 556 930 610 1070H414L468 930 434 900Z" fill="#e2322c"/>
+<path d="M190 420L214 130C216 100 246 96 268 116L450 270Z" fill="url(#fur)"/><path d="M834 420L810 130C808 100 778 96 756 116L574 270Z" fill="url(#fur)"/>
+<path d="M512 230C760 230 924 370 934 560S770 850 512 850 80 750 90 560 264 230 512 230Z" fill="url(#fur)"/></g>
+<path d="M258 200L272 320 350 268Z" fill="#ffb7a0"/><path d="M766 200L752 320 674 268Z" fill="#ffb7a0"/>
+<path d="M512 250V360M430 262L446 350M594 262L578 350M112 540H200M118 630L204 612M912 540H824M906 630L820 612" stroke="#c95a08" stroke-width="34" stroke-linecap="round"/>
+<path d="M512 610C640 600 760 660 740 750 700 830 600 836 512 836S324 830 284 750C264 660 384 600 512 610Z" fill="#fff0dc"/>
+<g clip-path="url(#eyes)"><circle cx="336" cy="500" r="102" fill="#fff" stroke="#241b33" stroke-width="26"/><circle cx="688" cy="500" r="102" fill="#fff" stroke="#241b33" stroke-width="26"/><circle cx="350" cy="506" r="60" fill="#3fae4a"/><circle cx="674" cy="506" r="60" fill="#3fae4a"/><circle cx="350" cy="506" r="34" fill="#241b33"/><circle cx="674" cy="506" r="34" fill="#241b33"/></g>
+<path d="M222 470H450M574 470H802" stroke="#241b33" stroke-width="34" stroke-linecap="round"/>
+<path d="M470 622C490 610 534 610 554 622 560 644 534 672 512 676 490 672 464 644 470 622Z" fill="#ff7f86" stroke="#241b33" stroke-width="20" stroke-linejoin="round"/>
+<path d="M512 680V716M400 764C440 716 490 712 512 716 534 712 584 716 624 764" fill="none" stroke="#241b33" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

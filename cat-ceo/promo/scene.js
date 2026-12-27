@@ -1,0 +1,28 @@
+// The office, built only from the game's own art; used by the posters, the website covers and the first and last scene of the ad.
+const SHEET=n=>ASSETS.raw.cat[n]?'cat':ASSETS.raw.staff[n]?'staff':'things';
+// im: {cat,staff,things} = the full-size sheets. o.top: back edge of the desk, o.d: depth, o.f: height of the front, o.x0, o.x1: its sides, o.s: scale of the room, o.cat: [pose, x, height], o.arm: [shoulder x, y, paw x, y, thickness, bend]
+// o.on, o.off: things on the desk and things in front of it: [sprite, x, y, height, turn, flip]
+function office(g,im,W,H,o){const{top,d,f,x0,x1,s=1,t=0}=o;
+ const dr=(n,x,y,h,r=0,fl=1,mid)=>{const S=SHEET(n),q=ASSETS.raw[S][n],w=h*q[2]/q[3];g.save();g.translate(x,y);g.rotate(r);g.scale(fl,1);g.drawImage(im[S],...q,-w/2,mid?-h/2:-h,w,h);g.restore()},
+ shade=(x,y,w,a=.3)=>{const q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,`rgba(20,8,30,${a})`);q.addColorStop(.6,`rgba(20,8,30,${a*.7})`);q.addColorStop(1,'rgba(20,8,30,0)');g.save();g.translate(x,y);g.scale(w,w*.3);g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore()};
+ const seam=top-34*s;let c=g.createLinearGradient(0,0,0,seam);c.addColorStop(0,'#4a2496');c.addColorStop(1,'#7a45d6');g.fillStyle=c;g.fillRect(0,0,W,seam);g.fillStyle='rgba(30,8,80,.13)';for(let x=-20*s;x<W;x+=116*s)g.fillRect(x,0,58*s,seam);
+ g.fillStyle='#6b45b8';g.fillRect(0,seam-120*s,W,120*s);g.strokeStyle='rgba(30,10,70,.35)';g.lineWidth=3*s;for(let x=-40*s;x<W;x+=180*s){g.beginPath();g.roundRect(x+12*s,seam-98*s,156*s,70*s,8*s);g.stroke()}g.fillStyle='#f6ecdc';g.fillRect(0,seam-124*s,W,8*s);g.fillRect(0,seam-14*s,W,16*s);
+ c=g.createLinearGradient(0,seam,0,H);c.addColorStop(0,'#146468');c.addColorStop(.4,'#1f8284');c.addColorStop(1,'#23908f');g.fillStyle=c;g.fillRect(0,seam+2*s,W,H);g.save();g.beginPath();g.rect(0,seam+2*s,W,H);g.clip();g.strokeStyle='rgba(6,50,60,.22)';g.lineWidth=3*s;g.beginPath();for(let x=-H;x<W+H;x+=92*s){g.moveTo(x,seam);g.lineTo(x+(H-seam)*1.4,H);g.moveTo(x,seam);g.lineTo(x-(H-seam)*1.4,H)}g.stroke();g.restore();
+ for(const[n,x,h]of o.room||[]){shade(x,seam+16*s,h*.4);dr(n,x,seam+20*s,h)}
+ if(o.frame)dr('frame',...o.frame,0,1,1);
+ if(o.rabbit)dr(...o.rabbit);{const[n,x,h,r=0]=o.cat;dr(n,x,top+4,h*(1+Math.sin(t*2.6)*.008),r)}
+ // the desk
+ g.save();g.filter=`blur(${22*s}px)`;g.fillStyle='rgba(5,25,35,.55)';g.fillRect(x0-6*s,top+d*.5,x1-x0+12*s,d*.5+f+16*s);g.restore();
+ c=g.createLinearGradient(0,top+d,0,top+d+f);c.addColorStop(0,'#3a180e');c.addColorStop(.3,'#6b3019');c.addColorStop(1,'#4b2012');g.fillStyle=c;g.fillRect(x0+14*s,top+d,x1-x0-28*s,f);
+ const n=o.panels||3,pw=(x1-x0-28*s)/n;for(let i=0;i<n;i++){const X=x0+14*s+pw*i;g.fillStyle='rgba(40,12,6,.35)';g.beginPath();g.roundRect(X+20*s,top+d+f*.28,pw-40*s,f*.56,9*s);g.fill();g.strokeStyle='rgba(255,170,110,.18)';g.lineWidth=3*s;g.stroke();g.fillStyle='#ffc75a';g.beginPath();g.arc(X+pw/2,top+d+f*.4,8*s,0,7);g.fill()}
+ const slab=(y,h,a,b)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.beginPath();g.roundRect(x0,y,x1-x0,h,20*s);g.fill()};slab(top+20*s,d,'#6a2f19','#6a2f19');slab(top,d,'#8f4524','#b8643a');
+ g.save();g.beginPath();g.roundRect(x0,top,x1-x0,d,20*s);g.clip();for(let i=0;i<34;i++){const y=top+d*(i+.5)/34+Math.sin(i*7.7)*5*s;g.strokeStyle=`rgba(${i%3?'70,25,10':'255,190,130'},${.07+.07*Math.abs(Math.sin(i*3.1))})`;g.lineWidth=(2+3*Math.abs(Math.sin(i*5.3)))*s;g.beginPath();g.moveTo(x0,y);for(let x=x0;x<=x1;x+=40)g.lineTo(x,y+Math.sin(x*.006/s+i*1.3)*6*s);g.stroke()}g.restore();
+ g.strokeStyle='#f7c45c';g.lineWidth=4*s;g.beginPath();g.roundRect(x0+18*s,top+18*s,x1-x0-36*s,d-36*s,10*s);g.stroke();
+ const list=(L,down)=>L.map(a=>a).sort((a,b)=>a[2]-b[2]).forEach(([n,x,y,h,r=0,fl=1,air])=>{if(!air)shade(x,y-h*.05,h*.62,.34);dr(n,x,y,h,r,fl,!!air)});list(o.on||[]);
+ if(o.arm)arm(g,dr,...o.arm);list(o.off||[]);return dr}
+function arm(g,dr,sx,sy,px,py,w,bend=-.25,claw){const mx=sx+(px-sx)*.35,my=sy+(py-sy)*.45+bend*Math.abs(px-sx),a=Math.atan2(py-my,px-mx),h=w*2.05,ex=px-Math.cos(a)*h*.5,ey=py-Math.sin(a)*h*.5;g.lineCap='round';for(const[c,k,ox,oy]of[['#1b1524',1.16,0,0],['#45434a',1,0,0],['rgba(255,255,255,.09)',.42,-w*.14,-w*.16]]){g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.moveTo(sx+ox,sy+oy);g.quadraticCurveTo(mx+ox,my+oy,ex+ox,ey+oy);g.stroke()}dr(claw?'claw':'paw',px-Math.cos(a)*h*.2,py-Math.sin(a)*h*.2,h,a-Math.PI/2,1,1)}
+// big outlined lettering, same as in the game
+function words(g,s,x,y,z,c,k=1,rot=0,al='center'){if(k<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.textAlign=al;g.lineJoin='round';g.font=`${z}px "Alfa Slab One"`;g.lineWidth=z*.2;g.strokeStyle='#241b33';g.strokeText(s,0,z*.05);g.strokeText(s,0,0);g.fillStyle=c;g.fillText(s,0,0);g.restore()}
+// the falling, then rising, share price
+function graph(g,x,y,w,h,u,pts,col='#2fd47a'){g.save();g.fillStyle='#151022';g.strokeStyle='#241b33';g.lineWidth=10;g.beginPath();g.roundRect(x,y,w,h,26);g.fill();g.stroke();g.clip();g.strokeStyle='#ffffff16';g.lineWidth=2;for(let i=1;i<10;i++){g.beginPath();g.moveTo(x+w*i/10,y);g.lineTo(x+w*i/10,y+h);g.stroke()}for(let i=1;i<4;i++){g.beginPath();g.moveTo(x,y+h*i/4);g.lineTo(x+w,y+h*i/4);g.stroke()}
+ const n=pts.length-1,P=[];for(let i=0;i<=n;i++){const a=i/n;if(a>u){const b=(u-(i-1)/n)*n;P.push([x+30+(w-60)*u,y+h-pts[i-1]*h-(pts[i]-pts[i-1])*h*b]);break}P.push([x+30+(w-60)*a,y+h-pts[i]*h])}g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.lineWidth=h*.045;g.lineJoin='round';g.lineCap='round';g.strokeStyle=col;g.stroke();const e=P.at(-1);g.lineTo(e[0],y+h);g.lineTo(P[0][0],y+h);g.globalAlpha=.2;g.fillStyle=col;g.fill();g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(...e,h*.05,0,7);g.fill();g.restore()}
