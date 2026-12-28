@@ -92,6 +92,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .ad p{font-size:15px;line-height:1.4}.ad .ad-title{font-size:20px;margin:4px 0}
 .ad-tile{height:100%;display:flex;flex-direction:column}.ad-tile img{aspect-ratio:16/9;object-fit:cover;object-position:50% 40%}.ad-tile div{padding:10px 12px 16px}.ad-tile .btn{margin-top:10px;font-size:15px;padding:9px 12px}
 .ad-banner{display:flex;align-items:center;min-height:120px;margin:32px 0}.ad-banner img{width:190px;height:150px;object-fit:cover}.ad-banner div{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:center;padding:14px 22px}.ad-banner div>*{grid-column:1}.ad-banner .btn{grid-column:2;grid-row:1/4}.ad-banner .ad-title{font-size:25px}
+.ad-partner .btn{white-space:normal;text-align:center}.ad-partner img{object-fit:contain;padding:14px 0 14px 18px}
+.ad-banner div.ad-go,.ad-tile div.ad-go{padding:0;display:flex;flex-direction:column;gap:9px;align-items:center;text-align:center;max-width:220px}.ad-banner div.ad-go{grid-column:2;grid-row:1/4}.ad-tile div.ad-go{align-items:flex-start;text-align:left;max-width:none}.ad-go span{font-size:13px;font-weight:700;line-height:1.3}
 .ad ins{min-height:100px}.ad>.ad-label{padding:8px 12px}.ad-banner:has(ins){display:block}
 
 .blog{padding:72px 0 24px}
@@ -147,7 +149,7 @@ footer{position:relative;background:var(--soil);color:var(--cream);padding:48px 
 footer::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:32px;margin-bottom:-1px;background:var(--wave) 50%/100% 100%}
 footer .wrap{display:grid;grid-template-columns:auto 1fr auto auto;gap:44px;align-items:center}
 .buried{width:84px;transform-origin:50% 90%;animation:sway 1.6s ease-in-out infinite alternate}
-.foot-title{font-size:27px;margin-bottom:4px}footer a{color:var(--cream);text-decoration:none;display:inline-block;padding:5px 0;font-weight:700}footer a:hover{text-decoration:underline}
+.foot-title{font-size:27px;margin-bottom:4px}footer a{color:var(--cream);text-decoration:none;display:inline-block;padding:5px 0;font-weight:700}footer a:hover{text-decoration:underline}footer .disclosure{grid-column:1/-1;font-size:14px;color:#e2c9ab}
 
 /* sign-up pop-ups: the card takes the colour of its picture, so the picture has no edge */
 .link{border:0;background:none;padding:5px 0;font-weight:700;text-align:left}.link:hover{text-decoration:underline}
@@ -189,7 +191,7 @@ footer .link{color:var(--cream)}
  .post-row,.post .post-row{grid-template-columns:1fr}
  .stage:not(.big),.bar{width:calc(100% - 32px);min-width:0}.stage:not(.big){aspect-ratio:4/3}
  .bar{flex-wrap:wrap}.bar div:nth-child(2){flex:1}.bar .tools{width:100%;margin:0}.bar .tools .btn{flex:1}
- .ad-banner{align-items:stretch}.ad-banner img{width:104px;height:auto}.ad-banner div{display:block;padding:12px 14px}.ad-banner .btn{margin-top:10px;white-space:normal}.ad-banner .ad-title{font-size:20px}
+ .ad-banner{align-items:stretch}.ad-banner img{width:104px;height:auto}.ad-banner div{display:block;padding:12px 14px}.ad-banner .btn{margin-top:10px;white-space:normal}.ad-banner .ad-title{font-size:20px}.ad-banner div.ad-go{display:flex;align-items:flex-start;text-align:left;max-width:none}.ad-partner img{padding:12px 0 12px 12px}
  .pop,#pop-bye{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92dvh}.pop[open]{animation-name:rise}
  #pop-hello .ask,.pop .sent{grid-template-columns:1fr}.pop .ask img,#pop-bye .ask img,.pop .sent img,#pop-bye .sent img{height:min(210px,26dvh);object-fit:cover;object-position:50% 22%;-webkit-mask:linear-gradient(#000 84%,#0000);mask:linear-gradient(#000 84%,#0000)}#pop-bye .ask img{height:min(260px,30dvh);width:auto;margin:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 8% 92%,#0000);mask:linear-gradient(90deg,#0000,#000 8% 92%,#0000)}
  .pop .ask>div,.pop .sent>div,#pop-bye .ask>div,#pop-bye .sent>div{padding:2px 20px calc(20px + env(safe-area-inset-bottom));text-align:left}.pop p{font-size:16px}.pop h2{font-size:27px}

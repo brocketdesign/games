@@ -1,6 +1,6 @@
-# Affiliate partners. Empty for now, so the site shows its own house ads.
-# Each partner gets a private link, /go/<id>, that sends visitors to `url`. The page adds the "Affiliate" label and
-# rel="sponsored nofollow" by itself. Copy this block, remove the # signs and fill it in:
+# Affiliate partners. Without any, the site shows its own house ads.
+# The page adds the "Partner link" label, "Opens <shop> in a new tab" and rel="sponsored nofollow" by itself.
+# A normal partner gets a private link, /go/<id>, that sends visitors to `url`. Copy this block, remove the # signs and fill it in:
 #
 # [[partner]]
 # id = "example-controller"
@@ -8,4 +8,22 @@
 # text = "One honest sentence about why."
 # button = "See the price"
 # image = "joystick"            # a picture in static/img/, without .webp
+# shop = "Example Shop"
 # url = "https://partner.example/?tag=your-id"
+#
+# Optional:
+# under_games = true            # show it under every game, and only there. Use it for one partner at a time.
+# direct = true                 # skip /go/. Amazon needs this: it doesn't pay for visitors sent through a redirect.
+# disclosure = "..."            # a sentence the partner requires, shown at the bottom of every page
+
+[[partner]]
+id = "amazon-prime"
+name = "Try Amazon Prime free for 30 days"
+text = "Fast delivery, films and series. For new members in the US. It turns into a paid plan after that unless you cancel."
+button = "See the free trial"
+image = "tv"
+shop = "Amazon"
+url = "https://www.amazon.com/prime?tag=tryonlook-20"
+under_games = true
+direct = true
+disclosure = "As an Amazon Associate I earn from qualifying purchases."

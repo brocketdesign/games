@@ -1,7 +1,7 @@
 //! Every page of the site.
 use crate::{
     Site,
-    ads::{Shape, ad},
+    ads::{Shape, ad, under_game},
     content::{Game, Post},
     plays,
 };
@@ -94,6 +94,7 @@ fn layout(s: &Site, p: Page, main: Markup) -> Markup {
                             li { a href="/privacy" { "Privacy" } }
                             @if s.mail.is_some() { li { button.link type="button" data-mail { "New games by email" } } }
                         }
+                        @for d in s.content.partners.iter().filter_map(|p| p.disclosure.as_ref()) { p.disclosure { (d) } }
                     }
                 }
                 @if s.mail.is_some() { (popups(s)) }
@@ -321,7 +322,7 @@ pub fn game(s: &Site, g: &Game) -> Markup {
             }
         }
         div.wrap.after {
-            (ad(s, Shape::Banner, index + 1))
+            (under_game(s, index + 1))
             div.columns {
                 article {
                     h2 { "What it's about" }
@@ -453,7 +454,7 @@ pub fn privacy(s: &Site) -> Markup {
     layout(s, p, html! {
         div.wrap.page.plain {
             h1 { "Privacy, in normal words" }
-            p { "Last changed on 26 December 2026." }
+            p { "Last changed on 28 December 2026." }
             h2 { "What we collect" }
             p { "We have no accounts, we don't ask for your name, and we don't run visitor tracking." }
             p { "We count how many times each game is played. To avoid counting you twice, the server remembers your IP address for a few minutes, in memory only. All we keep is the total for each game." }
@@ -472,7 +473,7 @@ pub fn privacy(s: &Site) -> Markup {
                     li { "Google shows ads here through AdSense. Google and its partners may use cookies to choose and measure ads. Where the law requires it, you're asked for your choice first. You can change ad settings at " a href="https://adssettings.google.com" { "adssettings.google.com" } "." }
                 }
                 @if !s.content.partners.is_empty() {
-                    li { "Links marked as affiliate links take you to a partner's shop. The shop can tell that you came from us." }
+                    li { "Links marked as partner links take you to a partner's shop. The shop can tell that you came from us." }
                 }
             }
             h2 { "Children" }

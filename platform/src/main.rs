@@ -302,6 +302,24 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_partner_kept_for_games_shows_under_every_game_and_nowhere_else() {
+        let (s, app) = app();
+        let p = s.content.partners.iter().find(|p| p.under_games).unwrap();
+        let button = format!("href=\"{}\" rel=\"sponsored nofollow noopener\" target=\"_blank\"", p.url);
+        for g in &s.content.games {
+            let body = fetch(&app, &format!("/games/{}", g.slug)).await.2;
+            assert_eq!(body.matches(&button).count(), 1, "{}", g.slug);
+            assert!(body.contains("Partner link") && body.contains(&format!("Opens {} in a new tab. Your game stays open here.", p.shop)));
+            assert!(!fetch(&app, &format!("/play/{}/", g.slug)).await.2.contains(&p.url), "never inside the game");
+        }
+        for page in ["/", "/blog", "/blog/asteroid-grill-guide"] {
+            let body = fetch(&app, page).await.2;
+            assert!(!body.contains(&p.url), "{page}");
+            assert!(body.contains(p.disclosure.as_ref().unwrap()), "{page}");
+        }
+    }
+
+    #[tokio::test]
     async fn unknown_addresses_are_real_404s() {
         let (_, app) = app();
         for p in ["/nope", "/games/nope", "/blog/nope", "/go/nope", "/ads.txt", "/static/nope.css", "/static/../Cargo.toml"] {

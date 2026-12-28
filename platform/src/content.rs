@@ -36,6 +36,16 @@ pub struct Partner {
     pub button: String,
     pub image: String,
     pub url: String,
+    /// The shop's name, so the ad can say where its button goes.
+    pub shop: String,
+    /// Shows under every game, ahead of any other ad, and nowhere else.
+    #[serde(default)]
+    pub under_games: bool,
+    /// The button goes straight to `url` instead of through /go/<id>. Amazon doesn't pay for visitors sent through a redirect.
+    #[serde(default)]
+    pub direct: bool,
+    /// A sentence the partner requires on the site. Shown at the bottom of every page.
+    pub disclosure: Option<String>,
 }
 
 pub struct Post {
@@ -135,6 +145,13 @@ mod tests {
         }
         for s in &c.soon {
             img(&format!("soon-{}", s.slug));
+        }
+        for p in &c.partners {
+            img(&p.image);
+            assert!(p.url.starts_with("https://"));
+            if p.url.contains("amazon.") {
+                assert!(p.direct && p.url.contains("tag=") && p.disclosure.is_some(), "{}: Amazon needs a direct link, our tag and its sentence", p.id);
+            }
         }
         for p in &c.posts {
             img(&p.image);

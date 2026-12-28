@@ -30,7 +30,7 @@ Then run `cargo test`: it fails if a picture is missing, a link is broken or a d
 | `MAIL_FROM`, `CONFIRMS_PER_DAY` | Optional. The sender (`UFOops <crew@ufoops.com>`) and the most confirmation letters sent in a day (80, to stay under Resend's free limit). |
 | `ADSENSE_CLIENT`, `ADSENSE_SLOT_BANNER`, `ADSENSE_SLOT_TILE` | All three switch Google ads on and publish `/ads.txt`. The client looks like `ca-pub-123`. Turn on Google's consent message for European visitors in AdSense first. |
 
-An ad space shows Google ads if they are on, otherwise a partner, otherwise one of our own ads. Ads never sit on top of a game or beside its buttons, where they'd be clicked by accident.
+An ad space shows Google ads if they are on, otherwise a partner, otherwise one of our own ads. The strip under each game goes to the partner marked `under_games` first, today the Amazon Prime trial. Ads never sit on top of a game or beside its buttons, where they'd be clicked by accident.
 
 ## Play counter
 
