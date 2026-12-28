@@ -157,6 +157,9 @@ async fn post(State(s): App, UrlPath(slug): UrlPath<String>) -> Response {
 #[derive(Deserialize)]
 struct SignUp {
     email: String,
+    /// Only the second-game pop-up asks for it.
+    #[serde(default)]
+    name: String,
     /// Hidden from people. Only robots fill it in.
     #[serde(default)]
     website: String,
@@ -167,7 +170,7 @@ async fn subscribe(State(s): App, h: HeaderMap, Json(f): Json<SignUp>) -> Respon
     if !f.website.is_empty() { return Json(serde_json::json!({"ok": true})).into_response() }
     // Railway's proxy sets this header itself, so a visitor can't make one up.
     let ip = h.get("x-real-ip").and_then(|v| v.to_str().ok()).unwrap_or("unknown");
-    let (code, why) = match m.ask(&s, &f.email, ip).await {
+    let (code, why) = match m.ask(&s, &f.email, &f.name, ip).await {
         Ok(()) => return Json(serde_json::json!({"ok": true})).into_response(),
         Err(mail::Refused::BadAddress) => (StatusCode::UNPROCESSABLE_ENTITY, "That doesn't look like an email address. Check it for typos."),
         Err(mail::Refused::TooMany) => (StatusCode::TOO_MANY_REQUESTS, "Too many sign-ups right now. Try again later."),
@@ -377,6 +380,21 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_player_name_reaches_the_list_but_not_the_letter() {
+        for known in [false, true] {
+            let (at, log) = post_office(known).await;
+            let app = app_with_mail(at);
+            assert_eq!(sign_up(&app, r#"{"email":"a@mail.test","name":"Moo <Zed>"}"#).await.0, 200);
+            let letter = log.lock().unwrap()[0].1.clone();
+            assert!(!letter.contains("Moo"), "a stranger's text must not travel in our letters");
+            let link = letter.split("https://example.test/confirm?t=").nth(1).unwrap().split(['"', '\\']).next().unwrap().to_string();
+            assert_eq!(fetch(&app, &format!("/confirm?t={link}")).await.0, 200);
+            let calls = log.lock().unwrap().clone();
+            for c in calls.iter().filter(|c| c.0 == "POST /contacts" || c.0.starts_with("PATCH")) { assert!(c.1.contains(r#""first_name":"Moo Zed""#), "{c:?}") }
+        }
+    }
+
+    #[tokio::test]
     async fn sign_up_says_no_politely() {
         let (at, log) = post_office(false).await;
         let app = app_with_mail(at);
@@ -390,7 +408,7 @@ mod tests {
         for i in 0..5 { last = sign_up(&app, &format!(r#"{{"email":"p{i}@mail.test"}}"#)).await.0 }
         assert_eq!(last, 429);
         let page = fetch(&app, "/").await.2;
-        assert!(page.contains("pop-hello") && page.contains("pop-bye"));
+        assert!(["pop-hello", "pop-bye", "pop-crew"].iter().all(|p| page.contains(p)));
         for l in links(&page) { assert_eq!(fetch(&app, &l).await.0, 200, "broken link {l}") }
     }
 

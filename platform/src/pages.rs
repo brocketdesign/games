@@ -102,10 +102,14 @@ fn layout(s: &Site, p: Page, main: Markup) -> Markup {
     }
 }
 
-/// The two sign-up pop-ups. site.js decides when they open.
+/// The three sign-up pop-ups. site.js decides when they open.
 fn popups(s: &Site) -> Markup {
-    let form = |id: &str, button: &str| html! {
+    let form = |id: &str, button: &str, named: bool| html! {
         form.mail-form novalidate {
+            @if named {
+                label for={(id) "-name"} { "Player name" }
+                input.name id={(id) "-name"} name="player" type="text" autocomplete="nickname" placeholder="Moo Skywalker" maxlength="12" required;
+            }
             label for={(id) "-mail"} { "Your email" }
             div.row {
                 input id={(id) "-mail"} name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" required;
@@ -115,13 +119,13 @@ fn popups(s: &Site) -> Markup {
             p.oops role="alert" {}
         }
     };
-    let sent = html! {
+    let sent = |back: &str| html! {
         div.sent hidden {
             img src=(s.asset("img/pop-sent.webp")) alt="" width="880" height="880" loading="lazy";
             div {
                 h2 tabindex="-1" { "The goose is on its way" }
                 p { "It's carrying a letter to " strong {} ". Press the button in it and you're on the list. If it's not there in a few minutes, look in your spam folder." }
-                button.btn type="button" data-close { "Back to the games" }
+                button.btn type="button" data-close { (back) }
             }
         }
     };
@@ -133,11 +137,11 @@ fn popups(s: &Site) -> Markup {
                 div {
                     h2 #hello-h { "Get mail from a crashed alien" }
                     p { "Oop writes when a new game lands or there's a new article to read." }
-                    (form("hello", "Write to me"))
+                    (form("hello", "Write to me", false))
                     p.small { "You can stop it with one click. " a href="/privacy" { "Privacy" } }
                 }
             }
-            (sent)
+            (sent("Back to the games"))
         }
         dialog.pop #pop-bye aria-labelledby="bye-h" {
             button.shut type="button" data-close aria-label="Close" {}
@@ -146,11 +150,24 @@ fn popups(s: &Site) -> Markup {
                 div {
                     h2 #bye-h { "Leaving? Oop is fine. Totally fine." }
                     p { "Leave your email and we'll tell you when the next game is ready." }
-                    (form("bye", "Tell me"))
+                    (form("bye", "Tell me", false))
                     p.small { button.link type="button" data-close { "No thanks, let go of my leg" } " " a href="/privacy" { "Privacy" } }
                 }
             }
-            (sent)
+            (sent("Back to the games"))
+        }
+        dialog.pop #pop-crew aria-labelledby="crew-h" {
+            button.shut type="button" data-close aria-label="Close" {}
+            div.ask {
+                img src=(s.asset("img/pop-joined.webp")) alt="" width="880" height="880" loading="lazy";
+                div {
+                    h2 #crew-h { "Second game? You're crew now" }
+                    p { "Tell Oop what to call you, and we'll write when a new game lands." }
+                    (form("crew", "Join the crew", true))
+                    p.small { button.link type="button" data-close { "Skip and play" } " " a href="/privacy" { "Privacy" } }
+                }
+            }
+            (sent("Play"))
         }
     }
 }
@@ -453,17 +470,17 @@ pub fn privacy(s: &Site) -> Markup {
     layout(s, p, html! {
         div.wrap.page.plain {
             h1 { "Privacy, in normal words" }
-            p { "Last changed on 26 December 2026." }
+            p { "Last changed on 28 December 2026." }
             h2 { "What we collect" }
-            p { "We have no accounts, we don't ask for your name, and we don't run visitor tracking." }
+            p { "We have no accounts, you never have to tell us who you are, and we don't run visitor tracking." }
             p { "We count how many times each game is played. To avoid counting you twice, the server remembers your IP address for a few minutes, in memory only. All we keep is the total for each game." }
             @if s.mail.is_some() {
                 h2 #mail { "If you sign up for email" }
-                p { "We ask for your email address and nothing else. We use it to tell you about new games and new articles, and you only join the list after you press the button in the letter we send you. To stop, use the unsubscribe link at the bottom of any letter. To have your address deleted, write to us." }
+                p { "We ask for your email address and, when you open a second game, a player name. It can be anything, and you can skip it. We use them to tell you about new games and new articles, and you only join the list after you press the button in the letter we send you. To stop, use the unsubscribe link at the bottom of any letter. To have your address and name deleted, write to us." }
                 p { "Resend, a company in the United States, keeps the list and sends the letters for us. We never sell or share it." }
             }
             h2 { "What stays on your device" }
-            p { "The games save your progress, your player name and your sound settings in your browser. We never receive them. The home page also remembers, until you close the tab, that you've already seen the crash." @if s.mail.is_some() { " It remembers for two weeks that you closed a sign-up window, so it doesn't keep asking." } " Clearing your browser data removes all of it." }
+            p { "The games save your progress, the player name you type in a game and your sound settings in your browser. We never receive them. The home page also remembers, until you close the tab, that you've already seen the crash." @if s.mail.is_some() { " It remembers which games you've played, to know when you open a second one, and for two weeks that you closed a sign-up window, so it doesn't keep asking." } " Clearing your browser data removes all of it." }
             h2 { "Other companies" }
             ul {
                 li { "Railway hosts this site. Like any web host, it handles your IP address and the pages you request in order to deliver them." }

@@ -81,6 +81,9 @@ if (scene) {
 }
 
 /* ---------- game page ---------- */
+// Which games this browser has played. The pop-up part below swaps `before` for one that may ask for a name first.
+const games = () => { try { return JSON.parse(localStorage.getItem('ufoops-played')) || []; } catch { return []; } };
+let before = go => go();
 const stage = $('#stage');
 if (stage) {
   const cover = $('#cover'), leave = $('#leave'), full = $('#full'), share = $('#share'), phone = matchMedia('(max-width: 760px), (max-height: 500px)');
@@ -89,6 +92,7 @@ if (stage) {
   const count = w => {
     const hits = ['pointerdown', 'keydown'], hit = () => {
       hits.forEach(k => w.removeEventListener(k, hit, true));
+      try { localStorage.setItem('ufoops-played', JSON.stringify([...new Set([...games(), stage.dataset.src])])); } catch {}
       fetch(stage.dataset.src.replace('/play/', '/api/played/').replace(/\/$/, ''), { method: 'POST', keepalive: true }).catch(() => {});
     };
     hits.forEach(k => w.addEventListener(k, hit, true));
@@ -106,11 +110,11 @@ if (stage) {
   const shrink = () => { stage.classList.remove('big'); document.documentElement.classList.remove('locked'); leave.hidden = true; if (phone.matches && frame) { frame.remove(); frame = null; cover.hidden = false; stage.classList.remove('loading'); } };
   addEventListener('popstate', () => { if (pushed) { pushed = false; shrink(); } });
   leave.addEventListener('click', () => { pushed ? history.back() : shrink(); setTimeout(() => dispatchEvent(new Event('leftgame')), 500); });
-  cover.addEventListener('click', () => { if (phone.matches) grow(); start(); });
-  full.addEventListener('click', () => {
+  cover.addEventListener('click', () => before(() => { if (phone.matches) grow(); start(); }));
+  full.addEventListener('click', () => before(() => {
     start();
     if (stage.requestFullscreen && !phone.matches) stage.requestFullscreen().then(() => frame.contentWindow.focus()).catch(grow); else grow();
-  });
+  }));
   share.addEventListener('click', async () => {
     const url = $('link[rel=canonical]').href;
     try {
@@ -119,11 +123,11 @@ if (stage) {
     } catch (e) { if (e.name == 'AbortError') return; share.textContent = 'Copy failed'; }
     setTimeout(() => share.textContent = 'Share', 2000);
   });
-  if (!phone.matches) start(); // on a computer the game is simply there
+  if (!phone.matches) queueMicrotask(() => before(start)); // on a computer the game is simply there
 }
 
 /* ---------- sign-up pop-ups ---------- */
-const hello = $('#pop-hello'), bye = $('#pop-bye');
+const hello = $('#pop-hello'), bye = $('#pop-bye'), crew = $('#pop-crew');
 if (hello) {
   const DAYS = 14 * 864e5; let memory = {};
   const recall = () => { try { memory = JSON.parse(localStorage.getItem('ufoops-mail')) || memory; } catch {} return memory; };
@@ -154,23 +158,32 @@ if (hello) {
       y = scrollY; t = now;
     }, { passive: true });
   }
+  // Crew: before a second, different game starts. The game waits until the window closes, whatever the answer.
+  before = go => {
+    if ($('iframe', stage) || $('dialog[open]') || !free('crew') || !games().some(g => g != stage.dataset.src)) return go();
+    remember('crew'); remember('bye'); // one question per visit is enough
+    crew.addEventListener('close', go, { once: true }); open(crew);
+  };
   for (const b of all('[data-mail]')) b.addEventListener('click', () => open(hello));
 
-  for (const d of [hello, bye]) {
-    const form = $('form', d), field = form.email, button = $('.btn', form), oops = $('.oops', form);
+  for (const d of [hello, bye, crew]) {
+    const form = $('form', d), field = form.email, player = form.player, button = $('.btn', form), oops = $('.oops', form);
     d.addEventListener('close', () => { quietUntil = Date.now() + 30000; });
     d.addEventListener('click', e => { if (e.target == d || e.target.closest('[data-close]')) d.close(); });
-    const fail = text => { oops.textContent = text; field.setAttribute('aria-invalid', 'true'); field.focus(); };
-    field.addEventListener('input', () => { oops.textContent = ''; field.removeAttribute('aria-invalid'); });
+    const fail = (text, f = field) => { oops.textContent = text; f.setAttribute('aria-invalid', 'true'); f.focus(); };
+    for (const f of [field, player]) f?.addEventListener('input', () => { oops.textContent = ''; f.removeAttribute('aria-invalid'); });
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (button.disabled) return;
-      const email = field.value.trim();
+      const email = field.value.trim(), name = player?.value.trim();
+      if (player && !name) return fail('Oop needs something to call you.', player);
       if (!email || !field.checkValidity()) return fail(email ? 'That doesn’t look like an email address. Check it for typos.' : 'Type your email address first.');
       const label = button.textContent; button.disabled = true; button.textContent = 'Sending…'; oops.textContent = '';
       try {
-        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: form.website.value }) });
+        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, name, website: form.website.value }) });
         if (!r.ok) return fail((await r.json().catch(() => ({}))).error || 'Something broke on our side. Try again in a minute.');
         remember('joined');
+        // Black Hole City asks for a name too, so fill it in there.
+        if (name) try { if (!JSON.parse(localStorage.getItem('bhc-name'))) localStorage.setItem('bhc-name', JSON.stringify(name)); } catch {}
         $('.sent strong', d).textContent = email; $('.ask', d).hidden = true; $('.sent', d).hidden = false; d.classList.add('is-sent'); $('.sent h2', d).focus();
       } catch { fail('We can’t reach the internet from here. Check your connection and try again.'); }
       finally { button.disabled = false; button.textContent = label; }

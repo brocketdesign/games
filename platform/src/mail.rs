@@ -61,30 +61,34 @@ impl Mail {
         e.1 <= max
     }
 
-    fn sign(&self, email: &str, until: u64) -> String {
+    fn sign(&self, email: &str, name: &str, until: u64) -> String {
         let mut m = Hmac::<Sha256>::new_from_slice(format!("ufoops-confirm:{}", self.key).as_bytes()).expect("any length works");
-        m.update(format!("{until}:{email}").as_bytes());
+        m.update(signed(email, name, until).as_bytes());
         hex(&m.finalize().into_bytes())
     }
-    fn token(&self, email: &str, until: u64) -> String {
-        format!("{until}.{}.{}", hex(email.as_bytes()), self.sign(email, until))
+    /// The name travels in the link too, because we store nothing. Links without a name have three parts.
+    fn token(&self, email: &str, name: &str, until: u64) -> String {
+        let t = format!("{until}.{}.{}", hex(email.as_bytes()), self.sign(email, name, until));
+        if name.is_empty() { t } else { format!("{t}.{}", hex(name.as_bytes())) }
     }
-    fn read(&self, token: &str) -> Option<String> {
+    fn read(&self, token: &str) -> Option<(String, String)> {
         let mut p = token.split('.');
         let (until, email, sig) = (p.next()?.parse().ok()?, String::from_utf8(unhex(p.next()?)?).ok()?, unhex(p.next()?)?);
+        let name = match p.next() { Some(n) => String::from_utf8(unhex(n)?).ok()?, None => String::new() };
         let mut m = Hmac::<Sha256>::new_from_slice(format!("ufoops-confirm:{}", self.key).as_bytes()).ok()?;
-        m.update(format!("{until}:{email}").as_bytes());
-        (p.next().is_none() && m.verify_slice(&sig).is_ok() && now() < until).then_some(email)
+        m.update(signed(&email, &name, until).as_bytes());
+        (p.next().is_none() && m.verify_slice(&sig).is_ok() && now() < until).then_some((email, name))
     }
 
     /// Step one: send the letter with the link.
-    pub async fn ask(&self, s: &Site, email: &str, ip: &str) -> Result<(), Refused> {
+    pub async fn ask(&self, s: &Site, email: &str, name: &str, ip: &str) -> Result<(), Refused> {
+        let name = player(name);
         let email = address(email).ok_or(Refused::BadAddress)?;
         if !self.allow(format!("ip:{ip}"), 5, HOUR) { return Err(Refused::TooMany) }
         // Asking twice is fine, but it doesn't fill anybody's inbox.
         if !self.allow(format!("to:{email}"), 1, HOUR / 6) { return Ok(()) }
         if !self.allow("all".into(), self.per_day, HOUR * 24) { return Err(Refused::TooMany) }
-        let link = s.abs(&format!("/confirm?t={}", self.token(&email, now() + LINK_DAYS * 86400)));
+        let link = s.abs(&format!("/confirm?t={}", self.token(&email, &name, now() + LINK_DAYS * 86400)));
         let page = letter(s, "mail-confirm", "Oop has a letter for you. Press the button to join the list.", "One click and you're on the list", html! {
             p style=(P) { "You asked UFOops to write when a new game or article comes out. Press the button so we know this address is yours." }
         }, "Yes, write to me", &link, pair("What we'll write about", [
@@ -111,12 +115,13 @@ impl Mail {
 
     /// Step two: the link was opened. None means the link is wrong or too old.
     pub async fn join(&self, token: &str) -> Option<Result<(), Refused>> {
-        let email = self.read(token)?;
+        let (email, name) = self.read(token)?;
+        let contact = |mut c: Value| { if !name.is_empty() { c["first_name"] = json!(name) } c };
         let done = async {
             let list = self.list().await?;
             // Creating someone who is already known can fail, so bring them back and add them to the list instead.
-            if self.call(reqwest::Method::POST, "/contacts", Some(json!({"email": email, "unsubscribed": false, "segments": [{"id": list}]}))).await.is_err() {
-                self.call(reqwest::Method::PATCH, &format!("/contacts/{email}"), Some(json!({"unsubscribed": false}))).await?;
+            if self.call(reqwest::Method::POST, "/contacts", Some(contact(json!({"email": email, "unsubscribed": false, "segments": [{"id": list}]})))).await.is_err() {
+                self.call(reqwest::Method::PATCH, &format!("/contacts/{email}"), Some(contact(json!({"unsubscribed": false})))).await?;
                 self.call(reqwest::Method::POST, &format!("/contacts/{email}/segments/{list}"), None).await?;
             }
             Ok::<_, (u16, String)>(())
@@ -245,6 +250,16 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     (s.is_ascii() && s.len() % 2 == 0).then(|| (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect())?
 }
 
+fn signed(email: &str, name: &str, until: u64) -> String {
+    if name.is_empty() { format!("{until}:{email}") } else { format!("{until}:{email}:{name}") }
+}
+
+/// A player name as we keep it: 12 letters, digits, spaces and a few signs.
+fn player(raw: &str) -> String {
+    let clean: String = raw.trim().chars().filter(|c| c.is_alphanumeric() || " _-.'".contains(*c)).take(12).collect();
+    clean.trim().to_string()
+}
+
 /// A plain sanity check. The letter itself proves that the address works.
 fn address(raw: &str) -> Option<String> {
     let e = raw.trim().to_lowercase();
@@ -269,9 +284,13 @@ mod tests {
     #[test]
     fn links_cannot_be_forged_or_reused_late() {
         let m = Mail::fake(String::new());
-        let good = m.token("a@b.co", now() + 60);
-        assert_eq!(m.read(&good).as_deref(), Some("a@b.co"));
-        assert_eq!(m.read(&m.token("a@b.co", now() - 1)), None);
+        let good = m.token("a@b.co", "", now() + 60);
+        assert_eq!(m.read(&good), Some(("a@b.co".into(), String::new())));
+        let named = m.token("a@b.co", "Zoë", now() + 60);
+        assert_eq!(m.read(&named), Some(("a@b.co".into(), "Zoë".into())));
+        assert_eq!(m.read(&named.replace(&hex("Zoë".as_bytes()), &hex(b"Bob"))), None);
+        assert_eq!(m.read(named.rsplit_once('.').unwrap().0), None);
+        assert_eq!(m.read(&m.token("a@b.co", "", now() - 1)), None);
         assert_eq!(m.read(&good.replace(&hex(b"a@b.co"), &hex(b"x@b.co"))), None);
         for bad in ["", "1.2.3", "..", "é.é.é", "99999999999.61.zz"] { assert_eq!(m.read(bad), None, "{bad}") }
     }
