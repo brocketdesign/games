@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pigeon Airlines</title>
+<meta name="claude:search" content="Pigeon Airlines is a balancing game in the browser. A cardboard plane has no controls: you steer it by moving the passengers from seat to seat. A hippo in the back lifts the nose, an elephant in the front drops it. Fly over hills and under storms, collect lost luggage, tape up the holes. Six flights of about a minute and an endless one.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon/icon.svg"><link rel="apple-touch-icon" href="icon/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14304a;--paper:#fff7e6;--red:#e8432e;--gold:#ffc83a;--kraft:#d9a566;--big:"Bowlby One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#5cb8ea;color:var(--ink);font:700 16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+h1,h2,button{font-family:var(--big);font-weight:400}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#tools{position:absolute;left:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
+#tools button{width:44px;height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--paper);cursor:pointer;display:grid;place-items:center;padding:0}
+#board{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(680px,100vw - 360px);height:104px;background:var(--ink);border:4px solid var(--ink);border-radius:14px;overflow:hidden}
+#board canvas{display:block;width:100%;height:100%}
+#over{position:fixed;inset:0;overflow:hidden;pointer-events:none}#over>*{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap}
+#over span{font:400 20px/1 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;padding:4px}#over .b{font-size:32px;color:var(--gold);-webkit-text-stroke-width:7px}#over .r{color:#ff9a86}#over .g{color:#ffe27a;font-size:23px}#over .q{font:800 16px/1.1 Figtree,sans-serif;color:var(--ink);-webkit-text-stroke:0;background:#fff;border-radius:10px;padding:6px 10px 7px}
+#msg{text-wrap:balance;position:absolute;left:12px;right:12px;bottom:3%;text-align:center;font:400 clamp(17px,3.2vw,26px)/1.2 var(--big);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+/* tickets: the menu, the start of a flight and the result are boarding passes */
+.card{position:relative;width:min(470px,100%);background:var(--paper);border-radius:18px;padding:0 22px 22px;overflow:hidden}
+.card .band{margin:0 -22px 14px;padding:9px 22px 10px;background:var(--red);color:var(--paper);display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800}
+.sheet{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:14px}
+@media(min-width:900px){#menu,#end{place-items:center end;padding-right:5vw}}
+h1{font-size:clamp(38px,10.4vw,55px);line-height:.98;margin:0 0 10px;color:var(--red)}h2{font-size:27px;line-height:1.12;margin:0 0 6px}.card p{margin:0 0 12px}
+#week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 8px}
+#week button{border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-size:18px;line-height:1.1;padding:8px 0 6px;cursor:pointer;min-height:54px}
+#week button[aria-pressed=true]{background:var(--gold)}#week button:disabled{opacity:.4;cursor:default}
+#week small,.stars{display:flex;justify-content:center;gap:1px;margin-top:4px}#week svg{width:12px;height:12px}
+#why{min-height:2.8em;margin:0 0 4px!important}
+.stars{gap:8px;margin:8px 0 12px}.stars svg{width:58px;height:58px}
+.go{display:block;width:100%;min-height:54px;border:0;border-radius:12px;font-size:19px;background:var(--gold);color:var(--ink);cursor:pointer;margin-top:10px;padding:8px}
+.go.two{background:var(--ink);color:var(--paper)}.go:hover{filter:brightness(1.08)}.go:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 7px var(--ink)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px;text-align:center}.res div{background:#f3e0bd;border-radius:12px;padding:9px 4px;font-size:14px;line-height:1.25}.res b{display:block;font:400 21px/1.25 var(--big)}
+.tip{font-size:14px;margin:12px 0 0!important}
+#title{position:absolute;inset:0;display:grid;place-content:center;padding:14px}
+#title>div{width:min(560px,100vw - 28px);background:var(--paper);border-radius:18px;overflow:hidden}
+#title .band{background:var(--red);color:var(--paper);padding:8px 20px;font-weight:800;display:flex;justify-content:space-between}
+#title .row{display:flex;align-items:center;gap:18px;padding:14px 20px 16px}#title canvas{width:clamp(84px,20vw,130px);flex:none}
+#tn{font:400 clamp(25px,6vw,38px)/1.05 var(--big)}#ts{margin-top:6px;font-size:clamp(16px,3.4vw,19px);line-height:1.3}
+@media(max-width:760px){#board{top:64px;width:calc(100vw - 24px);height:100px}#menu,#end{place-items:end center}}
+@media(max-height:600px){.card{padding:0 18px 16px}.card .band{margin:0 -18px 10px;padding:6px 18px}.sheet,#menu,#end{place-items:start center}h1{font-size:33px}h2{font-size:23px}.stars svg{width:40px;height:40px}.go{min-height:46px;font-size:17px;margin-top:8px}#week button{min-height:46px;padding:5px 0 4px}.card p{margin-bottom:9px;font-size:15px}#board{height:80px}#msg{font-size:17px}#title canvas{width:80px}}
+@media(max-width:440px){#week{gap:4px}#week button{border-width:2px;font-size:16px}#week svg{width:10px;height:10px}.res b{font-size:18px}.res div{font-size:13px;padding:8px 2px}.card{padding:0 16px 18px}.card .band{margin:0 -16px 12px;padding:8px 16px;font-size:14px}#over span{font-size:17px}#over .b{font-size:25px}#over .g{font-size:20px}#over .q{font-size:14px}}
+@media(max-height:480px){#board{top:6px;height:62px;left:172px;transform:none;width:min(680px,100vw - 184px)}}
+</style></head><body>
+<canvas id="c" aria-label="Game view of a cardboard plane full of animals"></canvas>
+<div id="over"></div>
+<div id="hud" hidden>
+ <div id="tools"><button id="pause" aria-label="Pause"><svg width="20" height="20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
+ <button id="tune" aria-label="Music"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16V5l10-2v11"/><circle cx="5.5" cy="16" r="2.6" fill="currentColor"/><circle cx="15.5" cy="14" r="2.6" fill="currentColor"/><path id="slash" d="M3 3l16 16" stroke="#ff6a4d" stroke-width="3"/></svg></button>
+ <button id="mute" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 8v6h4l5 4V4L7 8z" fill="currentColor" stroke-linejoin="round"/><path id="wave" d="M15.5 8a4 4 0 010 6M18 5.5a8 8 0 010 11"/></svg></button></div>
+ <div id="board"><canvas id="chart" role="img" aria-label="Flight radar"></canvas></div><div id="msg" role="status"></div>
+ <div id="title" hidden><div><div class="band"><span>Pigeon Airlines</span><span id="tg"></span></div><div class="row"><canvas id="face"></canvas><div><div id="tn"></div><div id="ts"></div></div></div></div></div>
+</div>
+<div class="sheet" id="menu"><div class="card"><div class="band"><span>Boarding pass</span><span>One way</span></div>
+ <h1>Pigeon Airlines</h1><p>The plane is cardboard and has no controls. You steer it by moving the passengers.</p>
+ <div id="week"></div><p id="why"></p>
+ <button class="go" id="play"></button><button class="go two" id="extra"></button>
+ <p class="tip">Drag an animal to another seat. Weight in the back lifts the nose, weight in the front drops it. Keyboard: arrows and Space.</p>
+</div></div>
+<div class="sheet" id="end" hidden><div class="card"><div class="band"><span id="eb"></span><span id="ec"></span></div><h2 id="et"></h2><div class="stars" id="stars"></div><p id="es"></p><div class="res" id="er"></div>
+ <button class="go" id="next"></button><button class="go two" id="back">Back to menu</button></div></div>
+<div class="sheet" id="paused" hidden><div class="card"><div class="band"><span>Pigeon Airlines</span><span>Holding pattern</span></div><h2>Paused</h2><p>The captain is having a coffee. Please remain seated.</p><button class="go" id="resume">Keep flying</button><button class="go two" id="quit">Quit to menu</button></div></div>
+<script>/*ASSETS*/</script>
+<script>
+{
+const $=i=>document.getElementById(i),F=ASSETS.frames;let cv=$('c');
+let gl=/[?&]2d/.test(location.search)?null:cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}),g=gl?null:cv.getContext('2d');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('pigeon-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pigeon-'+k,JSON.stringify(v))}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot;
+
+/* ---------- tuning: lengths in world units (the plane is 1170 long), times in seconds, heights above the ground ---------- */
+const SEATS=6,GAP=114,X0=-296,FLOOR=57,TOP=1250,LOW=166,LIFT=205,TILT=.31,HULLB=112,HULLT=150,SELF=4,TAPE=3,GRACE=2.6,CARRY=5,LEAK=3.5;
+const seatX=i=>X0+GAP*i;
+// m = weight, s = size
+const WHO={hippo:{m:6,s:1.06},eleph:{m:9,s:1.12},sheep:{m:2,s:.86},tort:{m:3,s:.9},goat:{m:2,s:.84},peng:{m:1.5,s:.8},flam:{m:1.5,s:.98}};
+// len = seconds in the air, hill, storm = how high they reach, gap = distance between them, stars: share of the luggage for 2 and 3 stars
+const LEVELS=[
+ {to:'The other bench',why:'A short hop. One hippo, one penguin, nobody trained.',seats:[['hippo',1],['peng',4]],v:270,len:50,hill:330,storm:0,gap:2900,sky:0},
+ {to:'Fountain (north side)',why:'Sheep sit where the other sheep sit. Move one and wait.',seats:[['sheep',0],['sheep',1],['hippo',2],['sheep',5]],v:280,len:56,hill:430,storm:0,gap:2800,sky:1},
+ {to:'Town hall, third gargoyle',why:'The goat has not been told about seat belts.',seats:[['eleph',2],['goat',4],['peng',5]],v:290,len:58,hill:450,storm:300,gap:2700,sky:2},
+ {to:'Chimney with a view',why:'The toilet is in the tail. The tortoise knows.',seats:[['hippo',2],['tort',3],['tort',4],['peng',1]],v:295,len:60,hill:470,storm:380,gap:2600,sky:3},
+ {to:'Statue of somebody',why:'We now serve snacks. The trolley has no brakes.',seats:[['eleph',2],['sheep',3],['sheep',4],['flam',0]],v:300,len:62,hill:490,storm:400,gap:2500,sky:4,cart:1},
+ {to:'The bakery',why:'Overbooked. Everybody knows somebody on this flight.',seats:[['eleph',2],['hippo',3],['goat',0],['tort',4],['flam',5]],v:310,len:66,hill:510,storm:430,gap:2400,sky:5,cart:1}];
+const FOREVER={to:'Nobody asked',why:'The long haul. It goes on until the tape runs out.',seats:[['hippo',2],['tort',3],['goat',4],['peng',1]],v:285,len:1e9,hill:440,storm:320,gap:2700,sky:1,long:1};
+const SKY=[['#4fb4ee','#cdeffb','#8fd0a8'],['#58a8f0','#ffe9c4','#90c8b0'],['#5f8fe8','#ffd7c2','#8aa8c8'],['#ff9a6a','#ffe3a0','#c98f9a'],['#7a78c8','#ffc6b0','#8a80b8'],['#3a4f9a','#f2a6a0','#5a5f9a']].map(a=>a.map(c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255)));
+const SAY={goat:['Boing','Is this mine?','Better here','I can see my bench'],tort:['Toilet','Excuse me','Still the toilet'],sheep:['Wait for me','Meh','Are we going?'],peng:['Is that the captain?','Closer'],flam:['Personal space','I booked alone'],
+ lift:{hippo:['I paid for the window','Careful, I bruise'],eleph:['I have a meeting','This is not dignified'],sheep:['Meh?'],tort:['I was nearly there'],goat:['Again!'],peng:['I can fly?'],flam:['Not the hat']},
+ hit:['Was that a mountain?','We have landed. Briefly','That is included','Please rate your flight'],bolt:['Free light show','I saw my bones'],out:['Got off early','Express exit']};
+
+/* ---------- images ---------- */
+const atlas=new Image;atlas.onload=()=>boot();atlas.src=ASSETS.atlas;
+
+/* ---------- sound: every effect is made here, no audio files ---------- */
+const VOL=2;let ac,bus,noise,muted=store.get('muted',false);
+function wire(c){ac=c;const lim=ac.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=8;bus=ac.createGain();bus.gain.value=muted?0:VOL;bus.connect(lim).connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+// Music: "Bossa Nova" by Joth, CC0, opengameart.org/content/bossa-nova
+let song,songOn=store.get('music',true),songLoading=false;
+async function music(){if(songLoading)return;songLoading=true;try{const b=atob(ASSETS.music),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);const buf=await ac.decodeAudioData(u.buffer),d=buf.getChannelData(0);
+ let a=0,z=d.length-1;while(a<z&&Math.abs(d[a])<.003)a++;while(z>a&&Math.abs(d[z])<.003)z--;
+ const n=ac.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=a/buf.sampleRate;n.loopEnd=(z+1)/buf.sampleRate;song=ac.createGain();song.gain.value=0;n.connect(song).connect(ac.destination);n.start(0,n.loopStart)}catch(e){console.error('music',e)}}
+const songLevel=()=>muted||!songOn?0:paused?.09:mode=='menu'||over?.24:.32;
+function toggleMusic(){songOn=!songOn;store.set('music',songOn);audio();tune()}function tune(){$('slash').style.display=songOn?'none':'';$('tune').setAttribute('aria-label',songOn?'Turn music off':'Turn music on')}
+function audio(){try{if(!ac){wire(new(window.AudioContext||webkitAudioContext)());music()}ac.resume()}catch{}}
+function env(t,d,v,out){const a=ac.createGain(),n=ac.currentTime+t;a.gain.setValueAtTime(.0001,n);a.gain.linearRampToValueAtTime(v,n+Math.min(.015,d*.2));a.gain.exponentialRampToValueAtTime(.0008,n+d);a.connect(out||bus);return[a,n]}
+function tone(f,t,d,v=.12,type='sine',to){if(!ac||muted)return;const[a,n]=env(t,d,v),o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);o.connect(a);o.start(n);o.stop(n+d+.02)}
+function hiss(t,d,v,type,f,to,q=.8){if(!ac||muted)return;const[a,n]=env(t,d,v),b=ac.createBufferSource(),l=ac.createBiquadFilter();b.buffer=noise;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,n);if(to)l.frequency.exponentialRampToValueAtTime(to,n+d);b.connect(l).connect(a);b.start(n,rnd(1));b.stop(n+d+.02)}
+// an animal voice: a buzzy note through a mouth that opens and closes
+function voice(f,d,v,o1,o2,to=f*.8,wob=0){if(!ac||muted)return;const[a,n]=env(0,d,v),s=ac.createOscillator(),l=ac.createBiquadFilter();s.type='sawtooth';s.frequency.setValueAtTime(f*.85,n);s.frequency.linearRampToValueAtTime(f,n+d*.25);s.frequency.linearRampToValueAtTime(to,n+d);
+ l.type='bandpass';l.Q.value=2.2;l.frequency.setValueAtTime(o1,n);l.frequency.linearRampToValueAtTime(o2,n+d*.35);l.frequency.linearRampToValueAtTime(o1,n+d);s.connect(l).connect(a);if(wob){const w=ac.createOscillator(),q=ac.createGain();w.frequency.value=wob;q.gain.value=f*.12;w.connect(q).connect(s.frequency);w.start(n);w.stop(n+d)}s.start(n);s.stop(n+d+.02)}
+const SFX={
+ coo(){voice(rnd(330,380),.16,.2,500,900,300,22);later(.17,()=>voice(rnd(360,400),.34,.22,520,1000,280,26))},flap(){hiss(0,.09,.05,'bandpass',500,260,1)},
+ lift(m){tone(260/m**.25,0,.14,.16,'triangle',520/m**.25);hiss(0,.12,.12,'bandpass',600,1500,1)},
+ drop(m){tone(190/m**.35,0,.2,.12+.05*m**.6,'sine',48);hiss(0,.08,.14,'lowpass',700,200);if(m>5)tone(70,.02,.25,.25,'triangle',36)},
+ bag(n){const f=560*1.0595**[0,2,4,7,9,12,14,16][Math.min(7,n)];tone(f,0,.1,.13,'square');tone(f*1.5,.07,.18,.12,'triangle')},
+ boing(){tone(240,0,.28,.16,'triangle',620);tone(360,.05,.2,.07,'square',760)},step(){tone(200,0,.05,.1,'triangle',120)},
+ rip(){for(let i=0;i<5;i++)hiss(i*.045,.06,.3,'bandpass',rnd(900,2600),rnd(400,900),1.4);tone(110,0,.3,.4,'triangle',40);hiss(0,.3,.24,'lowpass',1500,200)},
+ zap(){hiss(0,.5,.4,'highpass',1200,300);tone(1400,0,.18,.16,'sawtooth',90);tone(60,.05,.7,.4,'triangle',32)},
+ tape(){hiss(0,.22,.3,'bandpass',1400,4200,2.4);tone(180,.2,.07,.2,'triangle',90)},
+ scream(){voice(rnd(520,760),.5,.16,900,2300,400,14)},ding(){tone(880,0,.5,.14,'triangle');tone(698,.32,.7,.14,'triangle')},
+ lost(){tone(480,0,.35,.1,'triangle',160)},pop(){tone(700,0,.07,.16,'triangle',1500);hiss(0,.04,.14,'highpass',2500)},rattle(){for(let i=0;i<3;i++)tone(rnd(1500,2400),i*.04,.05,.05,'square')},rumble(){hiss(0,.9,.22,'lowpass',160,60)},
+ win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,.7+i*.12,.34,.14,'triangle');tone(f/2,.7+i*.12,.34,.08)})},
+ lose(){[392,370,349,262].forEach((f,i)=>tone(f,.8+i*.24,.4,.14,'triangle',f*.94))},click(){tone(620,0,.06,.1,'triangle',420)}};
+const later=(s,f)=>setTimeout(f,s*1000);
+let lastV={};function cry(k,gap=250,...a){const n=performance.now();if(SFX[k]&&n-(lastV[k]||0)>gap){lastV[k]=n;SFX[k](...a)}}
+function soundscape(){if(!ac)return;if(song){song.gain.setTargetAtTime(songLevel(),ac.currentTime,.15)}}
+
+/* ---------- state ---------- */
+let mode='menu',day=0,cfg=FOREVER,X=0,h=600,th=0,kick=0,tape=TAPE,inv=0,people=[],holes=[],patches=[],bags=[],hills=[],storms=[],decor=[],clouds=[],puffs=[],floats=[],cart=null,
+ clock=0,over='',overT=0,paused=false,shake=0,now=0,run=0,intro=0,got=0,total=0,missed=0,combo=0,comboT=0,lostP=0,made=0,path=[],pathT=0,LEN=0,moves=0,flash=0,panic=0,leak=0,V=280,calmH=0,pred=[],capt='c0',captT=0,taught={},drag=0;
+const inp={x:0,y:0,on:false,held:null,seat:0,t:0,cur:2,key:false},crew={x:0,y:-300,t:0};let cam={x:0,y:0,z:1,ox:0,oy:0};
+const bump=(x,b)=>{const d=Math.abs(x-b.c)/b.w;return d>=1?0:b.h*(.5+.5*Math.cos(d*3.14159))},ground=x=>{let m=0;for(const b of hills)m=Math.max(m,bump(x,b));return m},ceil=x=>{let m=0;for(const b of storms)m=Math.max(m,bump(x,b));return TOP+110-m*1.22};
+function lane(x){let lo=0,hi=9e3;for(let d=-600;d<=600;d+=200){lo=Math.max(lo,ground(x+d));hi=Math.min(hi,ceil(x+d))}lo+=215;hi-=250;return[lo,hi]}
+// one stretch of country at a time: a hill, a storm or both, then the line the luggage floats on
+function build(to){while(made<to){const first=made<900,lv=cfg.long?Math.min(1.25,.75+made/90000):1,gap=cfg.gap/Math.sqrt(lv),n=pathT++,c=first?3300:made+gap*rnd(.9,1.12);
+   if(!first&&c>LEN-1700&&!cfg.long){made=1e12;break}
+   const s=cfg.storm&&n%2==1,hi=s?cfg.storm*rnd(.85,1.1)*lv:cfg.hill*rnd(.8,1.1)*lv;if(s){storms.push({c,h:hi,w:rnd(1500,1750)});if(cfg.hill>460&&Math.random()<.6)hills.push({c:c+rnd(-500,500),h:rnd(90,190),w:1500})}else{hills.push({c,h:hi,w:rnd(1450,1750)+hi*.6});if(cfg.storm>350&&Math.random()<.5)storms.push({c:c+rnd(-500,500),h:rnd(90,170),w:1300})}
+   made=c;for(let x=c-gap/2;x<c+gap/2;x+=rnd(190,430)){const far=Math.random()<.5;decor.push({x,far,k:pick(ground(x)>260?['pine','pine','pine','peak','tree']:['tree','pine','house','barn','tree','mill','tree','light','house']),f:Math.random()<.5?1:-1,s:rnd(.8,1.1)})}}
+ decor.sort((a,b)=>b.far-a.far);const end=Math.min(LEN+2600,(made>1e11?LEN+2600:made-900));
+ while(path.length*100<end){const x=path.length*100;const[lo,hi]=lane(x),w=clamp(590+Math.sin(x/960+cfg.sky*1.7)*Math.min(230,x/14),lo,Math.max(lo,hi));path.push(w)}
+ const sm=i=>{let s=0,k=0;for(let j=-6;j<=6;j++){const v=path[clamp(i+j,0,path.length-1)];s+=v;k++}return s/k};
+ for(;bagI*100<end-900;){if(!cfg.long&&bagI*100>LEN-700)break;const n=3+(Math.random()*3|0);for(let i=0;i<n;i++){const x=bagI*100+i*230;if(!cfg.long&&x>LEN-500)break;bags.push({x,h:sm(Math.round(x/100)),k:Math.random()*5|0,p:rnd(6),st:0});total++}bagI+=Math.round(n*2.3+rnd(6,12))}}
+let bagI=17;const want=x=>{const i=clamp(x/100,0,path.length-2),a=Math.floor(i);return mix(path[a]??560,path[a+1]??560,i-a)};
+const person=(k,s)=>({k,s,x:seatX(s),y:0,st:'sit',t:0,a:0,b:0,wait:rnd(3,6),ph:rnd(6),sq:0,say:0});
+function reset(){X=0;h=430;th=0;kick=0;tape=TAPE;inv=0;holes=Array(SEATS).fill(0);patches=[];bags=[];hills=[];storms=[];decor=[];puffs=[];floats=[];clock=0;over='';overT=0;paused=false;shake=0;got=total=missed=lostP=combo=comboT=0;made=0;path=[];pathT=0;bagI=17;moves=0;flash=0;panic=0;leak=0;V=cfg.v;LEN=cfg.long?1e9:cfg.v*cfg.len;pred=[];capt='c0';captT=0;drag=0;
+ people=cfg.seats.map(([k,s])=>person(k,s));cart=cfg.cart?{x:0,v:0,t:0,off:0}:null;inp.held=null;inp.on=false;inp.key=false;inp.cur=2;build(cfg.long||mode=='menu'?12000:LEN);clouds=Array.from({length:9},(_,i)=>({x:i*520+rnd(300),y:rnd(800,1650),k:Math.random()<.5?'cloud0':'cloud1',s:rnd(.7,1.5),d:rnd(.25,.55)}))}
+
+/* ---------- weight: the only control there is ---------- */
+const HALF=-11,sitting=p=>p.st!='held'&&p.st!='out',lean=c=>clamp(-c/.95,-1,1);
+function com(extra){let t=0,m=SELF;for(const p of people)if(sitting(p)){const w=WHO[p.k].m;t+=w*(p.x-HALF)/GAP;m+=w}if(cart&&!cart.off){t+=1.6*(cart.x-HALF)/GAP;m+=1.6}if(extra){t+=extra[0]*(extra[1]-HALF)/GAP;m+=extra[0]}return t/m}
+function balance(L){let t=0,m=SELF;for(const[w,s]of L){t+=w*(seatX(s)-HALF)/GAP;m+=w}if(cart&&!cart.off){t+=1.6*(cart.x-HALF)/GAP;m+=1.6}return t/m}
+const at=i=>people.find(p=>p.s==i&&p.st!='held'&&p.st!='out');
+// where the plane will be: used for the dotted line and by the computer pilot
+function ahead(aim,secs,dt=.25){let a=th/TILT,y=h,k=kick;const o=[];for(let t=0;t<secs;t+=dt){a+=(aim-a)*(1-Math.exp(-dt/.5));y+=(a*LIFT+k)*dt;k*=Math.exp(-dt*2.2);o.push(y)}return o}
+function lift(p){if(!p||p.st=='out'||over||intro>0)return false;p.home=p.s;p.st='held';p.t=0;inp.held=p;inp.t=0;inp.seat=p.s;SFX.lift(WHO[p.k].m);crew.x=p.x;crew.y=-330;if(Math.random()<.5)talk(p,pick(SAY.lift[p.k]));return true}
+function hop(p,s,time=.38){p.a=p.x;p.ay=p.y;p.b=seatX(s);p.s=s;p.st='hop';p.t=0;p.d=time}
+const freeSeats=()=>[...Array(SEATS).keys()].filter(i=>!holes[i]&&!at(i));
+function drop(s){const p=inp.held;if(!p)return;inp.held=null;const o=at(s),w=WHO[p.k];p.s=s;moves+=s!=p.home;p.x=seatX(s);p.wait=rnd(4,7);
+ if(holes[s]){bail(p);return}
+ p.st='sit';p.y=0;p.sq=.4;SFX.drop(w.m);if(!calm)shake=Math.max(shake,w.m*.6);puff(...pt(p.x,FLOOR),4,'#e9c48f',90);
+ if(o&&o!=p){let f=!holes[p.home]&&!at(p.home)?p.home:freeSeats()[0];if(f==null)f=p.home;hop(o,f);o.wait=rnd(4,7)}
+ if(p.k=='sheep')herd(p)}
+function herd(p){for(const q of people)if(q!=p&&q.k=='sheep'&&q.st=='sit')q.wait=Math.min(q.wait,rnd(1.1,2))}
+function bail(p){p.st='out';p.t=0;const[x,y]=pt(p.x,FLOOR+40);p.wx=x;p.wy=y;lostP++;const l=Math.min(got,2);got-=l;SFX.scream();float(x,y,pick(SAY.out),'q',1.6);if(l)float(x,y+40,'-'+l,'r',1.2);teach('out','Holes are not seats. Tap a hole to tape it',3000)}
+function mend(s){if(!holes[s])return false;holes[s]=0;patches.push({s,r:rnd(-.4,.4),y:rnd(-52,-20),sq:1});if(patches.length>9)patches.shift();SFX.tape();float(...pt(seatX(s),-10),'Good as new','q',1);return true}
+function talk(p,s){if(mode!='play'||now-p.say<2.5||floats.length>5)return;p.say=now;const[x,y]=pt(p.x,-100);float(x,y,s,'q',1.3)}
+
+/* ---------- step ---------- */
+function puff(x,y,n,c='#ffffff',v=120,k=''){if(calm)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=rnd(6.28),s=rnd(.3,1)*v;puffs.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rnd(.4,.9)*(k?1.6:1),c,s:rnd(9,20),k,r:rnd(6)})}if(puffs.length>200)puffs.splice(0,puffs.length-200)}
+function float(x,y,s,c='f',t=1.2){floats.push({x,y,s,c,t});if(floats.length>9)floats.shift()}
+let msgT;function say(t,ms=2200){$('msg').textContent=t;$('msg').classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>$('msg').classList.remove('on'),ms)}
+function teach(k,t,ms=3000){if(mode=='play'&&!taught[k]&&!over){taught[k]=1;say(t,ms)}}
+const co=()=>Math.cos(th),si=()=>-Math.sin(th);
+// from the plane's own coordinates to the world (world y points down, so a height h is drawn at -h)
+function pt(x,y){const c=co(),s=si();return[X+x*c-y*s,-h+x*s+y*c]}
+function step(dt){now+=dt;overT+=dt;if(intro>0){intro-=dt;if(intro<=0){intro=0;$('title').hidden=true}}
+ const live=!over&&intro<=0;if(live){clock+=dt;if(mode=='menu'||auto)pilot(dt);else keysStep(dt)}
+ const fly=over=='win'?clamp((3.6-overT)/1.8,0,1):over?clamp((2.9-overT)/1.6,0,1):1;
+ if(live||over){let aim=lean(com());if(over)aim=overT<2.2&&over!='win'?-.8:0;
+  th+=(aim*TILT-th)*(1-Math.exp(-dt/.5));if(over=='win'){const u=Math.min(1,overT/2.7),q=u*u*(3-2*u),to=mix(from,LOW,q);aim=0;th=mix(th,-.13*Math.sin(u*3.14)+(u>.6&&u<1?.05:0),1-Math.exp(-dt*6));if(h>LOW+4&&to<=LOW+4){shake=calm?0:7;SFX.drop(5);puff(X-280,-20,8,'#e9dcc0',160)}h=to}else if(over){const lo=ground(X)+128,H0=h;h=Math.max(lo,h-(120+overT*190)*dt);if(H0>lo&&h==lo){shake=calm?0:10;SFX.drop(9);puff(X,-lo+100,14,'#e9c48f',300)}}else h+=((th/TILT)*LIFT+kick)*dt;kick*=Math.exp(-dt*2.2);X+=V*fly*dt;if(h>TOP-130){h+=(TOP-130-h)*Math.min(1,dt*4)}if(cfg.long&&live)V=cfg.v+Math.min(75,clock*.42)}
+ if(live){scrape(dt);for(const p of people)mind(p,dt);trolley(dt);luggage(dt)}
+ for(const p of people){p.t+=dt;p.sq*=Math.exp(-dt*8);if(p.st=='hop'){const u=Math.min(1,p.t/p.d);p.x=mix(p.a,p.b,u);p.y=mix(p.ay||0,0,u)-Math.sin(u*3.1416)*(p.d<.5?46:12);if(u>=1){p.st='sit';p.y=0;p.sq=.3;p.ay=0;if(holes[p.s])move(p);else if(p.d<.5)cry('drop',90,WHO[p.k].m*.6)}}
+  else if(p.st=='out'){p.wx+=V*fly*dt*.45;p.wy+=(p.t<.5?330:92)*dt}
+  else if(p.st=='held'){inp.t+=dt;const tx=inp.x,ty=clamp(inp.y,-190,60);p.x+=(tx-p.x)*(1-Math.exp(-dt*20));p.y+=(Math.min(-20,ty-20)-p.y)*(1-Math.exp(-dt*14));inp.seat=clamp(Math.round((p.x-X0)/GAP),0,SEATS-1);if(over){p.st='sit';p.y=0;p.x=seatX(p.s);inp.held=null}else if(inp.t>CARRY){const[x,y]=pt(p.x,-170);float(x,y,'My wings!','q',1.2);drop(holes[inp.seat]?p.home:inp.seat);inp.on=false}}}
+ {const p=inp.held,tx=p?p.x:crew.x+30*dt,ty=p?p.y-FLOOR-10:-520;crew.x+=(tx-crew.x)*(1-Math.exp(-dt*24));crew.y+=(ty-crew.y)*(1-Math.exp(-dt*(p?20:2.5)));crew.t+=dt}
+ for(const q of puffs){q.t-=dt;q.x+=(q.vx+V*fly*.35)*dt;q.y+=q.vy*dt;q.vy+=(q.k?160:60)*dt;q.r+=dt*5;const e=Math.exp(-dt*1.6);q.vx*=e;q.vy*=e}puffs=puffs.filter(q=>q.t>0);
+ for(const f of floats){f.t-=dt;f.y-=dt*46;f.x+=V*fly*dt*.8}floats=floats.filter(f=>f.t>0);for(const p of patches)p.sq*=Math.exp(-dt*9);shake*=Math.exp(-dt*8);flash*=Math.exp(-dt*7);panic-=dt;inv-=dt;comboT-=dt;captT-=dt;
+ if(mode=='menu'&&X>9000){const o=paused;reset();paused=o}
+ if(cfg.long&&live){build(X+12000);if(hills[0]?.c+hills[0]?.w<X-2500)hills.shift();if(storms[0]?.c+storms[0]?.w<X-2500)storms.shift();decor=decor.filter(d=>d.x>X-2600);bags=bags.filter(b=>b.x>X-2600)}
+ if(live){const e=inp.held?[WHO[inp.held.k].m,seatX(inp.seat)]:null;pred=ahead(lean(com(e)),4.2,.14);if(captT<=0)capt=th>.13?'c1':th<-.13?'c2':Math.abs(th)<.04&&clock%17>12?'c5':'c0';
+  const [lo,hi]=[ground(X+900),ceil(X+900)];if(h-HULLB<lo+20&&th<.05&&mode=='play')teach('hill','A hill. Heavy things to the back',2600);if(h+HULLT>hi&&mode=='play')teach('storm','A storm. Heavy things to the front',2600);
+  if(!cfg.long&&X>=LEN)finish('win')}
+ if(over=='win'&&Math.random()<.4&&overT<3)puff(X+rnd(-600,600),-h-rnd(150,420),1,pick(['#ffc83a','#e8432e','#2bb5a8','#ffffff']),170,'p')}
+// hull against country: a few points along the belly and the roof
+function scrape(dt){let up=0,dn=0,hx=0;for(const x of[-540,-300,-60,200,450,585]){const y=x>500?60:x<-500?20:HULLB,[wx,wy]=pt(x,y),g=ground(wx)+wy;if(g>up){up=g;hx=x}const[ux,uy]=pt(x,x<-450?-190:-HULLT+(x>500?100:0)),c=-uy-ceil(ux);if(c>dn){dn=c;hx=x}}
+ if(up>0)h+=Math.min(up,420*dt);if(dn>0)h-=Math.min(dn,420*dt);if(!(up>0||dn>0)||inv>0)return;
+ tape--;inv=GRACE;panic=1.6;kick=up>0?210:-210;shake=calm?0:15;capt='c3';captT=1.5;const s=clamp(Math.round((hx-X0)/GAP),0,SEATS-1),[x,y]=pt(clamp(hx,-540,560),up>0?HULLB-20:-HULLT+30);
+ if(up>0)SFX.rip();else{SFX.zap();flash=calm?.25:.7;bolts.push({x:x+40,y:-ceil(x)-60,t:.35})}for(let i=0;i<3;i++)puffs.push({x:x+rnd(-60,60),y,vx:rnd(-200,60),vy:rnd(-260,-60),t:1.2,s:95,k:'scraps',c:'#ffffff',r:rnd(6)});puff(x,y,10,'#e9c48f',260);float(X,-h-170,pick(up>0?SAY.hit:SAY.bolt),'q',1.7);cry('scream',300);
+ if(tape<=0){finish('lose');return}
+ let k=s;if(holes[k])k=(k+1)%SEATS;holes[k]=.001;leak=1.5;const p=at(k);if(p&&p.st!='out'){if(p==inp.held)return;move(p)}teach('hole','A hole! Tap it before the luggage falls out',3200)}
+let bolts=[],from=0;
+function move(p){const f=freeSeats();if(!f.length){return}f.sort((a,b)=>Math.abs(a-p.s)-Math.abs(b-p.s));hop(p,f[0]);p.wait=rnd(4,7)}
+// what each passenger does when nobody is looking
+function mind(p,dt){if(p.st!='sit'||clock<2.5)return;if((p.wait-=dt)>0)return;const f=freeSeats(),k=p.k;p.wait=rnd(4,6.5);
+ if(k=='goat'&&f.length){talk(p,pick(SAY.goat));hop(p,pick(f));SFX.boing();teach('goat','The goat jumps to any empty seat',2600)}
+ else if(k=='tort'){const g=f.filter(i=>i<p.s).sort((a,b)=>b-a)[0];if(g!=null&&g>=p.s-2){talk(p,pick(SAY.tort));hop(p,g,1.1);p.wait=rnd(3,4.4);cry('step',100);teach('tort','The tortoise walks to the tail. Slowly, but he gets there',3000)}}
+ else if(k=='peng'){const g=f.filter(i=>i>p.s).sort((a,b)=>a-b)[0];if(g!=null&&g<=p.s+2){if(Math.random()<.6)talk(p,pick(SAY.peng));hop(p,g,.7);p.wait=rnd(5,7.5);cry('step',100)}}
+ else if(k=='sheep'){const o=people.filter(q=>q!=p&&q.k=='sheep'&&sitting(q));if(!o.length)return;const d=i=>Math.min(...o.map(q=>Math.abs(q.s-i))),g=f.sort((a,b)=>d(a)-d(b))[0];if(g!=null&&d(g)<d(p.s)){talk(p,pick(SAY.sheep));hop(p,g,.5);cry('step',100);teach('sheep','Sheep sit next to sheep',2400)}}
+ else if(k=='flam'){const d=i=>people.some(q=>q!=p&&sitting(q)&&Math.abs(q.s-i)==1),g=f.filter(i=>!d(i));if(d(p.s)&&g.length){talk(p,pick(SAY.flam));hop(p,pick(g),.6);cry('step',100)}}}
+function trolley(dt){const c=cart;if(!c)return;if(c.off>0){if((c.off-=dt)<=0){c.off=0;c.x=0;c.v=0;SFX.ding()}else{c.wx+=V*dt*.5;c.wy+=520*dt}return}
+ c.v+=(th/TILT*-230-c.v*.55)*dt;c.x+=c.v*dt;c.t+=Math.abs(c.v)*dt;const L=seatX(0)-20,R=seatX(5)+20;if(c.x<L||c.x>R){c.x=clamp(c.x,L,R);if(Math.abs(c.v)>50){cry('rattle',300);const[x,y]=pt(c.x,0);puff(x,y,3,'#ffffff',120)}c.v*=-.3}
+ const s=Math.round((c.x-X0)/GAP);if(holes[s]&&Math.abs(c.x-seatX(s))<26){c.off=7;[c.wx,c.wy]=pt(c.x,FLOOR);SFX.lost();float(c.wx,c.wy-60,'Snacks are now outside','q',1.6)}
+ if(clock>3)teach('cart','The trolley rolls to the low end. It weighs something',3000)}
+function luggage(dt){const c=co(),s=-si();for(const b of bags){if(b.st)continue;const dx=b.x-X,dy=-(b.h)+h,lx=dx*c-dy*s,ly=dx*s+dy*c;if(lx<610&&lx>-560&&ly>-110&&ly<112){b.st=1;got++;combo=comboT>0?combo+1:0;comboT=1.3;SFX.bag(combo);puff(b.x,-b.h,5,'#ffffff',150);float(b.x,-b.h-40,'+1','g',.8);if(captT<=0&&combo==3){capt='c4';captT=1}}else if(lx<-620&&b.st==0){b.st=2;missed++;combo=0}}
+ let open=0;for(let i=0;i<SEATS;i++)if(holes[i]){holes[i]+=dt;open++}if(open&&got>0&&(leak-=dt)<=0){leak=LEAK/open;got--;const i=holes.findIndex(q=>q),[x,y]=pt(seatX(i),HULLB);falling.push({x,y,vy:0,k:Math.random()*5|0,t:2,r:0});SFX.lost();float(x,y+30,'-1','r',1)}
+ for(const f of falling){f.t-=dt;f.vy+=700*dt;f.y+=f.vy*dt;f.x+=V*dt*.4;f.r+=dt*3}falling=falling.filter(f=>f.t>0)}
+let falling=[];
+
+/* ---------- hands ---------- */
+let auto=null;const keys={},spot=e=>[(e.clientX-cam.ox)/cam.z,(e.clientY-cam.oy)/cam.z-h];let finger=null;
+// screen to the plane's own coordinates
+function local(e){const wx=(e.clientX-cam.ox)/cam.z,wy=(e.clientY-cam.oy)/cam.z+(h-cam.h);const c=co(),s=si();return[wx*c+wy*s,-wx*s+wy*c]}
+function grab(x){const s=clamp(Math.round((x-X0)/GAP),0,SEATS-1);let b=null,d=GAP*.62;for(const p of people)if(p.st=='sit'||p.st=='hop'){const q=Math.abs(p.x-x);if(q<d){d=q;b=p}}if(holes[s]&&Math.abs(seatX(s)-x)<GAP*.6&&!at(s)){mend(s);return null}if(!b){d=GAP*1.05;for(const p of people)if(p.st=='sit'){const q=Math.abs(p.x-x);if(q<d){d=q;b=p}}}return b}
+function touch(){const mv=e=>{[inp.x,inp.y]=local(e);inp.x=clamp(inp.x,seatX(0)-40,seatX(5)+40)};
+ cv.addEventListener('pointerdown',e=>{if(e.button||mode!='play'||paused||over||auto)return;if(finger!==null&&finger!=e.pointerId)return;if(intro>.1)intro=.1;if(inp.held&&inp.key)drop(inp.seat);const[x,y]=local(e);if(Math.abs(y)>420&&!(vw<=760&&Math.abs(y)<900))return;finger=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}mv(e);inp.key=false;if(intro<=.1&&Math.abs(x)<470){intro=0;$('title').hidden=true;const p=grab(x);if(p)lift(p)}});
+ cv.addEventListener('pointermove',e=>{if(mode!='play'||auto||paused||e.pointerId!=finger)return;mv(e)});
+ const up=e=>{if(e.pointerId!=finger)return;finger=null;if(inp.held&&!inp.key){if(e.type=='pointerup'){mv(e);inp.held.x=inp.x}drop(e.type=='pointerup'?clamp(Math.round((inp.x-X0)/GAP),0,SEATS-1):inp.held.home)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault())}touch();
+function keysStep(){if(inp.key&&inp.held){inp.x=seatX(inp.cur);inp.y=-60}}
+addEventListener('keydown',e=>{const c=e.code,play=mode=='play'&&!paused&&!over,l=c=='ArrowLeft'||c=='KeyA',r=c=='ArrowRight'||c=='KeyD';if(play&&(l||r||c=='Space'||c=='ArrowUp'||c=='ArrowDown'||c=='Enter')){e.preventDefault();if(!e.repeat||l||r){if(intro>0){intro=0;$('title').hidden=true}if(finger===null){inp.key=true;if(l||r)inp.cur=clamp(inp.cur+(r?1:-1),0,SEATS-1);else if(!e.repeat){if(inp.held)drop(inp.cur);else if(!mend(inp.cur)){const p=at(inp.cur);if(p){lift(p);inp.x=seatX(inp.cur);inp.y=-60}}}}}}
+ if((c=='KeyP'||c=='Escape')&&mode=='play'&&!over)pause(!paused);if(e.repeat)return;if(c=='KeyM')mute();if(c=='KeyN')toggleMusic()});
+// the computer pilot: used on the menu, for testing and for filming. lazy (0 to 1) = slower and less careful
+let job=null,think=0;
+function cost(aim,L){const N=ahead(aim,4.4),H=N.length;let c=0;for(let i=1;i<H;i+=2){const t=i*.25,x=X+V*t,e=N[i]-want(x+120);c+=e*e*(t<.8?.4:1);const[lo,hi]=lane(x);if(N[i]<lo-70)c+=((lo-70-N[i])*4)**2;if(N[i]>hi+60)c+=((N[i]-hi-60)*4)**2}return Math.sqrt(c/H)*(1+(L?rnd(-L,L)*.45:0))}
+function pilot(dt){const P=auto||{},L=mode=='menu'?.15:P.lazy||0;if(P.idle)return;if((think-=dt)>0&&!job)return;
+ if(job){const p=job.p;if(inp.held!=p){job=null;return}inp.x+=(seatX(job.s)-inp.x)*(1-Math.exp(-dt*9));inp.y=-60;if((job.t-=dt)<=0){drop(holes[job.s]?p.home:job.s);job=null;think=(.3+L*rnd(.4,2.2))*(P.slow||1)}return}
+ const hole=holes.findIndex((q,i)=>q>.5+L*2.5&&!at(i));if(hole>=0){mend(hole);think=.35+L*.8;return}
+ const S=people.filter(p=>p.st=='sit'),base=S.map(p=>[WHO[p.k].m,p.s]),c0=cost(lean(com()),0);let b=c0*.84-7,j=null;
+ for(let i=0;i<S.length;i++)for(let s=0;s<SEATS;s++){if(s==S[i].s||holes[s])continue;const q=base.map(a=>[...a]),o=q.findIndex((a,k)=>k!=i&&a[1]==s);if(o>=0)q[o][1]=q[i][1];q[i][1]=s;const c=cost(lean(balance(q)),L)+4;if(c<b){b=c;j={p:S[i],s,t:.34+L*.25}}}
+ if(j){inp.x=j.p.x;inp.y=-40;if(lift(j.p))job=j;inp.key=false}else think=.12+L*.5}
+
+/* ---------- drawing ---------- */
+let vw=1,vh=1,dpr=1,quality=Math.min(1.5,devicePixelRatio||1);
+const pads=()=>mode=='menu'?[10,vw<900&&vh>vw?vh*.5:10]:vh<=480?[72,6]:vw<=760?[vh<=600?150:170,10]:vh<=600?[94,6]:[120,8];
+function size(){vw=innerWidth;vh=innerHeight;dpr=gl?quality:Math.min(1,quality);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);fit()}
+// the whole height of the sky is in view when it fits; otherwise the camera follows the plane. Wide screens look further ahead
+function fit(){const[t,b]=pads(),H=vh-t-b;let z=Math.min(H/1420,vw/2050);z=Math.max(z,Math.min(vw/(vw>vh?1420:1010),H/660,.62));cam.z=z;cam.top=t;cam.bot=b;const w=vw/z;cam.fx=mode=='menu'&&vw>=900?vw*.29:w<1250?vw*.5:Math.max(620*z,vw*.40)}addEventListener('resize',size);
+function follow(){const z=cam.z,H=(vh-cam.top-cam.bot)/z,all=TOP+130;let c;if(H>=all+60)c=all/2-70+(H-all)*.12;else c=clamp(h+20,H/2-120,TOP+130-H/2);cam.hh=cam.hh==null||Math.abs(cam.hh-c)>700?c:mix(cam.hh,c,.12);cam.h=cam.hh;cam.ox=cam.fx;cam.oy=cam.top+(vh-cam.top-cam.bot)/2;cam.x=X;cam.y=-cam.h}
+const pace={n:0,late:0,sum:0,before:0,done:false,warm:90};
+function watch(ms){if(pace.done||document.hidden)return;if(pace.warm-->0||ms>200)return;pace.sum+=ms;if(ms>22)pace.late++;if(++pace.n<60)return;
+ const avg=pace.sum/pace.n,slow=pace.late>20;pace.n=pace.sum=pace.late=0;
+ if(pace.before&&avg>pace.before*.88){quality/=.78;pace.done=true;size()}else if(slow&&quality>.7){pace.before=avg;quality*=.78;pace.warm=10;size()}else pace.before=0}
+const rgb=c=>RGB[c]||(RGB[c]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255)),RGB={};
+// One list of things to paint, shared by both renderers: put(kind,x,y,w,h,rot,flip,alpha,sprite,r,g,b,e) with x,y the centre.
+// kinds: 0 picture, 1 shadow, 3 glow, 4 dot, 5 circle filled to e, 7 thin ring, 8 dash
+let put;
+function spr(n,x,y,o={}){const f=F[n],h=o.h||f[5]*(o.s||1),w=h*f[2]/f[3]*(o.sx||1),hh=h*(o.sy||1),fl=o.f||1,ax=(.5-(o.mid?.5:f[4]))*w*fl;let cx=ax,cy=o.mid?0:-hh/2;if(o.rot){const c=Math.cos(o.rot),s=Math.sin(o.rot),X=cx;cx=X*c-cy*s;cy=X*s+cy*c}const l=o.l||[1,1,1];put(0,x+cx,y+cy-(o.z||0),w,hh,o.rot||0,fl,o.a??1,n,...l)}
+const back=x=>{x=clamp(x,0,1);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+// a sprite that is part of the plane: x,y in the plane's coordinates, y = its lowest point
+function on(n,x,y,o={}){const f=F[n],H=o.h||f[5]*(o.s||1),r=-th+(o.rot||0),q=o.mid?[x,y]:[x,y],[wx,wy]=pt(...q);spr(n,wx,wy,{...o,h:H,rot:r})}
+function flyer(n,x,y,s,rot=0){const f=F[n],w=f[5]*f[2]/f[3]*s;put(0,x+f[6]*s+62*s,y+f[7]*s,w,f[5]*s,rot,1,1,n)}
+const line=(x0,y0,x1,y1,w,r,g,b,a=1)=>put(8,(x0+x1)/2,(y0+y1)/2,hyp(x1-x0,y1-y0)+w*.6,w,Math.atan2(y1-y0,x1-x0),1,a,null,r,g,b);
+const FL=[0,1,2,3,4,3,2,5];
+function rider(p){const w=WHO[p.k],br=Math.sin(now*2.4+p.ph)*.012,scared=panic>0||Math.abs(th)>.24&&p.st=='sit',q=p.sq*Math.cos(p.sq*24);
+ if(p.st=='held')return;on(p.k+(p.st=='hop'&&p.d<.5?1:scared?2:0),p.x+4,FLOOR+p.y,{s:w.s,sx:1+q*.35-br,sy:1-q*.4+br,rot:scared?Math.sin(now*30+p.ph)*.03:0})}
+function sky(){const L=X-cam.fx/cam.z-200,R=X+(vw-cam.fx)/cam.z+200,W=R-L;for(const c of clouds){const x=L+((c.x-X*c.d)%(W+900)+W+900)%(W+900)-450;spr(c.k,x,-c.y+200,{s:c.s,a:.9})}}
+function land(front){const L=X-cam.fx/cam.z-260,R=X+(vw-cam.fx)/cam.z+260;for(const d of decor)if(d.x>L&&d.x<R){const g=ground(d.x);put(1,d.x,-g+(d.far?16:66),F[d.k][5]*d.s*.8,24,0,1,.22);spr(d.k,d.x,-g+(d.far?22:72),{s:d.s*(d.far?.62:.8),f:d.f})}
+ if(!cfg.long&&mode=='play'){const x=LEN+1650;if(x>L-400&&x-1500<R+800){for(let i=0;i<14;i++)put(8,LEN+150+i*150,34,80,10,0,1,.9,null,1,1,1);spr('sock',LEN+620,14,{s:1.2});spr('tower',x,22,{s:1.9})}}}
+function scene(){sky();
+ for(const s of storms)for(let i=-7;i<=7;i++){const x=s.c+i*s.w/8;if(Math.abs(x-X)>2600)continue;const c=ceil(x);put(0,x,-c-52+Math.sin(now*1.3+i*2)*9,250,182,Math.sin(i*5)*.1,i%2?1:-1,1,'storm')}
+ land();for(const b of bags)if(!b.st&&Math.abs(b.x-X)<2600){const f=F['b'+b.k];put(0,b.x,-b.h+Math.sin(now*2+b.p)*9,f[5]*f[2]/f[3]*.8,f[5]*.8,Math.sin(now*1.7+b.p)*.08,1,1,'b'+b.k)}
+ const lost=over=='lose';
+ // the engine: five pigeons on strings
+ for(let i=0;i<5;i++){const ax=-300+i*165,sp=9+Math.max(0,th)*26+(panic>0?8:0),ph=now*sp+i*1.7,[x0,y0]=pt(ax,-90),fly=lost?Math.min(1,overT*.8)*900:0,x=X+ax*.92+75+Math.sin(now*1.7+i)*7+fly*.7,y=-h+ax*si()*.9-262+(i%2)*46+Math.sin(ph)*7-fly;if(!lost)line(x0,y0,x-4,y+26,4,.95,.92,.85);flyer('p'+FL[Math.floor(ph/6.283*8)%8],x,y,.92,-th*.6);if(i==0&&!paused&&Math.sin(ph)>.97)cry('flap',240)}
+ {const c=capt;on(c,372,-52,{s:1.02*(1+Math.sin(now*3)*.008)})}
+ on('plane',1,-30,{mid:1});
+ for(const p of patches){on('patch',seatX(p.s),p.y+88,{mid:1,h:62*(1+p.sq*.5),rot:p.r})}
+ for(let i=0;i<SEATS;i++){const x=seatX(i),H=holes[i];if(H){const k=back(Math.min(1,H*5));on('hole',x,FLOOR-30,{mid:1,h:96*k*(1+Math.sin(now*9)*.03)})}else{on('seat',x-6,FLOOR-3,{s:.84});}
+  if(inp.held&&inp.seat==i&&!H){const[X1,Y1]=pt(x,FLOOR-4);put(3,X1,Y1,150,60,-th,1,1,null,1,.75,.2);put(7,X1,Y1,112,34,-th,1,1,null,1,.78,.23)}
+  else if(inp.key&&!inp.held&&inp.cur==i){const[X1,Y1]=pt(x,FLOOR+2);put(7,X1,Y1,108,32,-th,1,1,null,1,1,1)}}
+ const R=people.filter(p=>p.st!='held'&&p.st!='out').sort((a,b)=>(a.st=='hop')-(b.st=='hop'));for(const p of R)rider(p);
+ if(cart){if(!cart.off)on('cart',cart.x,FLOOR+15,{s:.66,rot:clamp(cart.v*.0006,-.12,.12)});else spr('cart1',cart.wx,cart.wy,{s:.7,rot:cart.off*4})}
+ {const p=inp.held;if(p||crew.y>-500&&!over){const[x,y]=pt(crew.x,p?p.y-F[p.k+'1'][5]*WHO[p.k].s+FLOOR+14:crew.y),fr='s'+FL[Math.floor(now*(p?22:12)/6.283*8)%8];if(p){const[a,b]=pt(p.x,FLOOR+p.y);spr(p.k+1,a,b,{s:WHO[p.k].s,rot:-th*.3+Math.sin(now*7)*.05})}flyer(fr,x-8,y-46,.95)}}
+ for(const p of people)if(p.st=='out'){const y=p.wy+Math.sin(now*2)*6;if(p.t>.4)spr('brolly',p.wx+16,y-70,{s:1.05,a:1});spr(p.k+(p.t>.4?1:2),p.wx,y+40,{s:WHO[p.k].s*.85,rot:Math.sin(now*2.2)*.1})}
+ // the dotted line: where this seating plan is going
+ if(mode=='play'&&!over&&intro<=0)for(let i=1;i<pred.length;i+=1){const t=i*.14,x=X+V*t+470*Math.min(1,t);if(x-X<650)continue;const y=pred[i],bad=y-HULLB<ground(x)||y+HULLT>ceil(x);put(4,x,-y,15,15,0,1,clamp(1.25-t/4.4,0,1)*.95,null,...(bad?[1,.35,.25]:[1,1,1]))}
+ for(const f of falling)put(0,f.x,f.y,70,118,f.r,1,clamp(f.t*2,0,1),'b'+f.k);
+ for(const b of bolts){b.t-=1/60;put(0,b.x,b.y+130,150,250,.1,1,clamp(b.t*6,0,1),'bolt')}bolts=bolts.filter(b=>b.t>0);
+ for(const p of puffs){const a=clamp(p.t*2.2,0,1);if(p.k=='scraps')put(0,p.x,p.y,p.s*1.2,p.s,p.r,1,a,'scraps');else if(p.k)put(8,p.x,p.y,p.s*1.5,p.s*1.5*Math.max(.2,Math.abs(Math.sin(p.r))),p.r*.4,1,a,null,...rgb(p.c));else put(4,p.x,p.y,p.s*1.8,p.s*1.8,0,1,a*.9,null,...rgb(p.c))}
+ if(flash>.02)put(8,X,-h,6000,4000,0,1,flash,null,1,1,.9)}
+
+/* WebGL: one pass for the sky and the hills, one draw call for everything else */
+const VG=`#version 300 es
+in vec2 c;out vec2 s;void main(){s=c;gl_Position=vec4(c.x*2.-1.,1.-c.y*2.,0,1);}`;
+const FG=`#version 300 es
+precision highp float;in vec2 s;out vec4 o;uniform vec4 view;uniform vec3 hill[6],storm[6];uniform vec3 up,low,far;uniform float px;
+float bp(float x,vec3 b){float d=abs(x-b.x)/max(b.z,1.);return d>=1.?0.:b.y*(.5+.5*cos(d*3.14159));}
+float hz(float x,float k){return sin(x*.0011*k)*.5+sin(x*.0023*k+1.3)*.3+sin(x*.0047*k+4.)*.14;}
+void main(){vec2 p=view.xy+s*view.zw;float y=-p.y,e=view.w/900.;
+ vec3 c=mix(low,up,smoothstep(-100.,1350.,y));vec2 sun=s-vec2(.80,.30);sun.x*=view.z/view.w;float q=length(sun);c+=vec3(.30,.24,.10)*smoothstep(.55,.0,q);c=mix(c,vec3(1.,.97,.82),smoothstep(.062,.058,q));
+ float a=hz(p.x-px*.80,1.)*150.+330.,b=hz(p.x-px*.62+900.,1.7)*120.+190.;
+ c=mix(c,mix(far,low,.55),smoothstep(-e,e,a-y));c=mix(c,mix(far,low,.18),smoothstep(-e,e,b-y));
+ float g=0.;for(int i=0;i<6;i++)g=max(g,bp(p.x,hill[i]));float d=g-y;
+ if(d>-2.*e){float w=sin(p.x*.02)*3.+sin(p.x*.051)*2.;vec3 grass=mix(vec3(.38,.72,.25),vec3(.23,.56,.24),smoothstep(0.,190.,d));grass*=.965+.07*step(.5,fract((d+w*3.)/92.));grass=mix(grass,grass*1.14,smoothstep(17.,14.,d+w));
+  float rk=smoothstep(425.,433.,y+w*3.+sin(p.x*.013)*12.);grass=mix(grass,mix(vec3(.93,.96,1.),vec3(.72,.80,.92),smoothstep(0.,150.,d)),rk);grass=mix(grass,grass*vec3(.62,.62,.72),smoothstep(150.,520.,d));c=mix(c,grass,smoothstep(-e,e,d));}
+ float t=0.;for(int i=0;i<6;i++)t=max(t,bp(p.x,storm[i]));float k=1360.-t*1.22;if(t>4.){float m=smoothstep(-30.,60.,y-k)*smoothstep(0.,130.,t);c=mix(c,mix(vec3(.30,.29,.38),vec3(.19,.18,.27),smoothstep(0.,420.,y-k)),m);}
+ o=vec4(c,1);}`;
+const VS=`#version 300 es
+in vec2 c;in vec4 a,b,u,e;uniform vec4 view;out vec2 q,uv,sz;flat out vec4 B,E;
+void main(){q=c-.5;sz=a.zw;vec2 l=q*a.zw;float s=sin(b.x),k=cos(b.x);l=vec2(l.x*k-l.y*s,l.x*s+l.y*k);vec2 w=a.xy+l;uv=u.xy+vec2(b.y>0.?c.x:1.-c.x,c.y)*u.zw;B=b;E=e;vec2 n=(w-view.xy)/view.zw;gl_Position=vec4(n.x*2.-1.,1.-n.y*2.,0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec2 q,uv,sz;flat in vec4 B,E;uniform sampler2D tex;out vec4 o;
+void main(){float d=length(q)*2.;
+ if(B.z<.5){o=texture(tex,uv,-.5);o.rgb*=E.rgb;o*=B.w;}
+ else if(B.z<1.5)o=vec4(.05,.08,.10,1)*B.w*smoothstep(1.,.45,d);
+ else if(B.z<3.5){float a=smoothstep(1.,0.,d);o=vec4(E.rgb*a*a*B.w,0);}
+ else if(B.z<4.5){float a=smoothstep(1.,.80,d)*B.w;o=vec4(E.rgb*a,a);}
+ else if(B.z<5.5){float a=(smoothstep(.91,.94,d)*.9+step(d,E.a)*.34+.10)*smoothstep(1.,.97,d)*B.w;o=vec4(E.rgb*a,a);}
+ else if(B.z<7.5){float a=smoothstep(.86,.90,d)*smoothstep(1.,.97,d)*B.w;o=vec4(E.rgb*a,a);}
+ else{float r=sz.y*.5;vec2 z=abs(q)*sz-vec2(sz.x*.5-r,0.);z.x=max(z.x,0.);float a=smoothstep(r,r-1.6,length(z))*B.w;o=vec4(E.rgb*a,a);}}`;
+const MAXI=3600,ST=16,data=new Float32Array(MAXI*ST);let cnt=0,GP,SP,vb,vaoG,vaoS,UG,US;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'c');['a','b','u','e'].forEach((n,i)=>gl.bindAttribLocation(p,i+1,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'graphics context lost');return p}
+function initGL(){GP=prog(VG,FG);SP=prog(VS,FS);const U=(p,n)=>gl.getUniformLocation(p,n);UG={};for(const n of['view','hill','storm','up','low','far','px'])UG[n]=U(GP,n);US={view:U(SP,'view'),tex:U(SP,'tex')};
+ const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+ const quad=()=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v};
+ vaoG=quad();vaoS=quad();vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+ for(let i=0;i<4;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,ST*4,i*16);gl.vertexAttribDivisor(i+1,1)}
+ const T2=gl.TEXTURE_2D,P=gl.texParameteri.bind(gl);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(T2,gl.createTexture());gl.texImage2D(T2,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(T2);P(T2,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameterf(T2,gl.TEXTURE_MAX_LOD,3);P(T2,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);P(T2,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+// Some phones offer WebGL2 and then refuse or drop it: carry on with the plain canvas. It needs a new canvas, one that never had WebGL.
+function plain(why){if(!gl)return;console.warn('WebGL off:',why);gl=null;const n=cv.cloneNode();cv.replaceWith(n);cv=n;g=cv.getContext('2d');touch();size()}
+function tryGL(){if(gl)try{initGL()}catch(e){plain(e)}}
+if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>{if(gl&&gl.isContextLost())plain('context lost')},1500)});cv.addEventListener('webglcontextrestored',tryGL)}
+function putGL(kind,x,y,w,h,rot,flip,al,sp,r=1,gg=1,b=1,e=0){if(cnt>=MAXI)return;let i=cnt++*ST;const f=sp?F[sp]:null,W=atlas.width,H=atlas.height;data[i++]=x;data[i++]=y;data[i++]=w;data[i++]=h;data[i++]=rot;data[i++]=flip;data[i++]=kind;data[i++]=al;if(f){data[i++]=f[0]/W;data[i++]=f[1]/H;data[i++]=f[2]/W;data[i++]=f[3]/H}else i+=4;data[i++]=r;data[i++]=gg;data[i++]=b;data[i]=e}
+const view=()=>{const z=cam.z,sx=shake>.3?rnd(-shake,shake):0,sy=shake>.3?rnd(-shake,shake):0;return[cam.x-cam.ox/z+sx,cam.y-cam.oy/z+sy,vw/z,vh/z]};
+const six=L=>{const a=new Float32Array(18);L.filter(b=>Math.abs(b.c-X)<b.w+3200).slice(0,6).forEach((b,i)=>{a[i*3]=b.c;a[i*3+1]=b.h;a[i*3+2]=b.w});return a};
+function drawGL(){if(gl.isContextLost())return;const v=view(),k=SKY[cfg.sky];
+ gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.BLEND);gl.useProgram(GP);gl.bindVertexArray(vaoG);gl.uniform4f(UG.view,...v);gl.uniform3fv(UG.hill,six(hills));gl.uniform3fv(UG.storm,six(storms));gl.uniform3f(UG.up,...k[0]);gl.uniform3f(UG.low,...k[1]);gl.uniform3f(UG.far,...k[2]);gl.uniform1f(UG.px,X);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ cnt=0;put=putGL;scene();
+ gl.enable(gl.BLEND);gl.useProgram(SP);gl.bindVertexArray(vaoS);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,cnt*ST);gl.uniform4f(US.view,...v);gl.uniform1i(US.tex,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,cnt)}
+/* plain canvas, only for browsers without WebGL2 */
+function put2d(kind,x,y,w,h,rot,flip,al,sp,r=1,gg=1,b=1,e=0){if(kind==3)return;const c=`rgb(${r*255|0},${gg*255|0},${b*255|0})`;g.save();g.translate(x,y);g.globalAlpha=al;if(rot)g.rotate(rot);
+ if(!kind){g.scale(flip,1);g.drawImage(atlas,F[sp][0],F[sp][1],F[sp][2],F[sp][3],-w/2,-h/2,w,h)}
+ else if(kind==8){g.fillStyle=c;g.fillRect(-w/2,-h/2,w,h)}
+ else{const o=(q=1)=>{g.beginPath();g.ellipse(0,0,w/2*q,h/2*q,0,0,7)};if(kind==5||kind==7){g.strokeStyle=g.fillStyle=c;g.lineWidth=5;o();g.stroke();if(kind==5){g.globalAlpha=al*.35;o(Math.max(.01,e));g.fill()}}else{g.fillStyle=kind==1?'#0d1419':c;o();g.fill()}}g.restore()}
+function draw2d(){const v=view(),z=cam.z*dpr,css=a=>`rgb(${a.map(q=>q*255|0)})`,k=SKY[cfg.sky];g.setTransform(z,0,0,z,-v[0]*z,-v[1]*z);const s=g.createLinearGradient(0,v[1],0,v[1]+v[3]);s.addColorStop(0,css(k[0]));s.addColorStop(1,css(k[1]));g.fillStyle=s;g.fillRect(...v);
+ const edge=(f,y,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(v[0],y);for(let x=v[0];x<=v[0]+v[2]+40;x+=40)g.lineTo(x,-f(x));g.lineTo(v[0]+v[2]+40,y);g.fill()};edge(ground,v[1]+v[3],'#4f9f3c');if(storms.length)edge(ceil,v[1]-50,'#48445c');put=put2d;scene()}
+/* words over the picture are page elements */
+const pool=[];for(let i=0;i<10;i++){const n=document.createElement('span');$('over').append(n);n.hidden=true;pool.push(n)}
+function labels(){const X1=x=>(x-cam.x)*cam.z+cam.ox,Y=y=>(y-cam.y)*cam.z+cam.oy;
+ pool.forEach((n,i)=>{const f=floats[i];if(n.hidden==!!f)n.hidden=!f;if(f){if(n.textContent!=f.s)n.textContent=f.s;if(n.className!=f.c)n.className=f.c;const m=n.offsetWidth/2+8;n.style.opacity=clamp(f.t*3,0,1);n.style.transform=`translate(${clamp(X1(f.x),m,vw-m)}px,${clamp(Y(f.y),cam.top+6,vh-60)}px) translateX(-50%)`}})}
+function draw(){follow();if(gl)drawGL();else draw2d();labels()}
+
+/* ---------- the radar: what is coming, where this seating plan goes, luggage and tape ---------- */
+const chart=()=>{const c=$('chart'),w=c.clientWidth,H=c.clientHeight,q=Math.min(2,Math.max(1,devicePixelRatio||1));if(!w)return;if(c.width!=Math.round(w*q)||c.height!=Math.round(H*q)){c.width=Math.round(w*q);c.height=Math.round(H*q)}const x=c.getContext('2d'),small=H<70,L=small?82:w<420?92:116;x.setTransform(q,0,0,q,0,0);x.fillStyle='#14304a';x.fillRect(0,0,w,H);
+ const sx=(w-L)/(w<420?5900:7300),A=X-30/sx,B=A+(w-L)/sx,PX=a=>L+(a-A)*sx,PY=a=>H-4-(a+20)/(TOP+110)*(H-6);x.save();x.beginPath();x.rect(L,0,w-L,H);x.clip();x.fillStyle='#2f6f9c';x.fillRect(L,0,w,H);
+ const edge=(f,y,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(L,y);for(let i=L;i<=w+4;i+=4)x.lineTo(i,PY(f(A+(i-L)/sx)));x.lineTo(w+4,y);x.fill()};edge(ground,H,'#7bc950');if(storms.length)edge(ceil,-2,'#8b7fb8');
+ if(!cfg.long&&LEN<B){x.fillStyle='#fff';x.fillRect(PX(LEN),0,2,H);x.fillStyle='#e8432e';x.beginPath();x.moveTo(PX(LEN)+2,PY(1200));x.lineTo(PX(LEN)+22,PY(1100));x.lineTo(PX(LEN)+2,PY(1000));x.fill()}
+ x.fillStyle='#ffc83a';for(const b of bags)if(!b.st&&b.x<B){x.beginPath();x.arc(PX(b.x),PY(b.h),small?1.8:2.6,0,7);x.fill()}
+ pred.forEach((y,i)=>{if(i%2||!i)return;const X1=X+V*i*.14+300,bad=y-HULLB<ground(X1)||y+HULLT>ceil(X1);x.fillStyle=bad?'#ff6a4d':'#fff';x.beginPath();x.arc(PX(X1),PY(y),1.8,0,7);x.fill()});
+ x.save();x.translate(PX(X),PY(h));x.rotate(-th*1.5);x.fillStyle='#e6b679';x.strokeStyle='#14304a';x.lineWidth=2;x.beginPath();const k=small?.8:1.1;x.moveTo(20*k,0);x.lineTo(12*k,-5*k);x.lineTo(-13*k,-5*k);x.lineTo(-19*k,-13*k);x.lineTo(-23*k,-13*k);x.lineTo(-20*k,4*k);x.lineTo(12*k,5*k);x.closePath();x.stroke();x.fill();x.restore();
+ if(!cfg.long){x.fillStyle='#ffffff40';x.fillRect(L,H-3,w-L,3);x.fillStyle='#ffc83a';x.fillRect(L,H-3,(w-L)*Math.min(1,X/LEN),3)}x.restore();
+ const low=H<90&&!small,f=F.b0,s=small?28:low?32:42;x.drawImage(atlas,f[0],f[1]+f[3]*.42,f[2],f[3]*.58,8,small?4:9,s*f[2]/(f[3]*.58)*.9,s*.9);x.fillStyle='#fff7e6';x.textAlign='left';x.font=`400 ${small?19:low?22:w<420?24:29}px "Bowlby One",sans-serif`;x.fillText(String(got),small?36:w<420?46:52,small?24:low?29:39);
+ for(let i=0;i<TAPE;i++){const r=small?7:low?8:9.5,X1=(small?15:18)+i*r*2.35,Y=H-(small?13:low?15:20);x.strokeStyle=i<tape?(tape==1?'#ff8a72':'#cfd6de'):'#ffffff2a';x.lineWidth=r*.62;x.beginPath();x.arc(X1,Y,r*.68,0,7);x.stroke()}
+ c.setAttribute('aria-label',`${got} suitcases, ${tape} rolls of tape left`)};
+
+/* ---------- interface ---------- */
+const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n},num=n=>n.toLocaleString('en');
+const starSvg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7L12 17.7 5.7 21.1l1.3-7L1.8 9.2l7.1-.9z" fill="${on?'#ffb300':'#dcc9a6'}" stroke="#241b33" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const hud=chart,DUE=[.6,.85],starsFor=()=>1+DUE.filter(q=>got>=Math.ceil(total*q)).length;
+let won=store.get('stars',[]),sel=0;const open=i=>i==0||won[i-1]>0;
+function week(){$('week').replaceChildren(...LEVELS.map((d,i)=>{const b=el('button',i+1);b.disabled=!open(i);b.setAttribute('aria-pressed',i==sel);b.setAttribute('aria-label',`Flight ${i+1}, ${won[i]||0} of 3 stars`);const s=el('small');s.innerHTML=[0,1,2].map(k=>starSvg(k<(won[i]||0))).join('');b.append(s);b.onclick=()=>{sel=i;week();audio();SFX.click()};return b}));$('why').textContent=`To: ${LEVELS[sel].to}. ${LEVELS[sel].why}`;$('play').textContent=`Board flight ${sel+1}`;const b=store.get('best',0);$('extra').textContent=b?`Long haul, best ${b} km`:'Long haul'}
+function menu(){run++;mode='menu';cfg={...FOREVER,sky:0};auto=null;job=null;intro=0;reset();sel=0;while(sel<5&&won[sel]>0)sel++;week();fit();cam.hh=null;$('msg').classList.remove('on');for(const i of['hud','end','paused','title'])$(i).hidden=true;$('menu').hidden=false}
+function start(n=sel,quiet){run++;if(!quiet)audio();day=n;cfg=n<6?LEVELS[n]:FOREVER;mode='play';auto=null;job=null;think=.3;finger=null;taught={};reset();fit();cam.hh=null;for(const i of['menu','end','paused'])$(i).hidden=true;$('hud').hidden=false;$('tn').textContent=cfg.to;$('ts').textContent=cfg.why;$('tg').textContent=n<6?`Flight ${n+1}`:'Long haul';face(['hippo0','sheep0','goat0','tort0','cart','eleph2','c0'][n]);intro=2.6;$('title').hidden=false;hud();document.activeElement?.blur();SFX.ding();$('msg').classList.remove('on');hello=n==0}
+function face(n){const f=F[n],c=$('face');c.width=f[2];c.height=f[3];c.getContext('2d').drawImage(atlas,f[0],f[1],f[2],f[3],0,0,f[2],f[3])}
+let hello=false,helloK=0;
+function coach(){if(mode!='play'||over||intro>0||auto)return;if(hello&&!moves&&clock>.3){hello=false;helloK=1;say('Drag the hippo to the back: the nose goes up. To the front: it goes down',9e5)}if(helloK&&moves){helloK=0;say('The dots show where you are going. Catch the luggage',4200)}}
+const km=()=>Math.round(X/100);
+function finish(how){if(over||mode!='play')return;over=how;overT=0;from=h;pred=[];job=null;finger=null;if(inp.held){const p=inp.held;p.st='sit';p.x=seatX(p.home);p.s=p.home;p.y=0;inp.held=null}const ok=how=='win',s=ok?starsFor():0,end=!cfg.long;let rec=false;hud();$('msg').classList.remove('on');$('title').hidden=true;helloK=0;
+ if(ok){capt='c4';captT=9}else{capt='c3';captT=9;for(const p of people)if(p.st!='out'){p.st='out';p.t=-rnd(0,.5);[p.wx,p.wy]=pt(p.x,FLOOR);p.wy-=rnd(20,160)}}
+ if(end){if(s>(won[day]||0)){won[day]=s;store.set('stars',won)}}else{rec=km()>store.get('best',0);if(rec)store.set('best',km())}
+ $('eb').textContent=end?`Flight ${day+1}`:'Long haul';$('ec').textContent=ok?'Arrived':'Unscheduled landing';$('et').textContent=ok?(day==5?'Welcome to the bakery':'You may now unbuckle'):end?'Out of tape':'That was far enough';$('stars').hidden=!end;$('stars').innerHTML=[0,1,2].map(k=>starSvg(k<s)).join('');
+ const need=i=>Math.ceil(total*DUE[i]);$('es').textContent=ok?(s<3?`Bring ${need(s-1)} of ${total} suitcases for ${s+1} stars.`:day==5?'All stars. The airline has been offered a second box.':'Three stars. Most of it even belongs to the passengers.'):end?`Three knocks and the plane is a box again. Everybody got out with an umbrella.`:rec?'A new record. Nobody has gone this far to get nowhere.':`Your record is ${store.get('best',0)} km.`;
+ const cell=(b,t)=>{const d=el('div'),n=el('b',b);d.append(n,t);return d};$('er').replaceChildren(cell(end?`${got}/${total}`:num(got),'suitcases'),ok?cell(`${people.length-lostP}/${people.length}`,'still aboard'):cell(end?Math.min(99,Math.round(X/LEN*100))+'%':km()+' km',end?'of the way':'flown'),cell(num(moves),moves==1?'seat change':'seat changes'));
+ $('next').textContent=ok&&day<5?`Board flight ${day+2}`:ok?'Long haul':'Try again';$('next').onclick=()=>start(ok?day+1:day);
+ if(ok)SFX.win();else{SFX.lose();for(let i=0;i<3;i++)SFX.pop()}const r=run;setTimeout(()=>{if(over&&run==r)$('end').hidden=false},3300)}
+function pause(p){if(mode!='play'||over)return;paused=p;$('paused').hidden=!p;if(finger!==null){finger=null;if(inp.held)drop(inp.held.home)}}
+function mute(){muted=!muted;store.set('muted',muted);audio();if(bus)bus.gain.value=muted?0:VOL;wave()}function wave(){$('wave').style.opacity=muted?0:1;$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')}wave();
+$('play').onclick=()=>start(sel);$('extra').onclick=()=>start(6);$('back').onclick=$('quit').onclick=()=>{menu();audio();SFX.click()};$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);$('mute').onclick=mute;$('tune').onclick=toggleMusic;tune();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac?.suspend()}else ac?.resume()});
+let last=0,hudT=0;function frame(t){const gap=t-last;last=t;watch(gap);let dt=Math.min(.1,gap/1000||0);if(!paused)while(dt>1e-4){const d=Math.min(dt,.0167);step(d);dt-=d}coach();draw();soundscape();if(mode=='play'&&t-hudT>50){hudT=t;hud()}requestAnimationFrame(frame)}
+function boot(){tryGL();window.game={get gl(){return gl},SFX,wire,step,draw,start,menu,say,LEVELS,WHO,cam,fit,inp,lift,drop,mend,seatX,pt,bail,ground,ceil,want,get quality(){return quality},get audio(){return{ac,song,level:song?.gain.value}},get s(){return{mode,people,holes,bags,hills,storms,floats,cart,clock,over,overT,X,h,th,tape,got,total,missed,lostP,moves,combo,day,paused,intro,LEN,stars:over=='win'?starsFor():0,cnt,km:km()}},set(o){if('h'in o)h=o.h;if('X'in o)X=o.X;if('tape'in o)tape=o.tape;if('got'in o)got=o.got;if('th'in o)th=o.th;if('hills'in o)hills=o.hills;if('storms'in o)storms=o.storms;if('bags'in o)bags=o.bags;if('holes'in o)holes=o.holes;if('people'in o)people=o.people.map(a=>person(...a));if('intro'in o){intro=o.intro;$('title').hidden=!intro}if('cart'in o)cart=o.cart},auto(v){auto=v?(typeof v=='object'?v:{}):null;job=null}};requestAnimationFrame(frame)}
+vw=innerWidth;vh=innerHeight;menu();size(); // the menu never waits for the pictures or the graphics card
+}
+</script></body></html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[passengers,crew,pl,ic]=await Promise.all(['../art/passengers.webp','../art/crew.webp','../art/plane.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Bowlby One"'),document.fonts.load('800 26px Figtree')]);const im={passengers,crew,plane:pl},SK=['#3ea2ea','#d4f1fb','#7cc79a'];
+const team=[['eleph',0],['hippo',2],null,['tort',2],['flam',2],null],held=['goat',seat(2)+22,-30];
+if(clean){const o={sky:SK,sun:[1330,150,62],t:1,u:1.2,hills:[[1250,250,900,850]],clouds:[['cloud0',330,200,1],['cloud1',1090,190,1.1]],decor:[['pine',760,.9,20],['house',1010,.8,30],['tree',1290,.9,20],['barn',420,.8,30]]};sky(g,im,W,H,o);land(g,im,W,H,o);plane(g,im,800,505,.98,-.13,{t:1.25,seats:team,held,capt:'c3',glow:2});dr(g,im,'b0',1390,420,{s:.9});dr(g,im,'b1',250,300,{s:.9})}
+else if(wide){const o={sky:SK,sun:[1440,130,60],t:1,u:1.2,hills:[[1350,300,1000,870]],clouds:[['cloud0',650,170,.9],['cloud1',1180,150,1.1]],decor:[['pine',820,.9,20],['house',1080,.8,30],['tree',1330,.95,20],['barn',560,.8,30]]};sky(g,im,W,H,o);land(g,im,W,H,o);plane(g,im,1010,500,.92,-.13,{t:1.25,seats:team,held,capt:'c3',glow:2});dr(g,im,'b0',1535,470,{s:.8});
+ words(g,'No controls.',44,112,78,'#fff',1,0,'left');words(g,'One hippo.',44,214,92,GOLD,1,0,'left')}
+else{const o={sky:SK,sun:[900,420,70],t:1,u:1.4,hills:[[830,250,900,1190]],clouds:[['cloud0',170,470,1.1],['cloud1',640,400,1.2]],decor:[['pine',150,.7,10],['house',400,.7,40],['tree',640,.7,30],['mill',930,.7,20]]};sky(g,im,W,H,o);land(g,im,W,H,o);plane(g,im,535,745,.86,-.12,{t:1.25,seats:team,held,capt:'c3',glow:2});
+ words(g,'No controls.',540,125,118,'#fff');words(g,'One hippo.',540,275,136,GOLD)}
+if(!clean){const bx=wide?44:40,bw=wide?500:1000,bh=wide?124:112,by=H-bh-(wide?22:18);g.fillStyle=INK;g.beginPath();g.roundRect(bx,by,bw,bh,22);g.fill();g.drawImage(ic,bx+14,by+(bh-92)/2,92,92);g.textAlign='left';g.fillStyle='#fff7e6';g.font='33px "Bowlby One"';g.fillText('Pigeon Airlines',bx+128,by+bh/2-4);g.font='800 25px Figtree';g.fillStyle=GOLD;g.fillText('Play it free at ufoops.com',bx+128,by+bh/2+34);if(!wide){g.textAlign='right';g.fillStyle='#a9c4dc';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-28,by+48);g.fillText('Art by GPT Image 2.5',bx+bw-28,by+80)}}
+document.title='ready'})()</script>

@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`. For pushing things around with simple physics, a stretchy arm, and one chart that is the clock, the score and the goal, see `cat-ceo/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`. For pushing things around with simple physics, a stretchy arm, and one chart that is the clock, the score and the goal, see `cat-ceo/`. For steering something indirectly, with a dotted line that shows where the current choice leads and a pilot that plans with that same line, see `pigeon-airlines/`.
 
 ## What the owner gives, what Claude does
 
@@ -232,6 +232,12 @@ Things that went wrong once:
 - Several tabs in one hidden Chrome freeze animations in all but one. Take each screenshot of an animated page in its own Chrome.
 - The `cf` tool writes a `.cloudflare/` cache with account details into the current folder. It's in `.gitignore` now, but read the list of staged files before every commit: this repo is public.
 - `cargo test` doesn't rebuild the program that `target/debug/ufoops` runs. Run `cargo build` before testing the site in a browser, or you test the old one.
+
+- Colours for `rgb()` need six digits: `#fff` turned white puffs red in Pigeon Airlines, without an error.
+- Anything with a floor, seats or a lid needs its picture placed by a measured point, not by the middle of the sprite: the first Pigeon Airlines passengers floated 30 units above the cabin floor.
+- Film every ad shot once and read its list of moments before editing. Three of the four first takes crashed into something, because the scene started too close to it.
+- A menu lined up with `place-items:end` is cut off at the top on a short screen, and nobody can scroll there. Rules for short screens must name `#menu` and `#end`, because an id beats a class. Look at 568x320.
+- The balance test runs one pilot per hidden Chrome, side by side: five pilots over seven levels take seconds.
 
 ## 9. The daily run: one new game a day, without the owner
 

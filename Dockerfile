@@ -20,6 +20,8 @@ COPY gravity-granny/index.html gravity-granny/
 COPY gravity-granny/icon gravity-granny/icon
 COPY goose-boss/index.html goose-boss/
 COPY goose-boss/icon goose-boss/icon
+COPY pigeon-airlines/index.html pigeon-airlines/
+COPY pigeon-airlines/icon pigeon-airlines/icon
 COPY cat-ceo/index.html cat-ceo/
 COPY cat-ceo/icon cat-ceo/icon
 COPY gnome-guard/index.html gnome-guard/

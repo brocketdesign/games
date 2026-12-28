@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "pigeon-airlines"
+folder = "pigeon-airlines"
+name = "Pigeon Airlines"
+genre = "Balance"
+tagline = "Cardboard plane. Real passengers. Good luck."
+title = "Pigeon Airlines: steer a plane by moving its passengers"
+description = "A cardboard plane with no controls. Move the hippo to the back to go up, the elephant to the front to go down. Free in your browser, no download."
+session = "About a minute a flight"
+added = "2026-12-29"
+about = [
+  "The plane is made of cardboard, the engine is five pigeons, and nobody has fitted any controls. You steer by moving the passengers. Put the hippo in the back and the nose goes up. Put the elephant in the front and it goes down, rather quickly.",
+  "The passengers have their own plans. Sheep sit next to sheep. The tortoise walks to the toilet, which is in the tail. The goat jumps to any empty seat, and nobody has told it about seat belts. Later there is a snack trolley without brakes.",
+  "Fly over the hills and under the storms, and catch the lost luggage on the way. You have three rolls of tape, and every knock costs one. There are six flights and a long haul that goes on until the tape runs out.",
+]
+controls = [["Mouse", "Drag a passenger to another seat. Click a hole to tape it"], ["Phone or tablet", "Drag a passenger with one finger. Tap a hole to tape it"], ["Keyboard", "Left and right to choose a seat, Space to lift, drop or tape"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Watch the white dots. They already show where the plane goes if you let go now, and they turn red before a hill or a storm.", "Use the heavy ones for hills and the penguin for small corrections.", "Drop somebody on a taken seat and the two swap places. That moves the balance twice as far.", "Tape a hole at once. Suitcases fall out of it, and so does anybody you put there."]
+faq = [
+  ["Is Pigeon Airlines free?", "Yes. You play all six flights and the long haul in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger, and it works upright and sideways in a normal phone browser."],
+  ["How do I get three stars?", "Arrive with at least 85% of the suitcases on the route. 60% is two stars, and arriving at all is one."],
+]
+
+[[game]]
 slug = "cat-ceo"
 folder = "cat-ceo"
 name = "Cat CEO"
@@ -213,10 +236,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "pigeon-airlines"
-name = "Pigeon Airlines"
-line = "Cardboard plane. Real passengers. Good luck."
-[[soon]]
 slug = "sock-heist"
 name = "Sock Heist"
 line = "Find out where the other one went."
@@ -228,3 +247,7 @@ line = "Two scissors. No licence. Take a seat."
 slug = "ghost-landlord"
 name = "Ghost Landlord"
 line = "The rent is late. So are you."
+[[soon]]
+slug = "snail-taxi"
+name = "Snail Taxi"
+line = "The meter is running. The driver is not."
