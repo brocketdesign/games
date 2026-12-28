@@ -181,6 +181,14 @@ Titles are a few big words in the game's lettering. They are not subtitles of th
 
 The bottom fifth of a Short is covered by YouTube's title and buttons: keep the address above it.
 
+**Say it's free, on every ad.** The owner wants each promo video to tell people there is nothing to install and no account. The last step of the edit adds three labels above the "Play it free" card, "No download", "No login" and "No ads in game", and leaves the sound as it is:
+
+```bash
+node tools/promise.cjs ad.mp4 <game>/promo/ad/<game>-ad.mp4 --at 18.4 --y 1190 --font "Lilita One" --dark '#2b1640' --accent '#ffc02e'
+```
+
+`--at` is the second the card appears, `--y` the middle of the labels (70 px above the card's top edge). Use the ad's own lettering and colours. The card needs to stay at least 3 seconds. Put the same words in the video's description: "Free to play. No download, no login, no ads in the game." Keep "in game": the pages around the games do carry ads. If a game ever gets a login, a download or ads of its own, change the words first.
+
 **Check before delivering.** Look at frames across every cut. Give each joke time to land: the first cut went black before the viewer saw the player get eaten. Transcribe the final mix to confirm every word is clear over the music. Then ask the owner to listen once.
 
 ## 7. Delivering
