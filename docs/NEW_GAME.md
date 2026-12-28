@@ -259,6 +259,8 @@ If one fails and can't be fixed, publish nothing: no push, no email, no posts. K
 
 **Order of publishing.** Commit and push, `railway up`, play the game on ufoops.com, then YouTube, then X, then the email. The email goes last because it can't be taken back.
 
+**The title of the Short.** Zernio's `posts_create` ignores its `title` for YouTube and uses the first line of the description instead, which happened to six games. Post through `call_tool` with `posts_create_post`, and put the title in `platforms[0].platformSpecificData.title` (100 characters at most). Then open the video on YouTube and read the title. If it's wrong, correct it with `posts_update_post_metadata` (`post_id`, `platform: "youtube"`, `title`).
+
 **Keep the repo small.** Save the raw grids as WebP (`cwebp -q 90`), not PNG, and keep a new game under 25 MB in total.
 
 **Keep the "coming soon" list alive.** When fewer than four games are left on it, add one new idea per run. Draw its cover in a spare cell of that day's grids, so it costs nothing extra.
