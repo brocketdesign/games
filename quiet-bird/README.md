@@ -8,6 +8,6 @@ A relaxing 3D flying game: tap to flap between floating islands over a mirror la
 - `src/sound.js` plays the music and effects live. There are no audio files.
 - `promo/bot.js` plays the game for `tools/record.cjs`. `promo/render.sh` makes the icon sizes and the pictures for the website.
 
-`promo/ad/` holds the video ad: `node promo/ad/film.cjs <folder>` films it (`director.js` has the shots and words) and renders the music.
+`promo/ad/` holds the video ad: `node promo/ad/film.cjs <folder>` films it (`director.js` has the shots and words) and renders the music; `promo/ad/join.sh <folder> <out.mp4>` adds the voice (`voice.mp3`, ElevenLabs, voice Sarah).
 
 Everything is code by Claude Opus 5.6. Lettering: Shrikhand and Figtree (SIL Open Font License).
