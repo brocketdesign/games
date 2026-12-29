@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@800&display=block">
+<style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,D=2,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*D;cv.height=H*D;g.scale(D,D);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[socks,house,rooms,ic]=await Promise.all(['../art/socks.webp','../art/house.webp','../art/rooms.webp','../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px "Titan One"'),document.fonts.load('800 26px Figtree')]);const im={socks,house,rooms};
+if(wide){const X=clean?0:130;room(g,im,W,H,{wall:250,moon:[[1180,170,420]],things:[['clock',1110+X*.4,350,110],['ward',1470,400,210],['bed',860+X,440,330],['plant',260-X*3,470,200],['s0',470+X,690,330],['stare',1420,690,200],['bs',300+X*.2-(clean?120:-900),850,130,{f:-1,a:clean?1:0,noshade:!clean}],['cz',860+X,740,170,{f:-1}],['ez',1240+X*.6,745,175,{f:-1}],['az',1020+X,835,270,{f:-1}]].filter(t=>!(t[4]?.a===0)),
+  fan:[600+X,560,.42,.36,900],glow:[[470+X,480,330,'rgba(170,150,110,.8)'],[1420,600,190,'rgba(150,120,60,.7)'],[180,800,200,'rgba(130,120,95,.8)']]});
+ if(!clean){words(g,'Act like',40,120,104,'#fff',1,0,'left');words(g,'laundry.',40,238,124,GOLD,1,0,'left')}}
+else{room(g,im,W,H,{wall:470,moon:[[700,170,420]],things:[['bed',920,680,330],['plant',90,640,180],['s0',250,960,400],['stare',930,900,200],['cz',610,1000,190,{f:-1}],['ez',900,1040,190,{f:-1}],['az',735,1185,330,{f:-1}]],fan:[410,800,.72,.42,900],glow:[[250,700,360,'rgba(170,150,110,.8)'],[930,820,190,'rgba(150,120,60,.7)']]});
+ words(g,'Act like',540,150,150,'#fff');words(g,'laundry.',540,320,178,GOLD)}
+if(!clean){const bx=wide?40:36,bw=wide?540:1008,bh=wide?136:122,by=H-bh-(wide?22:20);g.fillStyle=CREAM;g.beginPath();g.roundRect(bx,by,bw,bh,24);g.fill();stitch(g,bx,by,bw,bh,24,RED,.75);g.drawImage(ic,bx+26,by+(bh-86)/2,86,86);g.textAlign='left';g.fillStyle=RED;g.font='41px "Titan One"';g.fillText('Sock Heist',bx+130,by+bh/2-2);g.font='800 25px Figtree';g.fillStyle=INK;g.fillText('Play it free at ufoops.com',bx+130,by+bh/2+34);if(!wide){g.textAlign='right';g.fillStyle='#6b6690';g.font='800 20px Figtree';g.fillText('Code by Claude Opus 5.6',bx+bw-32,by+56);g.fillText('Art by GPT Image 2.5',bx+bw-32,by+86)}}
+document.title='ready'})()</script>

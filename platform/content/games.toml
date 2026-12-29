@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "sock-heist"
+folder = "sock-heist"
+name = "Sock Heist"
+genre = "Stealth"
+tagline = "Find out where the other one went."
+title = "Sock Heist: a stealth game where you are a sock"
+description = "Sneak through a dark house as a lost sock. Walk while nobody looks, let go and you are only laundry. Free in your browser, no download."
+session = "About a minute a room"
+added = "2026-12-30"
+about = [
+  "There used to be two of you. Then, one night, there was one. You are a sock with a cape, the house is dark, and somewhere in it is the answer. Hold to walk. Let go and you lie flat, and nobody looks twice at a sock on the floor.",
+  "Other lost socks follow you in a line. One sock in the light of a torch is laundry. Seven socks are a meeting, and the man with the torch notices faster the more of you there are. Hide under the bed, behind the sofa, or leave before he comes back.",
+  "The cat sleeps, but not all the time. The robot vacuum eats whatever is on the floor. The rubber ducks squeak when you step on them, and somebody always goes to look, which is useful if you are not there. Six rooms, a clue in each of them, and one night that goes on until your buttons run out.",
+]
+controls = [["Mouse", "Hold the button to walk to the pointer, let go to lie down"], ["Phone or tablet", "Drag a finger to walk, lift it to lie down"], ["Keyboard", "Arrows to walk, let go to lie down"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Lie still in the light, but not on somebody's way. Slippers find everything.", "Beds and tables hide everybody who is under them from the torch and the cat. The vacuum fits under them too.", "Step on a rubber duck when the man is in the way. He walks to the duck, and you walk the other way.", "When one of the cat's eyes opens, you have less than a second to lie down.", "A long line is slower and easier to notice. You can leave as soon as the door mat has a golden ring."]
+faq = [
+  ["Is Sock Heist free?", "Yes. You play all six rooms and the endless night in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger, and the rooms turn to fit an upright or a sideways screen."],
+  ["How do I get three stars?", "Bring every lost sock in the room to the door mat and lose none of your three buttons. Every sock is two stars, and getting out with enough of them is one."],
+]
+
+[[game]]
 slug = "quiet-bird"
 folder = "quiet-bird"
 name = "Quiet Bird"
@@ -260,10 +283,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "sock-heist"
-name = "Sock Heist"
-line = "Find out where the other one went."
-[[soon]]
 slug = "crab-barber"
 name = "Crab Barber"
 line = "Two scissors. No licence. Take a seat."
@@ -275,3 +294,7 @@ line = "The rent is late. So are you."
 slug = "snail-taxi"
 name = "Snail Taxi"
 line = "The meter is running. The driver is not."
+[[soon]]
+slug = "yeti-ice-cream"
+name = "Yeti Ice Cream"
+line = "The stock is melting. So is the staff."

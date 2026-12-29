@@ -11,6 +11,7 @@ Small browser games, one folder each.
 | Goose Boss | [Play in your browser](https://brocketdesign.github.io/games/goose-boss/) |
 | Pigeon Airlines | [Play in your browser](https://brocketdesign.github.io/games/pigeon-airlines/) |
 | Quiet Bird | [Play in your browser](https://brocketdesign.github.io/games/quiet-bird/) |
+| Sock Heist | [Play in your browser](https://brocketdesign.github.io/games/sock-heist/) |
 | Toast Grand Prix | [Play in your browser](https://brocketdesign.github.io/games/toast-grand-prix/) |
 | Gravity Granny | [Play in your browser](https://brocketdesign.github.io/games/gravity-granny/) |
 | Heavy Cow | [Play in your browser](https://brocketdesign.github.io/games/heavy-cow/) |
