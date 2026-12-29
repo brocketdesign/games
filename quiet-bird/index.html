@@ -392,8 +392,10 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('qbird-'+k))??d
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- tuning ---------- */
 const GRAV=19,FLAP=7.1,FALL=-10.5,TOP=12.6,LOW=.5,BODY=.42;      // flight; BODY = how much of the bird counts as solid
-const V0=9.2,V1=12.6,GAP0=5.8,GAP1=4.3,STEP0=20,HARD=45;          // speed and opening change over the first 45 islands
-const JUMP0=2.2,JUMP1=4.3,DRIFTFROM=24,DAYLEN=11*STEP0;           // height change between islands; from 24 on some of them move; one time of day
+const V0=9.2,V1=13,GAP0=5.8,GAP1=4.4,STEP0=20,HARD=40;            // speed and opening change over the first 40 islands
+const VMORE=.05,VMAX=17;                                          // after that every island adds a little speed, up to this
+const pace=n=>Math.min(VMAX,mix(V0,V1,Math.min(1,n/HARD))+Math.max(0,n-HARD)*VMORE);
+const JUMP0=2.2,JUMP1=4.3,MOVEFROM=4,DAYLEN=11*STEP0;             // height change between islands; from the 5th on more and more of them move up and down; one time of day
 const hard=n=>smooth(0,1,Math.min(1,n/HARD)*.5+.0)*2;             // eases in
 /* ---------- state ---------- */
 let mode='menu',drift=store.get('drift',false),paused=false,pickI=clamp(store.get('bird',0),0,BIRDS.length-1),total=store.get('seeds',0),best=store.get('best',0),bestD=store.get('bestDrift',0);
@@ -403,11 +405,12 @@ const ripU=new Float32Array(40);
 const unlocked=i=>total>=BIRDS[i].cost,me=()=>unlocked(pickI)?pickI:0;
 const rTop=d=>SPR*.93+d/15*1.5,rIsl=d=>SPR*.55+Math.pow(clamp(d/8.6,0,1),.72)*2.15; // how wide spire and island are at a distance from the opening
 function reset(){gates=[];seeds=[];b.state='fly';b.v=2;b.s=V0;b.pitch=b.roll=b.turn=b.spin=0;b.soft=0;b.y=clamp(b.y,5.5,7);score=got=streak=0;addGate(b.z-36,6.4);while(gates[gates.length-1].z>b.z-150)addGate()}
-function addGate(z,c){const p=gates[gates.length-1],n=p?p.n+1:0,k=mode=='menu'?.15:drift?hard(n)*.45:hard(n);if(c===undefined){const j=mix(JUMP0,JUMP1,k);c=p.c+rnd(.45,1)*j*(Math.random()<.5?-1:1);if(c<3.5||c>9.4)c=p.c-(c-p.c);c=clamp(c,3.5,9.4);z=p.z-STEP0-rnd(0,1.5)}
- const g={n,z,c,gap:mix(GAP0,GAP1,k),sway:n>=DRIFTFROM&&mode!='menu'&&Math.random()<.45?rnd(.5,.95)*(drift?.6:1):0,ph:rnd(TAU),a:Math.floor(rnd(3)),k:Math.floor(rnd(4)),t1:rnd(TAU),t2:rnd(TAU),done:false};gates.push(g);
- if(p){const m=5,skip=Math.random()<.12;for(let i=1;i<=m&&!skip;i++){const t=i/(m+1),arc=Math.sin(Math.PI*t)*(g.n%3?.5:-.4);seeds.push({z:mix(p.z,g.z,t),y:mix(p.c,g.c,smooth(.12,.88,t))+arc,ph:rnd(9),x:0})}}
+function addGate(z,c){const p=gates[gates.length-1],n=p?p.n+1:0,k=mode=='menu'?.15:drift?hard(n)*.45:hard(n);if(c===undefined){const j=mix(JUMP0,JUMP1,k);c=p.c+rnd(.45,1)*j*(Math.random()<.5?-1:1);if(c<3.5||c>9.4)c=p.c-(c-p.c);z=p.z-STEP0*(1+.15*k)-rnd(0,1.5)}
+ const mv=clamp((n-MOVEFROM)/36,0,1),sway=mode!='menu'&&(n==MOVEFROM||n>MOVEFROM&&Math.random()<mix(.4,.8,mv))?mix(.7,1.2,mv)*rnd(.8,1.1)*(drift?.6:1):0;if(p)c=clamp(c,3.5+sway*.6,9.4-sway*.4);
+ const g={n,z,c,gap:mix(GAP0,GAP1,k),sway,w:mix(.9,1.2,mv)*rnd(.9,1.1)*(drift?.7:1),ph:rnd(TAU),a:Math.floor(rnd(3)),k:Math.floor(rnd(4)),t1:rnd(TAU),t2:rnd(TAU),done:false};gates.push(g);
+ if(p){const m=5,skip=Math.random()<.12;for(let i=1;i<=m&&!skip;i++){const t=i/(m+1),arc=Math.sin(Math.PI*t)*(g.n%3?.5:-.4);seeds.push({z:mix(p.z,g.z,t),y:mix(p.c,g.c,smooth(.12,.88,t))+arc,ph:rnd(9),x:0,a:p,b:g,t})}}
  seeds.push({z,y:c,ph:rnd(9),x:0,g})}
-const mid=g=>g.c+Math.sin(T*.9+g.ph)*g.sway,bob=g=>Math.sin(T*.7+g.ph)*.08;
+const mid=g=>g.c+Math.sin(T*g.w+g.ph)*g.sway,lift=s=>s.g?mid(s.g)-s.g.c:s.b?mix(mid(s.a)-s.a.c,mid(s.b)-s.b.c,smooth(.12,.88,s.t)):0,bob=g=>Math.sin(T*.7+g.ph)*.08;
 function ripple(x,z,w){rip.push({x,z,t:0,w});if(rip.length>10)rip.shift()}
 function puff(n,o){for(let i=0;i<n&&bits.length<240;i++)bits.push({x:rnd(-.4,.4),y:o.y+rnd(-.3,.3),z:o.z+rnd(-.4,.4),vx:rnd(-1,1)*o.v,vy:rnd(-.3,1)*o.v+(o.up||0),vz:rnd(-1,1)*o.v+(o.vz||0),t:0,l:o.l*rnd(.7,1.3),s:o.s*rnd(.7,1.3),c:o.c[Math.floor(rnd(o.c.length))],k:o.k??1,g:o.g??1.2,a:rnd(9),w:rnd(-4,4),drag:o.drag??1.6})}
 const FEATH=()=>{const q=BIRDS[me()];return[hex(q.body),hex(q.tip)]};
@@ -420,7 +423,7 @@ function hit(g,low){Sound.bump();puff(14,{y:b.y,z:b.z,v:2.6,up:1.2,l:2.6,s:.13,c
  b.state='fall';b.v=Math.min(b.v,low?2.6:-.5);b.s=-3.4;b.spin=rnd(.5)<.25?-1:1;finish('lake')}
 function step(h){T+=h;flapT+=h;
  const live=b.state=='fly';if(live&&!auto&&mode=='menu')pilot(MENU);else if(live&&auto)pilot(auto);
- if(live){const k=mode=='menu'?0:drift?hard(score)*.35:hard(score);b.s+=(mix(V0,V1,k)*(mode=='menu'?.72:1)-b.s)*Math.min(1,h*1.5);b.z-=b.s*h;ease=Math.min(1,ease+h*.8);
+ if(live){const k=mode=='menu'?0:drift?hard(score)*.35:hard(score);b.s+=((mode=='play'&&!drift?pace(score):mix(V0,V1,k))*(mode=='menu'?.72:1)-b.s)*Math.min(1,h*1.5);b.z-=b.s*h;ease=Math.min(1,ease+h*.8);
   // the first second after the start is gentle: the bird glides until the first tap
   b.v=Math.max(FALL,b.v-GRAV*(run<1.4&&!lastFlapRun()?.12:1)*h);
   if(b.soft>0){b.soft-=h;const g=b.home,t=g&&g.z<b.z+3?mid(g):b.y;b.y+=(t-b.y)*Math.min(1,h*5);b.v*=1-Math.min(1,h*4)}
@@ -428,7 +431,7 @@ function step(h){T+=h;flapT+=h;
   if(b.y<LOW){if(drift||mode=='menu'||score<1&&run<9){b.y=LOW;b.v=FLAP*.95;flapT=0;ripple(0,b.z,1);splash(8);if(mode!='menu')Sound.splash()}else{Sound.splash();splash(26);ripple(0,b.z,1.5);b.state='float';finish('lake')}}
   for(const g of gates){const dz=Math.abs(b.z-g.z);if(dz<4&&b.soft<=0){const m=mid(g),lo=m-g.gap/2,hi=m+g.gap/2;if(b.y-BODY<lo&&dz<rTop(Math.max(0,lo-b.y))+.12)hit(g,true);else if(b.y+BODY>hi&&dz<rIsl(b.y+BODY-hi)+.12)hit(g,false);if(b.state!='fly')break}
    if(!g.done&&b.z<g.z){g.done=true;if(mode=='play'){score++;const near=Math.abs(b.y-mid(g))<.75;$('score').textContent=score;Sound.gate(near);if(near){streak++;puff(12,{y:b.y,z:b.z-2,v:2.2,up:.6,vz:-b.s*.75,l:2.2,s:.14,c:[hex('#ffd0df'),hex('#f7b3cb'),hex('#fff4f7')],g:.5,drag:1.2})}else streak=0}}}
-  for(const s of seeds)if(!s.got){const dz=s.z-b.z,dy=s.y+(s.g?mid(s.g)-s.g.c:0)-b.y;if(Math.abs(dz)<2.2&&Math.abs(dy)<1.7){s.p=Math.min(1,(s.p||0)+h*7)}if(dz>-.5&&s.p>.25||Math.abs(dz)<.6&&Math.abs(dy)<1.05){s.got=1;if(mode=='play'){got++;$('sn').textContent=got;Sound.seed()}for(let i=0;i<5;i++)if(bits.length<240)bits.push({x:rnd(-.2,.2),y:b.y+rnd(-.2,.4),z:b.z-.3,vx:rnd(-1.5,1.5),vy:rnd(-.5,1.8),vz:-b.s*.8+rnd(-1,1),t:0,l:rnd(.5,1),s:rnd(.1,.2),c:[1,.86,.5],k:0,g:-.2,a:0,w:0,drag:1})}}
+  for(const s of seeds)if(!s.got){const dz=s.z-b.z,dy=s.y+lift(s)-b.y;if(Math.abs(dz)<2.2&&Math.abs(dy)<1.7){s.p=Math.min(1,(s.p||0)+h*7)}if(dz>-.5&&s.p>.25||Math.abs(dz)<.6&&Math.abs(dy)<1.05){s.got=1;if(mode=='play'){got++;$('sn').textContent=got;Sound.seed()}for(let i=0;i<5;i++)if(bits.length<240)bits.push({x:rnd(-.2,.2),y:b.y+rnd(-.2,.4),z:b.z-.3,vx:rnd(-1.5,1.5),vy:rnd(-.5,1.8),vz:-b.s*.8+rnd(-1,1),t:0,l:rnd(.5,1),s:rnd(.1,.2),c:[1,.86,.5],k:0,g:-.2,a:0,w:0,drag:1})}}
  }else if(b.state=='fall'){b.v-=GRAV*.62*h;b.v=Math.max(-6.5,b.v);b.y+=b.v*h;b.s*=1-Math.min(1,h*1.1);b.z-=b.s*h;const g=gates.find(g=>Math.abs(g.z-b.z)<6);if(g){const need=rTop(Math.max(0,mid(g)-g.gap/2-b.y))+.75;if(b.z-g.z<need)b.z+=Math.min(h*6,need-(b.z-g.z))}
   if(b.y<.42){b.state='float';b.s=0;ripple(0,b.z,1.6);ripple(0,b.z,.8);splash(26);Sound.splash()}}
  else if(b.state=='float'){const y=.33+Math.sin(T*1.7)*.035;b.y+=(y-b.y)*Math.min(1,h*5);if(Math.floor(T/1.9)!=Math.floor((T-h)/1.9))ripple(0,b.z,.42)}
@@ -480,7 +483,7 @@ function frame(dt){const air=skyAt(day);if(air.name!=seen){if(seen&&mode=='play'
  for(const g of gates){const m=mid(g),lo=m-g.gap/2,hi=m+g.gap/2;if(g.z>b.z+12)continue;const a=M4.mul(M4.move(0,lo,g.z),M4.ry(g.t1)),c=M4.mul(M4.move(0,hi+(g.sway?0:Math.max(0,bob(g))),g.z),M4.ry(g.t2)),near=g.z>b.z-32;o.solid.push([(near?spires:spiresLo)[g.a],a],[(near?isles:islesLo)[g.k],c]);o.mirror.push([spiresLo[g.a],a],[islesLo[g.k],c]);if(g.z>b.z-56)o.shadow.push([spiresLo[g.a],a],[islesLo[g.k],c])}
  o.solid.push(...L.solid);o.mirror.push(...L.solid);o.shadow.push(...L.solid);o.fur=L.fur;valley(cells,o.eye[2],o);
  ripU.fill(0);rip.forEach((r,i)=>ripU.set([r.x,r.z,r.t,r.w],i*4));
- ambient(o,air);if(mode=='play')for(const s of seeds)if(!s.got&&s.z>b.z-75){const y=s.y+(s.g?mid(s.g)-s.g.c:0)+Math.sin(T*1.6+s.ph)*.1,p=s.p||0,k=smooth(75,50,b.z-s.z);E.speck(0,mix(y,b.y,p*.8),mix(s.z,b.z-.3,p*.6),.46,1,mix(.9,.86,air.night),mix(.62,.55,air.night),k*mix(1,.45,smooth(20,60,b.z-s.z)),2,T*.5+s.ph)}
+ ambient(o,air);if(mode=='play')for(const s of seeds)if(!s.got&&s.z>b.z-75){const y=s.y+lift(s)+Math.sin(T*1.6+s.ph)*.1,p=s.p||0,k=smooth(75,50,b.z-s.z);E.speck(0,mix(y,b.y,p*.8),mix(s.z,b.z-.3,p*.6),.46,1,mix(.9,.86,air.night),mix(.62,.55,air.night),k*mix(1,.45,smooth(20,60,b.z-s.z)),2,T*.5+s.ph)}
  for(const p of bits){const a=smooth(p.l,p.l*.6,p.t);E.speck(p.x,p.y,p.z,p.s,...p.c,a*(p.k==4?.8:1),p.k==4?0:p.k,p.a)}
  fit();E.draw(o);return air}
 const birdOf=i=>parts[i]||(parts[i]=birdParts(E,BIRDS[i]));
