@@ -2,7 +2,7 @@
 
 One prompt in, a finished game out: a single HTML file that runs fast, art from a few image grids, music, sound effects, an icon, a poster and a short video ad that Claude plays, films and edits itself.
 
-Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`. For pushing things around with simple physics, a stretchy arm, and one chart that is the clock, the score and the goal, see `cat-ceo/`. For steering something indirectly, with a dotted line that shows where the current choice leads and a pilot that plans with that same line, see `pigeon-airlines/`.
+Worked example for every step: `black-hole-city/`. For walk cycles, effects, saving and a longer game, see `asteroid-grill/`. For a game seen from the side, with scrolling hills, levels and a poster scene the ad can reuse, see `heavy-cow/`. For one fixed arena seen from above that fits every screen shape, with bouncing, warnings on the ground and slow motion while aiming, see `goose-boss/`. For a game of reading and deciding, with random rules, clothes that sit on every character and a queue, see `duck-court/`. For defending a spot against attackers that follow visible paths, with one-tap control and formations that cross on purpose, see `gnome-guard/`. For pushing things around with simple physics, a stretchy arm, and one chart that is the clock, the score and the goal, see `cat-ceo/`. For steering something indirectly, with a dotted line that shows where the current choice leads and a pilot that plans with that same line, see `pigeon-airlines/`. For a beautiful 3D place with a mirror lake, soft shadows, leaves, fur, a day that turns to night and music made live in code, see `quiet-bird/`.
 
 ## What the owner gives, what Claude does
 
@@ -83,6 +83,7 @@ For racing, rolling, physics or anything that turns, build the models in code in
 - `solid()` collects a warning for every object that stands in the road or hangs off the table. Read `game.WARN` after moving anything.
 - The cost is pixels, not triangles. Skipping faces that point away, drawing near things first and the room last, and a cap of 1.3 million pixels took late frames from 18% to 0% on built-in graphics.
 - If parts vanish when faces are skipped, the surface directions are wrong, and so is their light. Fix `Shape.p`, don't turn skipping off.
+- In a world full of plants the corners cost more than the pixels. `quiet-bird/` went from 39 to 17 ms a frame on built-in graphics with three detail levels, the coarsest one for the mirror and the shadow, and corners shared between triangles.
 - There is no 2D fallback for a 3D game: show a clear message when WebGL 2 is missing.
 - The sun stands behind the racers when they drive at the camera. Give posters their own sun (`E.sun`).
 

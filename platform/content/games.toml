@@ -3,6 +3,29 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "quiet-bird"
+folder = "quiet-bird"
+name = "Quiet Bird"
+genre = "Relaxing"
+tagline = "Tap to flap. Breathe out on the way down."
+title = "Quiet Bird: a relaxing 3D flying game in your browser"
+description = "Tap to fly a small round bird between floating islands, over a lake that mirrors the sky. Soft music, no hurry. Free in your browser, no download."
+session = "As long as you like"
+added = "2026-12-29"
+about = [
+  "A small round bird flies down a quiet valley. Tap and it goes up, wait and it comes down. Floating islands hang above the lake, mossy rocks stand in it, and the way through is in between.",
+  "Follow the glowing seeds. They show the line to the next opening, and each one plays a note, so a good flight writes its own tune over the music. The day moves on as you fly: morning, midday, golden hour, dusk, and a night with fireflies and paper lamps.",
+  "Bump into something and nothing terrible happens. The bird lands on the moss or in the lake, and looks around. If you would rather not land at all, choose Drift: bumps are soft and the flight has no end.",
+]
+controls = [["Mouse", "Click to flap"], ["Phone or tablet", "Tap anywhere to flap"], ["Keyboard", "Space or up arrow to flap"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Small, regular taps work better than two quick ones. One flap lifts the bird a little more than its own height.", "Watch the bird's shadow and reflection on the lake. They tell you how high you are.", "Fly through the middle of an opening and petals come along.", "After 24 islands, some openings drift slowly up and down. Wait for them to come to you."]
+faq = [
+  ["Is Quiet Bird free?", "Yes. You play all of it in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger and works upright and sideways. The picture adjusts itself to the speed of your phone."],
+  ["How do I get the other birds?", "Collect seeds. They add up over all your flights: Robin joins you at 60 and the last bird, Dusk, at 1,500."],
+]
+
+[[game]]
 slug = "pigeon-airlines"
 folder = "pigeon-airlines"
 name = "Pigeon Airlines"
