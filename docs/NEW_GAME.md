@@ -241,6 +241,7 @@ Things that went wrong once:
 - The balance test runs one pilot per hidden Chrome, side by side: five pilots over seven levels take seconds.
 - Check a scene against the map before filming: in Sock Heist a sofa stood on the line where the man should have walked, so he took another way and never found the socks. When a take changes, read its list of moments again and move the cut and the sound of the hit to the new time.
 - A good pilot that finishes a room in 11 seconds means the room is too small, not that the pilot is good. More to collect and slower walking tripled it.
+- Look at the menu at 1037x610 too: that is the size of the game window on the UFOops page on a laptop. Rules for short screens applied there and put Sock Heist's menu in the middle of the room.
 - Look at the header at 320 px wide with every counter filled in: in Sock Heist the buttons and the score only collided there.
 
 ## 9. The daily run: one new game a day, without the owner
