@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Paws Off share kit</title>
+<meta name="claude:search" content="Social media kit for Paws Off, a free typing game in the browser about cats who want your keyboard. Shows a vertical video ad, a portrait poster and a wide poster, each with a download button, plus captions to copy for X and YouTube.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@600;800&display=swap">
+<style>:root{color-scheme:light;--ink:#2a2350}*{box-sizing:border-box;min-width:0}body{margin:0;background:#17656b;color:var(--ink);font:600 16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px max(16px,3vw) 48px}h1{font:400 clamp(32px,6vw,46px)/1.05 "Bagel Fat One",Figtree,sans-serif;margin:0 0 20px}
+.g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:24px;align-items:start}figure{margin:0}img{display:block;width:100%;height:auto;border:4px solid #fffaf0;border-radius:22px}
+button{width:100%;min-height:52px;margin-top:10px;border:0;border-radius:15px;background:#ffcf33;color:#2a2350;font:400 19px/1.2 "Bagel Fat One",Figtree,sans-serif;cursor:pointer;padding:8px 14px}button:hover{filter:brightness(1.07)}:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1{color:#fffaf0}#note{color:#fffaf0}video{display:block;width:100%;height:auto;border:4px solid #fffaf0;border-radius:22px;background:#080a18}section{background:#fff;border:4px solid #fffaf0;border-radius:22px;padding:18px 20px;margin-top:24px}section h2{font:400 21px/1.2 "Bagel Fat One",Figtree,sans-serif;margin:0 0 8px}section p{margin:0;white-space:pre-line}section button{background:var(--ink);color:#fff}#note{margin:10px 0 0;font-weight:800}
+@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}}</style></head><body><main>
+<h1>Paws Off share kit</h1><div class="g">
+<div><figure><img src="portrait.jpg" width="2160" height="2700" alt="Poster: Paws Off. Type fast, they want the keyboard. Cats walk up to a desk and one lies on the keys."><button data-f="portrait.jpg">Download portrait, 2160 × 2700</button></figure>
+<figure style="margin-top:24px"><img src="landscape.jpg" width="3200" height="1800" alt="The same poster in a wide format"><button data-f="landscape.jpg">Download wide, 3200 × 1800</button></figure></div>
+<div><figure><video src="ad.mp4" poster="cover.jpg" controls playsinline preload="metadata" width="1080" height="1920"></video><button data-f="ad.mp4">Download video, 36 seconds</button></figure>
+<section><h2>Post for X</h2><p id="cx">You have one deadline. And six cats who want your warm keyboard.
+
+Paws Off is a typing game: type the word, and the cat forgets why it came.
+
+Free to play. No download, no login, no ads in the game.
+https://ufoops.com/games/paws-off</p><button data-c="cx">Copy</button></section><section><h2>YouTube title</h2><p id="ct">6 cats want my keyboard. I have one deadline. #shorts</p><button data-c="ct">Copy</button></section><section><h2>YouTube description</h2><p id="cd">Paws Off is a free typing game in your browser. Type the word above a cat before it sits on your keyboard and pushes your coffee off the desk. Six levels, 62 kittens and one very large boss.
+
+Free to play. No download, no login, no ads in the game.
+Play: https://ufoops.com/games/paws-off
+
+The idea of creatures walking up to a keyboard comes from the zombie mode of Hot Keys by Guido Rosso.</p><button data-c="cd">Copy</button></section></div></div>
+<p id="note" role="status"></p></main>
+<script>{
+const note=t=>document.getElementById('note').textContent=t,hold='Press and hold the picture or video, or right-click it, to save it.';
+let dl=null,known=false;const ask=window.claude?.use?claude.use('downloads').then(d=>{dl=d;known=true},()=>{known=true}):Promise.resolve(known=true);
+const blobs={};for(const b of document.querySelectorAll('[data-f]')){const f=b.dataset.f;fetch(f).then(r=>r.blob()).then(x=>blobs[f]=x).catch(()=>{});
+ b.onclick=async()=>{if(!known){note('Getting ready…');await ask}if(!dl||!blobs[f])return note(hold);try{await dl.save({filename:'paws-off-'+f,data:blobs[f]});note('Saved.')}catch{note(hold)}}}
+for(const b of document.querySelectorAll('[data-c]'))b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);note('Copied.')}catch{note('Select the text to copy it.')}};
+}</script></body></html>

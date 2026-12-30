@@ -172,6 +172,7 @@ If the owner does send a recording, use it, but crop the browser bar and skip an
 - `ad.html` draws any frame of the ad: list of shots, titles, pop-ups, end card. It reads recording frames named by recording time × 30.
 - `render.cjs` renders frames in three browsers at once (660 frames in 33 seconds). Render about 20 stills and look at them before the full run; after a fix, render only the frames that changed.
 - `mix.py` lays the voice over the game's music, lowers the music under speech, and adds effects.
+- **Music made in code?** `paws-off/promo/ad/sound.cjs` runs the game's own music and effects on an offline audio clock and puts each effect on its moment in the film. `cuts.js` is the one list of cuts and voice pauses that the picture, the sound and the mix all read. The same ad mixes film with full-screen scenes made from the sprites (a grid of all characters, the boss in the dark): they cost nothing and break up the gameplay.
 - Join with ffmpeg: H.264, yuv420p, sound at -14 LUFS. Frames are JPEGs, so add `-vf "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p"`; without it ffmpeg writes `yuvj420p`, which some apps show with wrong colours.
 - When the voice says the verdict or the punchline, let the picture hit just after the word, not on it. Then the sound effect fits the picture and the word stays clear.
 - Keep explosions and other loud effects off the spoken words: put them in the pauses. They hid "the pirates came" in the first Asteroid Grill mix.
