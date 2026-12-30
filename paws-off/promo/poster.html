@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<style>@font-face{font-family:Bagel;src:url(../src/bagel.woff2)}@font-face{font-family:Figtree;src:url(../src/figtree.woff2);font-weight:300 900}body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),W=wide?1600:1080,H=wide?900:1350,cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W*2;cv.height=H*2;g.scale(2,2);
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+(async()=>{const[A,R,ic]=await Promise.all([ASSETS.atlas,ASSETS.rooms,'../icon/icon.svg'].map(load));await Promise.all([document.fonts.load('80px Bagel'),document.fonts.load('800 26px Figtree')]);
+if(wide){const X=clean?0:170;scene(g,A,R,W,H,{room:0,roomBox:clean?[-60,-130,1680]:[-20,-170,1760],desk:590,cats:[['d1',700+X,440,110],['c0',610+X*.6-(clean?120:0),600,280],['f0',960+X,560,190],['a1',1190+X,640,270]].slice(0,4),kb:{x:800,y:636,kw:104,kh:88,on:'M'},on:[['e3',800+X,850,400],['mug',1070+X,872,120,{r:.18}]],
+  tags:[['NAP',700+X,235,36],['MEOW',610+X*.6-(clean?120:0),195,52,YEL,1],['TUNA',960+X,235,44],['SHOO',800+X,520,56,RED]]});
+ if(!clean){words(g,'Paws',40,170,170,'#fff','left');words(g,'Off',40,330,170,YEL,'left')}}
+else{scene(g,A,R,W,H,{room:0,roomBox:[-350,190,1780],desk:985,cats:[['d1',470,790,130],['f0',800,890,230],['c0',250,1000,360]],kb:{x:540,y:1020,kw:101,kh:92,on:'M'},on:[['e3',560,1235,420],['mug',840,1262,130,{r:.18}]],tags:[['NAP',470,555,40],['TUNA',800,560,50],['MEOW',250,520,60,YEL,1],['SHOO',560,880,60,RED]]});g.fillStyle='#7fc4a4';const s=g.createLinearGradient(0,150,0,420);s.addColorStop(0,'#7cc3a3');s.addColorStop(1,'rgba(124,195,163,0)');g.fillStyle=s;g.fillRect(0,0,W,420);words(g,'Paws Off',540,220,210,YEL);g.textAlign='center';words(g,'Type fast. They want the keyboard.',540,310,50,'#fff')}
+if(!clean){const bw=wide?470:620,bx=wide?30:230,by=wide?H-120:H-104;rr(g,bx,by,bw,92,22,PAPER);g.drawImage(ic,bx+14,by+12,68,68);g.textAlign='left';g.fillStyle=INK;g.font='800 30px Figtree';g.fillText(wide?'Play it free at ufoops.com':'Play it free at ufoops.com',bx+98,by+56)}
+document.title='ready'})()</script>

@@ -20,6 +20,8 @@ COPY gravity-granny/index.html gravity-granny/
 COPY gravity-granny/icon gravity-granny/icon
 COPY goose-boss/index.html goose-boss/
 COPY goose-boss/icon goose-boss/icon
+COPY paws-off/index.html paws-off/
+COPY paws-off/icon paws-off/icon
 COPY sock-heist/index.html sock-heist/
 COPY sock-heist/icon sock-heist/icon
 COPY quiet-bird/index.html quiet-bird/

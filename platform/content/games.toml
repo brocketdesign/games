@@ -3,6 +3,30 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "paws-off"
+folder = "paws-off"
+name = "Paws Off"
+genre = "Typing"
+tagline = "You have a deadline. They have a warm keyboard."
+title = "Paws Off: a typing game about cats on your keyboard"
+description = "Every cat in the house wants your warm keyboard. Type the word above a cat before it sits down. Six levels, free in your browser, no download."
+session = "About a minute a level"
+added = "2026-12-30"
+about = [
+  "You have a report to finish. The keyboard is warm, and every cat in the house has noticed. Each one carries a word. Type it and you throw yarn at the cat, until a box, a toy mouse or a cucumber changes its plans.",
+  "If a cat gets through, it lies down on the keys, writes a few lines of its own and starts pushing your coffee off the desk. Type its red word before the mug goes over the edge. You have four mugs. At the end you can read the report the two of you wrote.",
+  "Every level has its own trick. Kittens are one letter long, and there are a lot of kittens. At 3 a.m. the words fade in the dark. In the box room somebody ate a letter out of every word. Then Sir Chonk comes about the chair, and after him there is overtime, which has no end.",
+]
+controls = [["Keyboard", "Type the word above a cat"], ["Phone or tablet", "Tap the keys of the keyboard in the game"], ["Change cat", "Backspace lets go of a word"], ["Pause", "Esc"], ["Sound", "Buttons at the top left"]]
+tips = ["The nearest cat is the urgent one. The game starts the nearest word that fits the letter you type.", "A cat on the keyboard is not the end. Type its red word and you keep the mug.", "Letters without a mistake build a multiplier, up to 8 times the points.", "Choose your speed on the menu: Two fingers, Office speed or Show-off. Faster cats are worth more points."]
+faq = [
+  ["Is Paws Off free?", "Yes. You play all of it in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. The keyboard in the picture is a real one: tap its keys. On a phone the game starts at the slowest of its three speeds."],
+  ["Does it work with a French or German keyboard?", "Yes. The keyboard in the picture changes to AZERTY or QWERTZ when it notices yours."],
+  ["How do I get three stars?", "Finish the level with all four mugs and at least 90% accuracy. Losing one mug still gives two stars."],
+]
+
+[[game]]
 slug = "sock-heist"
 folder = "sock-heist"
 name = "Sock Heist"

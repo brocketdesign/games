@@ -9,6 +9,7 @@ Small browser games, one folder each.
 | Duck Court | [Play in your browser](https://brocketdesign.github.io/games/duck-court/) |
 | Gnome Guard | [Play in your browser](https://brocketdesign.github.io/games/gnome-guard/) |
 | Goose Boss | [Play in your browser](https://brocketdesign.github.io/games/goose-boss/) |
+| Paws Off | [Play in your browser](https://brocketdesign.github.io/games/paws-off/) |
 | Pigeon Airlines | [Play in your browser](https://brocketdesign.github.io/games/pigeon-airlines/) |
 | Quiet Bird | [Play in your browser](https://brocketdesign.github.io/games/quiet-bird/) |
 | Sock Heist | [Play in your browser](https://brocketdesign.github.io/games/sock-heist/) |
