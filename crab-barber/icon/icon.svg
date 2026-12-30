@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Crab Barber">
+<defs><radialGradient id="bg" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#58c4c1"/><stop offset="1" stop-color="#17686f"/></radialGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3a"/><stop offset="1" stop-color="#ee5a12"/></linearGradient>
+<clipPath id="t"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#t)"><rect width="1024" height="1024" fill="url(#bg)"/><g fill="#ffffff" opacity=".10"><path d="M0 0H128V1024H0ZM256 0H384V1024H256ZM512 0H640V1024H512ZM768 0H896V1024H768Z"/></g>
+<g stroke="#14313a" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<g id="c" fill="url(#s)"><path d="M168 640C120 560 96 500 128 430" fill="none" stroke-width="96"/><path d="M168 640C120 560 96 500 128 430" fill="none" stroke="#f26a1c" stroke-width="42"/>
+<path d="M130 452C20 400 4 230 96 96 118 190 120 250 158 316 170 236 214 170 292 128 322 270 268 420 130 452Z"/></g>
+<use href="#c" transform="translate(1024 0) scale(-1 1)"/>
+<path d="M392 520V330M632 520V330" stroke-width="92"/><path d="M392 520V330M632 520V330" stroke="#f26a1c" stroke-width="38"/>
+<path d="M512 440C760 440 884 570 884 760S740 1080 512 1080 140 950 140 760 264 440 512 440Z" fill="url(#s)"/>
+<circle cx="386" cy="300" r="106" fill="#fff"/><circle cx="638" cy="300" r="106" fill="#fff"/>
+<path d="M512 690C440 580 300 590 262 700 240 762 170 760 150 700 120 850 330 900 512 770 694 900 904 850 874 700 854 760 784 762 762 700 724 590 584 580 512 690Z" fill="#5a3018"/></g>
+<circle cx="404" cy="312" r="54" fill="#14313a"/><circle cx="620" cy="312" r="54" fill="#14313a"/><circle cx="386" cy="290" r="18" fill="#fff"/><circle cx="602" cy="290" r="18" fill="#fff"/>
+<path d="M432 868Q512 930 592 868" fill="none" stroke="#14313a" stroke-width="30" stroke-linecap="round"/></g></svg>

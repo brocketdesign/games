@@ -3,6 +3,30 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "crab-barber"
+folder = "crab-barber"
+name = "Crab Barber"
+genre = "Haircuts"
+tagline = "Two scissors. No licence. Take a seat."
+title = "Crab Barber: a haircutting game with claws"
+description = "Trace the dotted line and every hair falls where you cut it. Two claws, eight customers, one inspector. Free in your browser, no download."
+session = "About two minutes a day"
+added = "2026-12-31"
+about = [
+  "You are a crab with two excellent claws and no licence of any kind. A customer sits down and asks for something. A dotted line shows what they mean. Drag along it, and every hair you pass ends there and drifts to the floor, where it stays, because nobody has bought a broom.",
+  "Your left claw copies the right one in the mirror, so half a heart becomes a heart. Cut too little and it looks unfinished. Cut too much and it looks like a complaint. Three complaints close the shop.",
+  "The customers do not make it easy. The poodle dances. The alpaca is allergic to hair and sneezes on the job. The owl keeps turning her head while your left claw is on its coffee break. The yeti's hair grows back while you watch. The last one is an inspector, and he must not find out what you use for scissors.",
+  "Get past him and you have your licence. Then comes overtime: strangers in strange colours, less and less patience, and no closing time.",
+]
+controls = [["Mouse", "Hold the button and drag to cut"], ["Phone or tablet", "Drag a finger along the line"], ["Keyboard", "Arrows to move, Space to cut, Enter when it is done"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["The line turns green where the hair is right, stays yellow where it is too long and goes red where you cut too much.", "Hair that is gone costs more points than hair that is still there. When in doubt, leave it.", "Press Done! as soon as you are happy. Every two seconds left are worth a coin more.", "Let go when the alpaca says Ah. The head comes down hard on the second part.", "The inspector says Hm? before he looks up. That is your moment to let go."]
+faq = [
+  ["Is Crab Barber free?", "Yes. You play all eight customers and overtime in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger. Your finger hides one side of the head, and the other claw shows you the same cut in the mirror."],
+  ["How do I get three stars?", "Match the dotted line to 90% or better. 78% gives two stars and 60% one. Below that, the customer complains."],
+]
+
+[[game]]
 slug = "paws-off"
 folder = "paws-off"
 name = "Paws Off"
@@ -307,10 +331,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "crab-barber"
-name = "Crab Barber"
-line = "Two scissors. No licence. Take a seat."
-[[soon]]
 slug = "ghost-landlord"
 name = "Ghost Landlord"
 line = "The rent is late. So are you."
@@ -322,3 +342,7 @@ line = "The meter is running. The driver is not."
 slug = "yeti-ice-cream"
 name = "Yeti Ice Cream"
 line = "The stock is melting. So is the staff."
+[[soon]]
+slug = "raccoon-buffet"
+name = "Raccoon Buffet"
+line = "Open all night. Do not ask where."

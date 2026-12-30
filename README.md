@@ -6,6 +6,7 @@ Small browser games, one folder each.
 |---|---|
 | Asteroid Grill | [Play in your browser](https://brocketdesign.github.io/games/asteroid-grill/) |
 | Cat CEO | [Play in your browser](https://brocketdesign.github.io/games/cat-ceo/) |
+| Crab Barber | [Play in your browser](https://brocketdesign.github.io/games/crab-barber/) |
 | Duck Court | [Play in your browser](https://brocketdesign.github.io/games/duck-court/) |
 | Gnome Guard | [Play in your browser](https://brocketdesign.github.io/games/gnome-guard/) |
 | Goose Boss | [Play in your browser](https://brocketdesign.github.io/games/goose-boss/) |

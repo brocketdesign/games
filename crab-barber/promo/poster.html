@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@800&display=block">
+<style>*{box-sizing:border-box}body{margin:0;overflow:hidden;width:100vw;height:100vh;position:relative}iframe,canvas{position:absolute;inset:0;width:100%;height:100%;border:0}
+.w{position:absolute;font-family:Chango;line-height:1.02;color:#fff;-webkit-text-stroke:26px #14313a;paint-order:stroke fill;white-space:nowrap}.g{color:#ffc13b}
+#bar{position:absolute;background:#14313a;border-radius:24px;color:#fff5df;display:flex;align-items:center;gap:20px;padding:14px 26px 14px 18px;font:800 25px/1.25 Figtree}#bar img{width:92px}#bar b{display:block;font:400 42px/1.1 Chango}#bar span{color:#ffc13b}#bar small{margin-left:auto;text-align:right;color:#9cc4c4;font-size:20px}</style>
+<iframe id="f" src="../index.html"></iframe><div id="words"></div>
+<script src="ad/shot-bot.js"></script><script>
+// The game draws its own poster: one customer, half a haircut, at poster size. ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean'),B=BOT;
+f.onload=async()=>{const w=f.contentWindow;while(!w.game)await new Promise(r=>setTimeout(r,50));w.requestAnimationFrame=()=>0;await Promise.all([document.fonts.load('80px Chango'),document.fonts.load('800 26px Figtree')]);
+ window.game=w.game;B.hide=()=>{w.document.getElementById('hud').style.display='none'};const G=w.game;let sd=7;w.Math.random=()=>{sd=sd*16807%2147483647;return sd/2147483647};
+ G.start(0,true);B.hide();G.sharp(2);const c=B.seat({...G.day[0],cut:'heart',cape:1});c.ouch=99;
+ const z=wide?.98:1.2,X=clean||!wide?(wide?800:540):1060,Y=wide?425:615,i=G.s.inp;B.cam(z,X,Y);
+ // cut the top half with the game's own claws, then stop the clock while the hair is still in the air
+ G.auto({v:430,err:1,slow:9});let n=0;while(n++<260&&!(i.y>10&&i.down))G.step(1/60);c.ouch=99;G.step(1/60);G.draw();
+ // keep the picture: WebGL forgets it after the frame
+ const k=document.createElement('canvas'),s=w.document.getElementById('c');k.width=s.width;k.height=s.height;k.getContext('2d').drawImage(s,0,0);f.after(k);f.style.visibility='hidden';
+ if(!clean)words.innerHTML=wide?`<div class="w" style="left:52px;top:70px;font-size:92px">Two<br>scissors.</div><div class="w g" style="left:52px;top:300px;font-size:104px">No<br>licence.</div><div id="bar" style="left:44px;bottom:36px"><img src="../icon/icon.svg"><div><b>Crab Barber</b><span>Play it free at ufoops.com</span></div></div>`
+ :`<div class="w" style="left:0;right:0;text-align:center;top:44px;font-size:104px">Two scissors.</div><div class="w g" style="left:0;right:0;text-align:center;top:164px;font-size:122px">No licence.</div><div id="bar" style="left:40px;right:40px;bottom:26px"><img src="../icon/icon.svg"><div><b>Crab Barber</b><span>Play it free at ufoops.com</span></div><small>Code by Claude Opus 5.6<br>Art by GPT Image 2.5</small></div>`;
+ document.title='ready'}
+</script>
