@@ -3,6 +3,30 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "ghost-landlord"
+folder = "ghost-landlord"
+name = "Ghost Landlord"
+genre = "Haunting"
+tagline = "The rent is late. So are you."
+title = "Ghost Landlord: haunt your tenants until they pay"
+description = "You are a ghost and the rent is late. Possess the furniture and let go when the fear is just right. Six nights, free in your browser, no download."
+session = "One minute a night"
+added = "2027-01-01"
+about = [
+  "You own an apartment house and you are dead, which has not helped with the rent. So you haunt the furniture. Hold a room and the fridge starts to shake. Let go and it has teeth. A tenant with the right amount of fear pays at once.",
+  "The right amount is the difficult part. Too little and they say Hm. Too much and they pack a suitcase, and three suitcases leave you with a very quiet house. Pip the mouse needs the least. Mrs. Shell is half deaf and needs a lot. Bruno is not afraid of anything, for about three seconds.",
+  "From the fourth night there is a ghost catcher with a vacuum cleaner. He goes where the last noise came from, so you can send him to the wrong end of the house. After six nights there is the polar night, which has no sunrise and no end.",
+]
+controls = [["Mouse", "Hold the button on a room, let go to frighten"], ["Phone or tablet", "Hold a finger on a room, lift it to frighten"], ["Change your mind", "Slide out of the room before you let go"], ["Keyboard", "Arrows to choose a room, hold and release Space"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["The middle of the green pays half as much again.", "Two tenants who pay at the same moment pay double, and three pay triple. Wait until their green bits overlap.", "Fear goes away slowly, except with Bruno. A small fright now means a shorter one next time.", "Somebody who runs off screaming frightens the people in the next room a little. Look at their bars again before you start.", "The catcher needs about a third of a second to notice you. Slide away as soon as he walks in."]
+faq = [
+  ["Is Ghost Landlord free?", "Yes. You play all six nights and the polar night in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger, and the house changes its shape to fit an upright or a sideways screen."],
+  ["How do I get three stars?", "Collect enough coins before sunrise. The bar at the top has three marks: 80, 150 and 215 coins on the first night, more on the later ones."],
+  ["Is it scary?", "No. The furniture has big teeth and everybody screams, but nobody gets hurt. The worst that happens is a tenant with a suitcase."],
+]
+
+[[game]]
 slug = "crab-barber"
 folder = "crab-barber"
 name = "Crab Barber"
@@ -331,10 +355,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "ghost-landlord"
-name = "Ghost Landlord"
-line = "The rent is late. So are you."
-[[soon]]
 slug = "snail-taxi"
 name = "Snail Taxi"
 line = "The meter is running. The driver is not."
@@ -346,3 +366,7 @@ line = "The stock is melting. So is the staff."
 slug = "raccoon-buffet"
 name = "Raccoon Buffet"
 line = "Open all night. Do not ask where."
+[[soon]]
+slug = "moth-nightclub"
+name = "Moth Nightclub"
+line = "Everybody came for the light."

@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galindo&display=block"><canvas id="c" width="1080" height="1920"></canvas><script src="/game/src/assets.js"></script><script src="/scene.js"></script><script>
+// 9:16 game ad, 23.6 s at 30 fps, edge to edge game film. frame(n) draws frame n; render.cjs saves them.
+const cw=1080,ch=1920,g=c.getContext('2d'),load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('no '+s));i.src=s}),INK='#24133f',CREAM='#fbf0d9',GOLD='#ffc63d',RED='#ff7d86',LIME='#b4f76a';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),out=x=>1-(1-cl(x))**3,inn=x=>cl(x)**3,back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+const END=18.1;let ic,art,key='',img;
+// start, end, film
+const CUT=[[0,4.3,'intro'],[4.3,10.2,'hold'],[10.2,12.3,'shrug'],[12.3,14.7,'out'],[14.7,END,'catch']],HIT=[[8.1,26],[10.7,7],[13.2,30],[17.02,16]];
+function T(s,y,z,col,k,r=0){if(k<=0)return;g.save();g.translate(540,y);g.rotate(r);g.scale(k,k);g.textAlign='center';g.lineJoin='round';g.font=`${z}px Galindo`;g.lineWidth=z*.24;g.strokeStyle=INK;g.strokeText(s,0,z*.36);g.fillStyle=col;g.fillText(s,0,z*.36);g.restore()}
+const word=(t,a,b)=>t<a?0:t>b?1-inn((t-b)/.12):back((t-a)/.24),jolt=t=>HIT.reduce((a,[h,p])=>a+(t>=h&&t<h+.4?(1-(t-h)/.4)*p:0),0);
+window.frame=async n=>{const t=n/30;g.setTransform(1,0,0,1,0,0);
+ if(t<END){const q=CUT.find(q=>t<q[1]),k=q[2]+'/shot1/f'+String(Math.round((t-q[0])*30)).padStart(5,'0');if(k!=key){img=await load('/src/'+k+'.jpg');key=k}
+  const j=jolt(t),p=1+.035*(1-out((t-q[0])/.22))+(j?.03:0);g.save();g.translate(540+Math.sin(t*90)*j,960+Math.cos(t*77)*j);g.scale(p,p);g.drawImage(img,-540,-960,cw,ch);g.restore();
+  T('The rent',230,150,'#fff',word(t,.75,2.45),-.02);T('is late.',395,160,GOLD,word(t,1.25,2.45),.012);
+  T('So is the',230,140,'#fff',word(t,2.75,4.2),-.02);T('landlord.',395,160,GOLD,word(t,3.3,4.2),.012);
+  T('Hold it...',260,160,'#fff',word(t,5.55,7.45),-.015);T('BOO!',290,330,LIME,word(t,8.1,9.0),-.04);T('Rent paid!',260,160,GOLD,word(t,9.2,10.1),.012);
+  T('Too little.',260,160,'#fff',word(t,10.35,12.2),-.015);T('Too much.',260,170,RED,word(t,12.5,14.6),-.02);
+  T('They called',230,140,'#fff',word(t,15.4,16.95),-.015);T('a guy.',390,170,GOLD,word(t,16.2,16.95),.012)}
+ else{const u=t-END,z=1+.12*(1-out(u/.35));g.save();g.translate(540,960);g.scale(z,z);g.translate(-540,-960);scene(g,cw,ch,u,art,ASSETS.raw,'ad');g.restore();
+  T('Ghost',170,190,'#fff',back((u-.1)/.3),-.02);T('Landlord',360,190,GOLD,back((u-.35)/.3),-.02);
+  const a=back((u-1.3)/.3);if(a>0){g.save();g.translate(540,1390);g.scale(a,a);g.fillStyle=CREAM;g.strokeStyle=INK;g.lineWidth=10;g.beginPath();g.roundRect(-500,-150,1000,310,44);g.fill();g.stroke();g.drawImage(ic,-458,-122,124,124);g.textAlign='left';g.fillStyle=INK;g.font='68px Galindo';g.fillText('Play it free at',-298,-36);g.restore();T('ufoops.com',1458,122,GOLD,back((u-1.65)/.3))}}
+ return c.toDataURL('image/jpeg',.95)};
+window.ready=(async()=>{ic=await load('/game/icon/icon.svg');art=await sceneArt('/game/art/');await document.fonts.load('80px Galindo');return document.fonts.check('80px Galindo')&&[...document.fonts].some(f=>f.status=='loaded')})();
+const list=new URLSearchParams(location.search).get('list');if(list)(async()=>{try{if(!await ready)throw Error('font missing');for(const n of list.split(',')){const b=await(await fetch(await frame(+n))).blob();await fetch('/save/'+n,{method:'POST',body:b})}await fetch('/done')}catch(e){await fetch('/fail?'+encodeURIComponent(e.stack||e))}})();
+</script>

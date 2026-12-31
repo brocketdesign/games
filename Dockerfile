@@ -22,6 +22,8 @@ COPY goose-boss/index.html goose-boss/
 COPY goose-boss/icon goose-boss/icon
 COPY crab-barber/index.html crab-barber/
 COPY crab-barber/icon crab-barber/icon
+COPY ghost-landlord/index.html ghost-landlord/
+COPY ghost-landlord/icon ghost-landlord/icon
 COPY paws-off/index.html paws-off/
 COPY paws-off/icon paws-off/icon
 COPY sock-heist/index.html sock-heist/

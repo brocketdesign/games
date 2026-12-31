@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Ghost Landlord">
+<defs><radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#8d5be8"/><stop offset="1" stop-color="#3a1d7c"/></radialGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd6f5"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc6b"/><stop offset="1" stop-color="#f2a51d"/></linearGradient>
+<clipPath id="t"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#t)"><rect width="1024" height="1024" fill="url(#bg)"/><circle cx="800" cy="210" r="150" fill="#ffeeb0" opacity=".9"/>
+<g stroke="#24133f" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+<path d="M160 900V470C160 240 300 110 480 110S800 240 800 470V900C760 960 716 960 680 900 640 850 596 850 560 900 520 960 440 960 400 900 364 850 320 850 280 900 244 960 200 960 160 900Z" fill="url(#w)"/>
+<circle cx="360" cy="420" r="112" fill="#fff"/><circle cx="612" cy="420" r="112" fill="#fff"/><path d="M472 412Q486 396 500 412" fill="none"/>
+<path d="M372 610Q486 580 600 610 610 770 486 776 362 770 372 610Z" fill="#8e1f3d"/></g>
+<path d="M412 712Q486 660 560 712 530 756 486 758 440 756 412 712Z" fill="#ff7d8d"/>
+<g fill="#24133f"><circle cx="378" cy="428" r="58"/><circle cx="594" cy="428" r="58"/></g><g fill="#fff"><circle cx="398" cy="404" r="20"/><circle cx="614" cy="404" r="20"/></g>
+<g transform="rotate(24 800 700)"><g fill="none" stroke="#24133f" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><circle cx="800" cy="560" r="78"/><path d="M800 650V900M800 880H890M800 790H870"/></g>
+<g fill="none" stroke="url(#k)" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"><circle cx="800" cy="560" r="78"/></g><g fill="none" stroke="#f7b52c" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"><path d="M800.1 650L800 900M800 880H890M800 790H870"/></g></g></g></svg>

@@ -1,0 +1,5 @@
+Track: Kid Carpenter
+Author: iamoneabe
+Licence: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/kid-carpenter
+Changes: saved again at 112 kbit/s, otherwise unchanged
