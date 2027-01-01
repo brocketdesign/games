@@ -11,7 +11,7 @@
 <link rel="icon" href="marmalade.webp">
 <meta property="og:title" content="Turn your pet into a mouse cursor">
 <meta property="og:description" content="One photo of your pet in, one tiny cursor character out. For Cat Cursor, free on Mac and Windows.">
-<meta property="og:image" content="https://brocketdesign.github.io/games/pet-cursor/share.png">
+<meta property="og:image" content="https://brocketdesign.github.io/games/pet-cursor/share.jpg">
 <meta property="og:url" content="https://brocketdesign.github.io/games/pet-cursor/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -22,8 +22,10 @@ main,footer{max-width:960px;margin:0 auto;padding:0 20px}
 h1{font-size:clamp(40px,8vw,82px);line-height:1;letter-spacing:-.035em;font-weight:900;margin:0 0 18px;max-width:10ch}
 h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:850;margin:0 0 6px}
 p{margin:0 0 14px;max-width:62ch}a{color:inherit;text-underline-offset:3px}
-.hero{min-height:min(74vh,620px);display:flex;flex-direction:column;justify-content:center;padding:56px 0 40px}
-.hero p{font-size:20px;max-width:34ch;color:var(--soft)}
+.hero{background:#fcd557;overflow:hidden;margin-bottom:28px}
+.hero>div{max-width:1400px;margin:0 auto;padding:44px 24px 44px 48px;min-height:min(78vh,660px);display:grid;grid-template-columns:minmax(330px,5fr) 8fr;gap:12px 28px;align-items:center}
+.hero h1{font-size:clamp(42px,5.6vw,80px)}.hero p{font-size:20px;max-width:32ch;color:#3b3212}
+.hero img{width:100%;height:auto;display:block;-webkit-mask:linear-gradient(#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(#0000,#000 5%,#000 95%,#0000)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:25px;background:var(--yarn);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
 .btn.dark{background:var(--ink)}.btn.plain{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -53,17 +55,21 @@ input[type=range]{width:min(300px,100%);accent-color:var(--yarn)}
 #pet{position:fixed;left:0;top:0;z-index:9;pointer-events:none;will-change:transform;height:104px;transition:opacity .15s}
 #pet canvas,#pet img{height:104px;width:auto;display:block;transform-origin:50% 100%}
 footer{padding:26px 20px 90px;color:var(--soft);font-size:15px}
+@media(max-width:900px){.hero>div{grid-template-columns:1fr;min-height:0;padding:30px 20px 26px}.hero img{width:calc(100% + 24px);margin:0 -12px}.hero h1{font-size:clamp(40px,12vw,64px);margin-bottom:12px}.hero p{font-size:18px}}
 @media(max-width:720px){.ways,.result{grid-template-columns:1fr}.ways>div+div{border-left:0;border-top:1.5px solid var(--line);padding:24px 0 0}section.step{padding:22px 18px}}
 </style>
 </head>
 <body>
-<div id="pet" aria-hidden="true"><img src="marmalade.webp" alt=""></div>
+<div id="pet" aria-hidden="true"><img src="midnight.webp" alt=""></div>
+<header class="hero"><div>
+  <div>
+    <h1>Your pet, as your cursor</h1>
+    <p>One photo in, one tiny character out. Then it runs after your mouse in Cat Cursor, free for Mac and Windows.</p>
+    <div class="row"><a class="btn" href="#photo">Use my pet's photo</a><a class="btn plain" href="https://github.com/brocketdesign/cat-cursor#cat-cursor">Get Cat Cursor</a></div>
+  </div>
+  <img src="hero.webp" width="1400" height="720" fetchpriority="high" alt="A photo of a black kitten, and an arrow to a laptop where the same kitten, now a small character, runs after the mouse pointer">
+</div></header>
 <main>
-<div class="hero">
-  <h1>Your pet, as your cursor</h1>
-  <p>One photo in, one tiny character out. Then it follows your mouse all day in Cat Cursor, free for Mac and Windows.</p>
-  <div class="row"><a class="btn" href="#photo">Use my pet's photo</a><a class="btn plain" href="https://github.com/brocketdesign/cat-cursor#cat-cursor">Get Cat Cursor</a></div>
-</div>
 
 <section class="step" id="photo">
   <h2>1. Pick a photo</h2>
@@ -183,24 +189,28 @@ function finish(){
   const on=$('clean').checked,r=on?cut(art,+$('tol').value):{c:art,had:false},t=trim(r.c);$('tools').hidden=r.had;$('tolRow').hidden=!on
   if(!t){$('save').disabled=true;$('doneText').textContent='Nothing is left. Move the slider to the left.';return}
   final=t;const s=sticker(t),g=$('out').getContext('2d');g.clearRect(0,0,520,520);g.drawImage(s,0,0,520,520);$('save').disabled=false
-  $('doneText').textContent='There it is. Move your mouse and it runs after you.';$('pet').replaceChildren(trim(s)||s);face=1
+  $('doneText').textContent='There it is. Move your mouse and it runs after you.';$('pet').replaceChildren(trim(s)||s);face=1;drawn=1
 }
 $('tol').oninput=$('clean').onchange=()=>art&&finish()
 $('save').onclick=()=>final.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-pet-cursor.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
 $('share').href='https://x.com/intent/tweet?text='+encodeURIComponent('My own pet follows my mouse now.\n\nTurn yours into a cursor:')+'&url='+encodeURIComponent('https://brocketdesign.github.io/games/pet-cursor/')
 
 // The pet that runs after the mouse.
-let mx=innerWidth*.72,my=innerHeight*.55,px=mx,py=my,vx=0,vy=0,face=1,step=0,last=0,calm=1
+let mx=0,my=0,met=false,px=NaN,py=0,vx=0,vy=0,face=1,drawn=-1,step=0,last=0,calm=1
 const shy=e=>$('pet').style.opacity=e.target.closest&&e.target.closest('a,button,label,input')?.3:1
-addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;shy(e)},{passive:true});addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;calm=1.18},{passive:true})
+addEventListener('pointermove',e=>{if(!e.clientX&&!e.clientY)return;met=true;mx=e.clientX;my=e.clientY;shy(e)},{passive:true});addEventListener('pointerdown',e=>{met=true;mx=e.clientX;my=e.clientY;calm=1.18},{passive:true})
 function frame(t){
   const dt=Math.min(.034,(t-last)/1000||.016);last=t
+  // it comes out when the mouse moves, or when a new pet is ready
+  $('pet').style.visibility=met||art?'':'hidden'
+  if(!met){mx=innerWidth<900?innerWidth-30:innerWidth*.3;my=innerHeight-(innerWidth<900?56:110)}
   const el=$('pet').firstElementChild,w=el.clientWidth||70,side=mx>innerWidth-w-40?-1:1,tx=mx+side*(w/2+18),ty=Math.min(innerHeight-6,my+52)
+  if(isNaN(px)){px=tx;py=ty}
   vx+=((tx-px)*60-vx*13)*dt;vy+=((ty-py)*60-vy*13)*dt;px+=vx*dt;py+=vy*dt
-  const v=Math.hypot(vx,vy),run=Math.min(1,v/420);if(Math.abs(vx)>45)face=vx>0?1:-1
+  const v=Math.hypot(vx,vy),run=Math.min(1,v/420);if(Math.abs(vx)>45)face=vx>0?1:-1;const dir=face*drawn
   step+=dt*(6+run*12);calm+=(1-calm)*dt*9
   const hop=Math.abs(Math.sin(step))*17*run,breathe=(1-run)*Math.sin(t/520)*.018,sq=(1+breathe+run*.05*Math.cos(step*2))*(2-calm)
-  $('pet').style.transform=`translate(${px-w/2}px,${py-104-hop}px)`;el.style.transform=`rotate(${vx/420*5}deg) scale(${face*(2-sq)},${sq})`
+  $('pet').style.transform=`translate(${px-w/2}px,${py-104-hop}px)`;el.style.transform=`rotate(${vx/420*5}deg) scale(${dir*(2-sq)},${sq})`
   requestAnimationFrame(frame)
 }
 if(still)$('pet').style.transform=`translate(${innerWidth-110}px,${innerHeight-124}px)`;else requestAnimationFrame(frame)
