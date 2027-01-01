@@ -20,6 +20,8 @@ Small browser games, one folder each.
 | Heavy Cow | [Play in your browser](https://brocketdesign.github.io/games/heavy-cow/) |
 | Black hole city | [Play in your browser](https://brocketdesign.github.io/games/black-hole-city/) |
 
+Not a game: [Pet Cursor](https://brocketdesign.github.io/games/pet-cursor/) turns a photo of your pet into a character for [Cat Cursor](https://github.com/brocketdesign/cat-cursor).
+
 The website that hosts them, UFOops, is in [platform/](platform/).
 
 Making a new one: [docs/NEW_GAME.md](docs/NEW_GAME.md)

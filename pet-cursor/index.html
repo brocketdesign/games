@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn your pet into a mouse cursor | Cat Cursor pet maker</title>
+<meta name="description" content="Turn a photo of your own cat, dog or any pet into a character for Cat Cursor, the free app for Mac and Windows. Runs in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://api.cometapi.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://brocketdesign.github.io/games/pet-cursor/">
+<link rel="icon" href="marmalade.webp">
+<meta property="og:title" content="Turn your pet into a mouse cursor">
+<meta property="og:description" content="One photo of your pet in, one tiny cursor character out. For Cat Cursor, free on Mac and Windows.">
+<meta property="og:image" content="https://brocketdesign.github.io/games/pet-cursor/share.png">
+<meta property="og:url" content="https://brocketdesign.github.io/games/pet-cursor/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#e8e8e8;--ink:#151515;--soft:#565656;--card:#f7f7f5;--line:#cfcfcc;--yarn:#c8312b;--gold:#f3cb57}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+main,footer{max-width:960px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(40px,8vw,82px);line-height:1;letter-spacing:-.035em;font-weight:900;margin:0 0 18px;max-width:10ch}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:850;margin:0 0 6px}
+p{margin:0 0 14px;max-width:62ch}a{color:inherit;text-underline-offset:3px}
+.hero{min-height:min(74vh,620px);display:flex;flex-direction:column;justify-content:center;padding:56px 0 40px}
+.hero p{font-size:20px;max-width:34ch;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:25px;background:var(--yarn);color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.btn.dark{background:var(--ink)}.btn.plain{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+section.step{background:var(--card);border-radius:26px;padding:28px;margin:0 0 18px}
+.step>p{color:var(--soft)}
+.drop{display:flex;align-items:center;gap:20px;min-height:132px;border:2px dashed #a9a9a5;border-radius:18px;padding:18px;cursor:pointer;background:#fff}
+.drop.over{border-color:var(--yarn)}.drop img{height:104px;border-radius:12px}
+.drop input,.hide{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.looks{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 20px}
+.looks legend{font-weight:800;margin-bottom:8px;padding:0}
+.looks label{position:relative}.looks input{position:absolute;opacity:0}
+.looks span{display:block;padding:9px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;cursor:pointer}
+.looks input:checked+span{background:var(--gold);box-shadow:inset 0 0 0 2px var(--ink)}.looks input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ways h3{margin:0 0 6px;font-size:19px;font-weight:850}.ways>div+div{border-left:1.5px solid var(--line);padding-left:28px}
+.ways p,.ways li{font-size:16px}.ways ol{margin:0 0 16px;padding-left:22px}.ways li{margin-bottom:6px}
+input[type=password],input[type=text]{width:100%;height:48px;border-radius:12px;border:1.5px solid #8b8b87;background:#fff;padding:0 14px;font:inherit;margin:4px 0 12px}
+.small{font-size:14.5px!important;color:var(--soft)}
+.ad{display:inline-block;font-size:13px;font-weight:800;background:var(--gold);border-radius:6px;padding:1px 7px;margin-right:4px}
+.say{min-height:24px;font-weight:700;margin:12px 0 0}.say.bad{color:#a3201b}
+.result{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:center}
+.result canvas{width:260px;height:260px;border-radius:18px;background:repeating-conic-gradient(#dcdcd9 0 25%,#f3f3f0 0 50%) 0 0/26px 26px}
+input[type=range]{width:min(300px,100%);accent-color:var(--yarn)}
+#pet{position:fixed;left:0;top:0;z-index:9;pointer-events:none;will-change:transform;height:104px;transition:opacity .15s}
+#pet canvas,#pet img{height:104px;width:auto;display:block;transform-origin:50% 100%}
+footer{padding:26px 20px 90px;color:var(--soft);font-size:15px}
+@media(max-width:720px){.ways,.result{grid-template-columns:1fr}.ways>div+div{border-left:0;border-top:1.5px solid var(--line);padding:24px 0 0}section.step{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div id="pet" aria-hidden="true"><img src="marmalade.webp" alt=""></div>
+<main>
+<div class="hero">
+  <h1>Your pet, as your cursor</h1>
+  <p>One photo in, one tiny character out. Then it follows your mouse all day in Cat Cursor, free for Mac and Windows.</p>
+  <div class="row"><a class="btn" href="#photo">Use my pet's photo</a><a class="btn plain" href="https://github.com/brocketdesign/cat-cursor#cat-cursor">Get Cat Cursor</a></div>
+</div>
+
+<section class="step" id="photo">
+  <h2>1. Pick a photo</h2>
+  <p>The whole animal, in good light. Cats, dogs, hamsters, a very patient lizard.</p>
+  <label class="drop" id="dropPhoto"><input type="file" id="filePhoto" accept="image/png,image/jpeg,image/webp"><img id="thumb" alt="Your photo" hidden><span id="photoText"><b>Choose a photo</b> or drop it here</span></label>
+  <p class="say" id="sayPhoto" role="status"></p>
+</section>
+
+<section class="step" id="draw">
+  <h2>2. Turn it into a character</h2>
+  <p>An image AI does the drawing. Use one you already have, or do it on this page.</p>
+  <fieldset class="looks" id="looks"><legend>Look</legend></fieldset>
+  <div class="ways">
+    <div>
+      <h3>With the AI app you already use</h3>
+      <ol><li>Copy the instructions below.</li><li>Paste them with your photo in any AI app that can edit pictures.</li><li>Save the result and drop it here.</li></ol>
+      <div class="row" style="margin-bottom:14px"><button class="btn dark" id="copy" type="button">Copy the instructions</button></div>
+      <label class="drop" id="dropArt" style="min-height:84px"><input type="file" id="fileArt" accept="image/png,image/jpeg,image/webp"><span><b>Choose the finished picture</b> or drop it here</span></label>
+    </div>
+    <div>
+      <h3>On this page, with CometAPI</h3>
+      <p>CometAPI runs the image model. You need your own account there, and each picture uses its credit: a few cents at most at its listed price.</p>
+      <p><a href="https://www.cometapi.com/?ref=eric-ai" target="_blank" rel="sponsored noopener"><b>Open a CometAPI account</b></a>, then create an API key and set a small quota on it.</p>
+      <p class="small"><span class="ad">Affiliate link</span>If you add credit there, I earn a commission. That's how this free app gets paid for.</p>
+      <label for="key"><b>Your CometAPI key</b></label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-…">
+      <button class="btn" id="go" type="button">Draw my pet</button>
+      <p class="small" style="margin-top:12px">Your key and photo go from your browser straight to CometAPI, only when you press the button. This page doesn't save either one.</p>
+    </div>
+  </div>
+  <p class="say" id="sayDraw" role="status"></p>
+</section>
+
+<section class="step" id="done">
+  <h2>3. Put it on your desktop</h2>
+  <div class="result">
+    <canvas id="out" width="520" height="520" role="img" aria-label="Your character"></canvas>
+    <div>
+      <p id="doneText">Your character shows up here, and starts following your mouse on this page.</p>
+      <div id="tools" hidden>
+        <label><input type="checkbox" id="clean" checked> Remove the plain background</label>
+        <div id="tolRow"><label for="tol" class="small">How much to remove</label><br><input type="range" id="tol" min="8" max="140" value="42"></div>
+      </div>
+      <div class="row" style="margin:16px 0"><button class="btn" id="save" type="button" disabled>Download the picture</button><a class="btn plain" id="share" target="_blank" rel="noopener" href="#">Share on X</a></div>
+      <ol style="padding-left:22px;margin:0"><li><a href="https://github.com/brocketdesign/cat-cursor#cat-cursor">Install Cat Cursor</a> if you don't have it yet.</li><li>Open <b>Customize</b> from the cat's icon menu.</li><li>Choose the <b>Picture / emoji</b> character, then <b>Use my own picture</b>.</li></ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <p>Made by <a href="https://x.com/3goH4EQPR994998">Eric</a>, who also makes <a href="https://github.com/brocketdesign/cat-cursor">Cat Cursor</a>. Cat Cursor was inspired by the "Cat cursor" concept by <a href="https://x.com/bitan_builds/status/2136065279038029899">bitan paul (@bitan_builds)</a>.</p>
+  <p>Picture characters move as one piece. They hop, roll and nap, but their legs don't walk like the built-in cats'.</p>
+</footer>
+<script>
+'use strict'
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches
+const LOOKS={Sticker:'Flat vector sticker, simple shapes, soft shading, very few lines',Pixel:'Chunky 32-pixel retro game sprite with crisp square pixels',Plush:'Small felt plush toy with visible stitching',Ink:'Loose black ink drawing with light watercolour colours'}
+Object.keys(LOOKS).forEach((k,i)=>{const l=document.createElement('label'),n=document.createElement('input'),s=document.createElement('span');n.type='radio';n.name='look';n.value=k;n.checked=!i;s.textContent=k;l.append(n,s);$('looks').append(l)})
+const prompt=()=>`Redraw the pet in this photo as a tiny character for a mouse cursor.
+Keep its real markings, colours, ear shape and eye colour, so its owner recognises it at once.
+Style: ${LOOKS[document.querySelector('[name=look]:checked').value]}.
+Full body, standing, seen from a three-quarter front view and facing right. Big head, short legs, tail up if it has one.
+It must stay readable at 60 pixels tall. One animal only, nothing cut off. No text, no props, no shadow, no ground, no outline around it.
+Transparent background. If you can't make it transparent, fill the whole background with one flat bright green (#00FF00).`
+
+let photo=null, art=null
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)}
+function load(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{ok(i);setTimeout(()=>URL.revokeObjectURL(u),0)};i.onerror=()=>{URL.revokeObjectURL(u);no(Error('This file won\'t open as a picture. Try a JPEG or PNG.'))};i.src=u})}
+function shrink(i,max){const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return c}
+async function gotPhoto(f){try{photo=shrink(await load(f),1024);$('thumb').src=photo.toDataURL('image/jpeg',.85);$('thumb').hidden=false;$('photoText').textContent='Change the photo';say('sayPhoto','Good. Now the drawing.')}catch(e){say('sayPhoto',e.message,1)}}
+async function gotArt(f){try{art=shrink(await load(f),1024);finish();$('done').scrollIntoView({behavior:still?'auto':'smooth'})}catch(e){say('sayDraw',e.message,1)}}
+for(const[d,f,fn]of[['dropPhoto','filePhoto',gotPhoto],['dropArt','fileArt',gotArt]]){
+  $(f).onchange=e=>{if(e.target.files[0])fn(e.target.files[0]);e.target.value=''}
+  $(d).ondragover=e=>{e.preventDefault();$(d).classList.add('over')};$(d).ondragleave=()=>$(d).classList.remove('over')
+  $(d).ondrop=e=>{e.preventDefault();$(d).classList.remove('over');if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0])}
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(prompt());$('copy').textContent='Copied'}catch{const t=document.createElement('textarea');t.value=prompt();document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();$('copy').textContent=ok?'Copied':'Copy failed'}setTimeout(()=>$('copy').textContent='Copy the instructions',2200)}
+
+$('go').onclick=async()=>{
+  const key=$('key').value.trim()
+  if(!photo)return say('sayDraw','Pick a photo in step 1 first.',1)
+  if(!key)return say('sayDraw','Paste your CometAPI key first. It starts with sk-.',1)
+  $('go').disabled=true;const t0=Date.now(),tick=setInterval(()=>say('sayDraw',`Drawing your pet… ${Math.round((Date.now()-t0)/1000)} s`),1000);say('sayDraw','Drawing your pet…')
+  const stop=new AbortController,limit=setTimeout(()=>stop.abort(),180000)
+  try{
+    const r=await fetch('https://api.cometapi.com/v1beta/models/gemini-nano-banana-3:generateContent',{method:'POST',signal:stop.signal,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt()},{inline_data:{mime_type:'image/jpeg',data:photo.toDataURL('image/jpeg',.9).split(',')[1]}}]}],generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:'1K',background:'TRANSPARENT'}}})})
+    const j=await r.json().catch(()=>({}))
+    if(!r.ok){const m=j.error&&j.error.message||'';throw Error(r.status==401?'CometAPI didn\'t accept that key. Copy it again from your API keys page.':r.status==402||/quota|balance|credit/i.test(m)?'Your CometAPI key has no credit left. Add credit or raise the key\'s quota, then try again.':r.status==429?'CometAPI is busy. Wait a minute and try again.':`CometAPI couldn't draw it (${r.status}). ${m.slice(0,160)}`)}
+    const parts=((j.candidates||[])[0]||{}).content?.parts||[],p=parts.filter(x=>!x.thought&&(x.inlineData||x.inline_data)).pop()
+    if(!p)throw Error('No picture came back. Try another photo.')
+    const d=p.inlineData||p.inline_data,i=new Image;i.src=`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`;await i.decode();art=shrink(i,1024);finish();say('sayDraw','Done. Say hello.');$('done').scrollIntoView({behavior:still?'auto':'smooth'})
+  }catch(e){say('sayDraw',e.name=='AbortError'?'That took too long, so I stopped waiting. CometAPI may still charge for it.':e instanceof TypeError?'Couldn\'t reach CometAPI. Check your connection, or an ad blocker.':e.message,1)}
+  finally{clearInterval(tick);clearTimeout(limit);$('go').disabled=false}
+}
+
+// Takes away a plain background: everything of its colour that touches the picture's edge.
+function cut(src,tol){
+  const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0)
+  const im=g.getImageData(0,0,w,h),a=im.data,edge=[];for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=0;y<h;y++)edge.push(y*w,y*w+w-1)
+  if(edge.filter(i=>a[i*4+3]<128).length>edge.length*.3)return{c,had:true}
+  const mid=k=>edge.map(i=>a[i*4+k]).sort((p,q)=>p-q)[edge.length>>1],b=[mid(0),mid(1),mid(2)],vivid=Math.max(...b)-Math.min(...b)>120
+  const far=i=>Math.hypot(a[i*4]-b[0],a[i*4+1]-b[1],a[i*4+2]-b[2]),gone=new Uint8Array(w*h),q=new Int32Array(w*h);let n=0
+  const add=i=>{if(!gone[i]&&far(i)<tol){gone[i]=1;q[n++]=i}}
+  edge.forEach(add);for(let k=0;k<n;k++){const i=q[k],x=i%w;if(x)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w)}
+  if(vivid)for(let i=0;i<w*h;i++)if(far(i)<tol)gone[i]=1
+  for(let i=0;i<w*h;i++){if(gone[i]){a[i*4+3]=0;continue}const x=i%w,near=(x&&gone[i-1])||(x<w-1&&gone[i+1])||(i>=w&&gone[i-w])||(i<w*(h-1)&&gone[i+w]);if(near)a[i*4+3]=Math.min(a[i*4+3],110)
+  }
+  // a green screen also tints the rim: take the green out of the last few pixels, not out of green eyes further in
+  if(vivid&&b[1]>b[0]+80&&b[1]>b[2]+80){let rim=gone;for(let r=0;r<5;r++){const next=rim.slice();for(let i=0;i<w*h;i++){if(rim[i])continue;const x=i%w;if((x&&rim[i-1])||(x<w-1&&rim[i+1])||(i>=w&&rim[i-w])||(i<w*(h-1)&&rim[i+w])){next[i]=1;a[i*4+1]=Math.min(a[i*4+1],Math.max(a[i*4],a[i*4+2]))}}rim=next}}
+  g.putImageData(im,0,0);return{c,had:false}
+}
+function trim(c){const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>24){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y}if(r<0)return null;const o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;o.getContext('2d').drawImage(c,-l,-t);return o}
+// The same white sticker edge that Cat Cursor draws.
+function sticker(c){const S=360,k=Math.min(300/c.width,300/c.height),w=c.width*k,h=c.height*k,m=document.createElement('canvas');m.width=m.height=S;const g=m.getContext('2d');g.drawImage(c,180-w/2,330-h,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,S,S);const o=document.createElement('canvas');o.width=o.height=S;const d=o.getContext('2d');for(let i=0;i<32;i++){const z=i/16*Math.PI;d.drawImage(m,Math.cos(z)*9,Math.sin(z)*9)}d.drawImage(c,180-w/2,330-h,w,h);return o}
+let final=null
+function finish(){
+  const on=$('clean').checked,r=on?cut(art,+$('tol').value):{c:art,had:false},t=trim(r.c);$('tools').hidden=r.had;$('tolRow').hidden=!on
+  if(!t){$('save').disabled=true;$('doneText').textContent='Nothing is left. Move the slider to the left.';return}
+  final=t;const s=sticker(t),g=$('out').getContext('2d');g.clearRect(0,0,520,520);g.drawImage(s,0,0,520,520);$('save').disabled=false
+  $('doneText').textContent='There it is. Move your mouse and it runs after you.';$('pet').replaceChildren(trim(s)||s);face=1
+}
+$('tol').oninput=$('clean').onchange=()=>art&&finish()
+$('save').onclick=()=>final.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-pet-cursor.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+$('share').href='https://x.com/intent/tweet?text='+encodeURIComponent('My own pet follows my mouse now.\n\nTurn yours into a cursor:')+'&url='+encodeURIComponent('https://brocketdesign.github.io/games/pet-cursor/')
+
+// The pet that runs after the mouse.
+let mx=innerWidth*.72,my=innerHeight*.55,px=mx,py=my,vx=0,vy=0,face=1,step=0,last=0,calm=1
+const shy=e=>$('pet').style.opacity=e.target.closest&&e.target.closest('a,button,label,input')?.3:1
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;shy(e)},{passive:true});addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;calm=1.18},{passive:true})
+function frame(t){
+  const dt=Math.min(.034,(t-last)/1000||.016);last=t
+  const el=$('pet').firstElementChild,w=el.clientWidth||70,side=mx>innerWidth-w-40?-1:1,tx=mx+side*(w/2+18),ty=Math.min(innerHeight-6,my+52)
+  vx+=((tx-px)*60-vx*13)*dt;vy+=((ty-py)*60-vy*13)*dt;px+=vx*dt;py+=vy*dt
+  const v=Math.hypot(vx,vy),run=Math.min(1,v/420);if(Math.abs(vx)>45)face=vx>0?1:-1
+  step+=dt*(6+run*12);calm+=(1-calm)*dt*9
+  const hop=Math.abs(Math.sin(step))*17*run,breathe=(1-run)*Math.sin(t/520)*.018,sq=(1+breathe+run*.05*Math.cos(step*2))*(2-calm)
+  $('pet').style.transform=`translate(${px-w/2}px,${py-104-hop}px)`;el.style.transform=`rotate(${vx/420*5}deg) scale(${face*(2-sq)},${sq})`
+  requestAnimationFrame(frame)
+}
+if(still)$('pet').style.transform=`translate(${innerWidth-110}px,${innerHeight-124}px)`;else requestAnimationFrame(frame)
+</script>
+</body>
+</html>
