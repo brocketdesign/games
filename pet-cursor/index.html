@@ -31,6 +31,7 @@ p{margin:0 0 14px;max-width:62ch}a{color:inherit;text-underline-offset:3px}
 .btn:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seen{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0 0 28px}.seen figure{margin:0;position:relative;padding:0 22% 34px 0}.seen .was{width:100%;height:auto;border-radius:18px;display:block}.seen figure img+img{position:absolute;right:0;bottom:0;height:62%;width:auto}.seen p{grid-column:1/-1;margin:0;max-width:none}
 section.step{background:var(--card);border-radius:26px;padding:28px;margin:0 0 18px}
 .step>p{color:var(--soft)}
 .drop{display:flex;align-items:center;gap:20px;min-height:132px;border:2px dashed #a9a9a5;border-radius:18px;padding:18px;cursor:pointer;background:#fff}
@@ -56,7 +57,7 @@ input[type=range]{width:min(300px,100%);accent-color:var(--yarn)}
 #pet canvas,#pet img{height:104px;width:auto;display:block;transform-origin:50% 100%}
 footer{padding:26px 20px 90px;color:var(--soft);font-size:15px}
 @media(max-width:900px){.hero>div{grid-template-columns:1fr;min-height:0;padding:30px 20px 26px}.hero img{width:calc(100% + 24px);margin:0 -12px}.hero h1{font-size:clamp(40px,12vw,64px);margin-bottom:12px}.hero p{font-size:18px}}
-@media(max-width:720px){.ways,.result{grid-template-columns:1fr}.ways>div+div{border-left:0;border-top:1.5px solid var(--line);padding:24px 0 0}section.step{padding:22px 18px}}
+@media(max-width:720px){.seen{gap:10px}.seen .was{border-radius:12px}.seen figure{padding:0 12% 26px 0}.ways,.result{grid-template-columns:1fr}.ways>div+div{border-left:0;border-top:1.5px solid var(--line);padding:24px 0 0}section.step{padding:22px 18px}}
 </style>
 </head>
 <body>
@@ -70,6 +71,8 @@ footer{padding:26px 20px 90px;color:var(--soft);font-size:15px}
   <img src="hero.webp" width="1400" height="720" fetchpriority="high" alt="A photo of a black kitten, and an arrow to a laptop where the same kitten, now a small character, runs after the mouse pointer">
 </div></header>
 <main>
+
+<section class="seen" aria-label="Examples"><figure><img class="was" src="cat.webp" width="300" height="300" alt="Photo of an orange cat slumped on a sofa like a person" loading="lazy"><img src="cat-pet.webp" height="150" alt="The same cat as a small character" loading="lazy"></figure><figure><img class="was" src="dog.webp" width="300" height="300" alt="Photo of a curly golden dog walking on grass" loading="lazy"><img src="dog-pet.webp" height="150" alt="The same dog as a small character" loading="lazy"></figure><figure><img class="was" src="hamster.webp" width="300" height="300" alt="Photo of a brown and white hamster" loading="lazy"><img src="hamster-pet.webp" height="150" alt="The same hamster as a small character" loading="lazy"></figure><p class="small">Real photos, each drawn once by Google's Nano Banana 3 with the instructions from step 2. Photos: <a href="https://www.flickr.com/photos/joerobb/6128208454">Joe Robb</a>, <a href="https://www.flickr.com/photos/dave_see/5652496789">dave.see</a>, <a href="https://www.flickr.com/photos/saraspildener/4236166288">Sara Spildener</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped.</p></section>
 
 <section class="step" id="photo">
   <h2>1. Pick a photo</h2>
