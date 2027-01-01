@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Figtree:wght@800&display=block">
+<style>*{box-sizing:border-box}body{margin:0;overflow:hidden;width:100vw;height:100vh;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+.w{position:absolute;font-family:"Racing Sans One";line-height:1.04;color:#fff;-webkit-text-stroke:26px #14182b;paint-order:stroke fill;white-space:nowrap}.g{color:#ffc31f}
+#bar{position:absolute;background:#14182b;border-radius:24px;color:#fff8e6;display:flex;align-items:center;gap:20px;padding:12px 26px 12px 18px;font:800 25px/1.25 Figtree}#bar img{width:88px}#bar b{display:block;font:400 40px/1.1 "Racing Sans One"}#bar span{color:#ffc31f}#bar small{margin-left:auto;text-align:right;color:#9fb6c9;font-size:20px}</style>
+<canvas id="c"></canvas><div id="words"></div><script src="../src/assets.js"></script><script src="scene.js"></script><script>
+// ?wide = 1600x900, otherwise 1080x1350. &clean leaves out the words (for the website's covers).
+const q=location.search,wide=q.includes('wide'),clean=q.includes('clean');(async()=>{const art=await sceneArt('../art/');const w=wide?1600:1080,h=wide?900:1350;c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);g.imageSmoothingQuality='high';scene(g,w,h,.35,art,ASSETS.raw,wide?'wide':'tall');
+ if(!clean)words.innerHTML=wide?`<div class="w" style="left:52px;top:64px;font-size:104px">The meter<br>is running.</div><div class="w g" style="left:52px;top:292px;font-size:104px">The driver<br>is not.</div><div id="bar" style="left:44px;bottom:36px"><img src="../icon/icon.svg"><div><b>Snail Taxi</b><span>Play it free at ufoops.com</span></div></div>`
+ :`<div class="w" style="left:0;right:0;text-align:center;top:40px;font-size:104px">The meter is running.</div><div class="w g" style="left:0;right:0;text-align:center;top:152px;font-size:116px">The driver is not.</div><div id="bar" style="left:40px;right:40px;bottom:22px"><img src="../icon/icon.svg"><div><b>Snail Taxi</b><span>Play it free at ufoops.com</span></div><small>Code by Claude Opus 5.6<br>Art by GPT Image 2.5</small></div>`})()
+</script>

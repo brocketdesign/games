@@ -3,6 +3,30 @@
 # and static/video/<slug>.mp4, then add the folder to the COPY lines in the root Dockerfile.
 
 [[game]]
+slug = "snail-taxi"
+folder = "snail-taxi"
+name = "Snail Taxi"
+genre = "Driving"
+tagline = "The meter is running. The driver is not."
+title = "Snail Taxi: drive the slowest taxi in the garden"
+description = "You are a snail with a taxi licence. Your slime is the road: slide over it again and you are three times as fast. Free in your browser, no download."
+session = "75 seconds a shift"
+added = "2027-01-02"
+about = [
+  "You drive a taxi in a garden at night. You are also a snail, which the customers only notice once they are sitting on you. An ant in a suit needs to get to the watering can airport. He has thirteen seconds of patience and you have no legs.",
+  "The trick is the slime. Grass is slow, but your own trail is a road, and on it you slide three times as fast. It dries after about forty seconds, so the good drivers plan: which two stops share a road, and who can come along on the way. Every extra passenger on your shell adds half to the fare.",
+  "Later shifts bring salt, a lawn sprinkler that washes your roads away, and an owl who wants the driver instead of a ride. Let go and you hide in the shell. On the fourth shift Beetle Cab turns up and steals your passengers, but he has six legs, and all of them slip on fresh slime.",
+]
+controls = [["Mouse", "Hold the button where you want to go, let go to hide"], ["Phone or tablet", "Hold a finger on the lawn, lift it to hide"], ["Keyboard", "Arrow keys, let go to hide"], ["Pause", "P or Esc"], ["Sound", "M for sound, N for music"]]
+tips = ["Sliding over an old road makes it fresh again. Two or three roads that you keep using beat ten new ones.", "The face above a building is the passenger who wants to get out there. The ring around it is how much patience is left.", "Three passengers on board double the fare for the first one who gets out. Collect first, deliver later.", "When the owl hoots you have about two seconds. Hide when her shadow is over you, and she pays five coins for the bump.", "Park some slime in front of a waiting passenger. Beetle Cab will find it."]
+faq = [
+  ["Is Snail Taxi free?", "Yes. You play all six shifts and the endless one in your browser without paying, downloading or signing up."],
+  ["Can I play it on my phone?", "Yes. It needs one finger, and the garden turns to fit an upright or a sideways screen."],
+  ["How do I get three stars?", "Earn enough coins before the 75 seconds are over. The meter at the top has three marks: 70, 140 and 210 coins on the first shift, more on the later ones."],
+  ["How do I lose?", "By earning too little, or by collecting three one-star reviews. You get one every time a passenger on your shell runs out of patience."],
+]
+
+[[game]]
 slug = "ghost-landlord"
 folder = "ghost-landlord"
 name = "Ghost Landlord"
@@ -355,10 +379,6 @@ guide = "asteroid-grill-guide"
 
 # Coming soon. Ideas on the workbench, shown without a link or a date.
 [[soon]]
-slug = "snail-taxi"
-name = "Snail Taxi"
-line = "The meter is running. The driver is not."
-[[soon]]
 slug = "yeti-ice-cream"
 name = "Yeti Ice Cream"
 line = "The stock is melting. So is the staff."
@@ -370,3 +390,7 @@ line = "Open all night. Do not ask where."
 slug = "moth-nightclub"
 name = "Moth Nightclub"
 line = "Everybody came for the light."
+[[soon]]
+slug = "octopus-waiter"
+name = "Octopus Waiter"
+line = "Eight arms. Nine tables."

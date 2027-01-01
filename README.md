@@ -14,6 +14,7 @@ Small browser games, one folder each.
 | Paws Off | [Play in your browser](https://brocketdesign.github.io/games/paws-off/) |
 | Pigeon Airlines | [Play in your browser](https://brocketdesign.github.io/games/pigeon-airlines/) |
 | Quiet Bird | [Play in your browser](https://brocketdesign.github.io/games/quiet-bird/) |
+| Snail Taxi | [Play in your browser](https://brocketdesign.github.io/games/snail-taxi/) |
 | Sock Heist | [Play in your browser](https://brocketdesign.github.io/games/sock-heist/) |
 | Toast Grand Prix | [Play in your browser](https://brocketdesign.github.io/games/toast-grand-prix/) |
 | Gravity Granny | [Play in your browser](https://brocketdesign.github.io/games/gravity-granny/) |
