@@ -44,6 +44,10 @@ Every game in the `[[soon]]` list has a Vote button on the home page. A browser 
 
 The votes live in `votes.json` on the same volume as the play counts: a random number per browser and the game it chose. When a game moves from `[[soon]]` to `[[game]]`, its votes stop counting and those people can vote again. Keep the slug of a game while it's on the list, or its votes are lost.
 
+## Visit counter
+
+`static/visits.js` counts visits, time on the page and clicks on partner links (`/go/<id>`), on every page of the site but not inside the games. It sends them to My AI Model Manager, where the numbers are read with the `get_publication_stats` tool, publication `ufoops`. No cookie, no address kept. Open a page with `?notrack=1` to test without being counted. What it sends is described on the privacy page, so change both together.
+
 ## News by email
 
 Someone types an address in a pop-up, gets a letter, and joins the list "UFOops players" in Resend after pressing the button in it. The site doesn't store the address. The pop-up for arriving opens after 6 seconds, but not on game pages. The one for leaving opens when the mouse heads for the tabs, or when a phone player leaves a game. The third asks for a player name as well as the email. It opens when someone opens a second, different game, and that game waits until the window closes. It can be skipped, because the site promises games without a sign-up. The name goes into the contact's first name in Resend. Each shows once in 14 days, and never again after signing up.

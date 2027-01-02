@@ -404,6 +404,16 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn every_page_counts_visits_and_privacy_says_so() {
+        let (_, app) = app();
+        for path in ["/", "/blog", "/privacy"] {
+            assert!(fetch(&app, path).await.2.contains("/static/visits.js"), "{path}");
+        }
+        assert_eq!(fetch(&app, "/static/visits.js").await.0, 200);
+        assert!(fetch(&app, "/privacy").await.2.contains("We count visits"));
+    }
+
+    #[tokio::test]
     async fn signing_up_takes_a_letter_and_a_click() {
         for known in [false, true] {
             let (at, log) = post_office(known).await;

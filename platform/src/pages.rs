@@ -56,6 +56,7 @@ fn layout(s: &Site, p: Page, main: Markup) -> Markup {
                 link rel="preload" as="font" type="font/woff2" href="/static/fonts/figtree.woff2" crossorigin;
                 link rel="stylesheet" href=(s.asset("site.css"));
                 script defer src=(s.asset("site.js")) {}
+                script defer src=(s.asset("visits.js")) {}
                 @if let Some(a) = &s.adsense {
                     script async crossorigin="anonymous" src={"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" (a.client)} {}
                 }
@@ -477,7 +478,8 @@ pub fn privacy(s: &Site) -> Markup {
             h1 { "Privacy, in normal words" }
             p { "Last changed on 2 January 2027." }
             h2 { "What we collect" }
-            p { "We have no accounts, you never have to tell us who you are, and we don't run visitor tracking." }
+            p { "We have no accounts, you never have to tell us who you are, and we don't follow you to other sites." }
+            p { "We count visits: which page was opened, for how long and how far down, the site you came from, whether it was a phone or a computer, and clicks on affiliate links. No cookie is used. Our counter runs on My AI Model Manager, our other website. It uses your IP address and browser type to make a code that changes every day, so one visitor isn't counted twice, and asks a public internet registry who runs that network, to leave out robots. The address itself isn't saved. If your browser sends Do Not Track or Global Privacy Control, we don't count you." }
             p { "We count how many times each game is played. To avoid counting you twice, the server remembers your IP address for a few minutes, in memory only. All we keep is the total for each game." }
             p { "When you vote for the next game, your browser makes up a random number and sends it with the vote, so you can change your mind but not vote twice. We store that number and your choice, not your name or IP address. To stop people from stuffing the ballot box, the server counts new votes per IP address for a day, in memory only." }
             @if s.mail.is_some() {
