@@ -38,6 +38,12 @@ Each game card shows how many times the game was played. A play counts at the fi
 
 The totals live in `plays.json` on a Railway volume attached to the `web` service. The server finds it through `RAILWAY_VOLUME_MOUNT_PATH`, which Railway sets by itself. The image runs as `nobody`, so the service also needs `RAILWAY_RUN_UID=0` to be allowed to write there. Without a volume, as on your own computer, counts start again at every restart.
 
+## Votes for the next game
+
+Every game in the `[[soon]]` list has a Vote button on the home page. A browser has one vote and can move it to another game (`src/votes.rs`). One address can bring five new voters a day. `/api/votes` lists the games with the most votes first, and the daily run makes the first one. Ties follow the order of `games.toml`.
+
+The votes live in `votes.json` on the same volume as the play counts: a random number per browser and the game it chose. When a game moves from `[[soon]]` to `[[game]]`, its votes stop counting and those people can vote again. Keep the slug of a game while it's on the list, or its votes are lost.
+
 ## News by email
 
 Someone types an address in a pop-up, gets a letter, and joins the list "UFOops players" in Resend after pressing the button in it. The site doesn't store the address. The pop-up for arriving opens after 6 seconds, but not on game pages. The one for leaving opens when the mouse heads for the tabs, or when a phone player leaves a game. The third asks for a player name as well as the email. It opens when someone opens a second, different game, and that game waits until the window closes. It can be skipped, because the site promises games without a sign-up. The name goes into the contact's first name in Resend. Each shows once in 14 days, and never again after signing up.

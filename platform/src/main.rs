@@ -5,6 +5,8 @@ mod mail;
 mod pages;
 mod plays;
 mod seo;
+mod store;
+mod votes;
 
 use axum::{
     Json, Router,
@@ -27,6 +29,7 @@ pub struct Site {
     /// News by email. Without a Resend key the pop-ups and the sign-up address don't exist.
     pub mail: Option<mail::Mail>,
     pub plays: plays::Plays,
+    pub votes: votes::Votes,
     /// Changes whenever a file in static/ changes, so browsers can keep static files for a year.
     version: String,
 }
@@ -66,13 +69,16 @@ fn site(root: &Path) -> Result<Site, String> {
     let url = setting("SITE_URL")
         .or_else(|| setting("RAILWAY_PUBLIC_DOMAIN").map(|d| format!("https://{d}")))
         .unwrap_or_else(|| "http://localhost:8080".into());
+    let volume = setting("RAILWAY_VOLUME_MOUNT_PATH");
+    let volume = volume.as_deref().map(Path::new);
     Ok(Site {
         content: Content::load(root)?,
         url: url.trim_end_matches('/').to_string(),
         adsense: ads::AdSense::from_env(setting),
         contact: setting("CONTACT_EMAIL"),
         mail: mail::Mail::from_env(setting),
-        plays: plays::Plays::load(setting("RAILWAY_VOLUME_MOUNT_PATH").as_deref().map(Path::new))?,
+        plays: plays::Plays::load(volume)?,
+        votes: votes::Votes::load(volume)?,
         version: fingerprint(&root.join("static")),
     })
 }
@@ -126,6 +132,8 @@ fn router(site: Arc<Site>, root: &Path, games: &Path) -> Router {
         .route("/go/{id}", get(partner))
         .route("/api/subscribe", on_post(subscribe).layer(DefaultBodyLimit::max(2048)))
         .route("/api/played/{slug}", on_post(played))
+        .route("/api/votes", get(|State(s): App| async move { standings(&s) }))
+        .route("/api/vote/{slug}", on_post(vote).layer(DefaultBodyLimit::max(256)))
         .route("/confirm", get(confirm))
         .route("/health", get(|| async { "ok" }))
         .fallback(|State(s): App| async move { not_found(&s) })
@@ -184,6 +192,28 @@ async fn played(State(s): App, h: HeaderMap, UrlPath(slug): UrlPath<String>) -> 
     if s.content.game(&slug).is_none() { return not_found(&s) }
     s.plays.add(&slug, h.get("x-real-ip").and_then(|v| v.to_str().ok()).unwrap_or("unknown"));
     StatusCode::NO_CONTENT.into_response()
+}
+
+#[derive(Deserialize)]
+struct Ballot { voter: String }
+
+async fn vote(State(s): App, h: HeaderMap, UrlPath(slug): UrlPath<String>, Json(b): Json<Ballot>) -> Response {
+    if !s.content.soon.iter().any(|g| g.slug == slug) { return not_found(&s) }
+    let ip = h.get("x-real-ip").and_then(|v| v.to_str().ok()).unwrap_or("unknown");
+    let (code, why) = match s.votes.cast(&b.voter, &slug, ip) {
+        Ok(()) => return standings(&s),
+        Err(votes::Refused::BadVoter) => (StatusCode::UNPROCESSABLE_ENTITY, "That vote got lost. Reload the page and try again."),
+        Err(votes::Refused::TooMany) => (StatusCode::TOO_MANY_REQUESTS, "Too many new votes from your network today. Try again tomorrow."),
+    };
+    (code, Json(serde_json::json!({"error": why}))).into_response()
+}
+
+/// Most votes first, ties in the order of games.toml. The daily run makes the first game on this list.
+fn standings(s: &Site) -> Response {
+    let mut all: Vec<_> = s.content.soon.iter().zip(s.votes.count(&s.content.soon)).collect();
+    all.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+    let list: Vec<_> = all.iter().map(|(g, n)| serde_json::json!({"slug": g.slug, "name": g.name, "votes": n, "label": votes::label(*n)})).collect();
+    ([(header::CACHE_CONTROL, "no-store")], Json(list)).into_response()
 }
 
 #[derive(Deserialize)]
@@ -322,6 +352,24 @@ mod tests {
         let home = fetch(&app, "/").await.2;
         assert!(home.contains(">2 plays<"));
         assert_eq!(home.matches("class=\"tag plays\"").count(), 1);
+    }
+
+    #[tokio::test]
+    async fn the_game_with_the_most_votes_comes_first() {
+        let (s, app) = app();
+        let vote = async |slug: &str, voter: &str| {
+            let body = Body::from(format!(r#"{{"voter":"{voter}"}}"#));
+            let r = app.clone().oneshot(Request::post(format!("/api/vote/{slug}")).header("content-type", "application/json").header("x-real-ip", "1.1.1.1").body(body).unwrap()).await.unwrap();
+            r.status()
+        };
+        let (first, last) = (&s.content.soon[0].slug, &s.content.soon.last().unwrap().slug);
+        let leader = async || serde_json::from_str::<serde_json::Value>(&fetch(&app, "/api/votes").await.2).unwrap()[0]["slug"].as_str().unwrap().to_string();
+        assert_eq!(&leader().await, first, "without votes the order of the list decides");
+        assert_eq!(vote(last, &"a".repeat(32)).await, 200);
+        assert_eq!(&leader().await, last);
+        assert!(fetch(&app, "/").await.2.contains(">1 vote<"));
+        assert_eq!(vote("heavy-cow", &"b".repeat(32)).await, 404, "a finished game takes no votes");
+        assert_eq!(vote(first, "me").await, 422);
     }
 
     /// Stands in for Resend and writes down what it was asked.

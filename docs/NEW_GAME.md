@@ -263,7 +263,7 @@ A scheduled task makes and publishes one game every night. Nobody is there to an
 
 | Step | In the daily run |
 |---|---|
-| The idea | The first game in the `[[soon]]` list of `platform/content/games.toml` |
+| The idea | The first game on https://ufoops.com/api/votes: the players' choice, most votes first. If that address doesn't answer, the first game in the `[[soon]]` list of `platform/content/games.toml` |
 | Image grids | 3 as a target, 5 at most. If 5 aren't enough, change the game, not the limit |
 | Music | A CC0 track that no other game here uses, from OpenGameArt, with `CREDIT.txt` |
 | First push | Allowed when every check below passes |

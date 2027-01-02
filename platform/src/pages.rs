@@ -3,7 +3,7 @@ use crate::{
     Site,
     ads::{Shape, ad},
     content::{Game, Post},
-    plays,
+    plays, votes,
 };
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use serde_json::{Value, json};
@@ -224,7 +224,7 @@ pub fn home(s: &Site) -> Markup {
         ("Are the games really free?", "Yes. You don't pay, and nothing in the games is for sale. The site is paid for by ads."),
         ("Do I have to download anything or sign up?", "No. The games run in the page. There are no accounts."),
         ("Do they work on a phone?", "Yes. Both games are made for mouse, keyboard and touch."),
-        ("When are the other games coming?", "When they're fun. We don't have dates yet, and the crew has lost the calendar."),
+        ("When are the other games coming?", "You decide the order. Vote for a game under “Still being dug out”, and we make the one with the most votes first."),
     ].map(|(q, a)| (q.to_string(), a.to_string())).to_vec();
     let mut p = Page::new(s, "UFOops: free browser games, no download", "Play free, funny browser games on your computer or phone. No download, no account. Eat a city as a black hole or run a grill on an asteroid.", "/");
     p.class = "home";
@@ -264,11 +264,11 @@ pub fn home(s: &Site) -> Markup {
                     img src=(s.asset("img/oop-fix.webp")) alt="" width="356" height="460" loading="lazy";
                     div {
                         h2 { "Still being dug out" }
-                        p { "These games aren't ready to play yet." }
+                        p { "These games aren't ready to play yet. Vote for one: we make the game with the most votes next." }
                     }
                 }
-                ul.soon-grid {
-                    @for (i, g) in c.soon.iter().enumerate() {
+                ul.soon-grid #votes {
+                    @for (i, (g, n)) in c.soon.iter().zip(s.votes.count(&c.soon)).enumerate() {
                         @if i == 4 { li { (ad(s, Shape::Tile, 0)) } }
                         li.soon-card {
                             div.pic {
@@ -277,9 +277,14 @@ pub fn home(s: &Site) -> Markup {
                             }
                             h3 { (g.name) }
                             p { (g.line) }
+                            div.vote data-vote=(g.slug) {
+                                button.btn.btn-small type="button" aria-pressed="false" aria-label={"Vote for " (g.name)} { "Vote" }
+                                span { (votes::label(n)) }
+                            }
                         }
                     }
                 }
+                p.vote-note #vote-note role="status" {}
             }
         }
         section.blog {
@@ -470,17 +475,18 @@ pub fn privacy(s: &Site) -> Markup {
     layout(s, p, html! {
         div.wrap.page.plain {
             h1 { "Privacy, in normal words" }
-            p { "Last changed on 28 December 2026." }
+            p { "Last changed on 2 January 2027." }
             h2 { "What we collect" }
             p { "We have no accounts, you never have to tell us who you are, and we don't run visitor tracking." }
             p { "We count how many times each game is played. To avoid counting you twice, the server remembers your IP address for a few minutes, in memory only. All we keep is the total for each game." }
+            p { "When you vote for the next game, your browser makes up a random number and sends it with the vote, so you can change your mind but not vote twice. We store that number and your choice, not your name or IP address. To stop people from stuffing the ballot box, the server counts new votes per IP address for a day, in memory only." }
             @if s.mail.is_some() {
                 h2 #mail { "If you sign up for email" }
                 p { "We ask for your email address and, when you open a second game, a player name. It can be anything, and you can skip it. We use them to tell you about new games and new articles, and you only join the list after you press the button in the letter we send you. To stop, use the unsubscribe link at the bottom of any letter. To have your address and name deleted, write to us." }
                 p { "Resend, a company in the United States, keeps the list and sends the letters for us. We never sell or share it." }
             }
             h2 { "What stays on your device" }
-            p { "The games save your progress, the player name you type in a game and your sound settings in your browser. We never receive them. The home page also remembers, until you close the tab, that you've already seen the crash." @if s.mail.is_some() { " It remembers which games you've played, to know when you open a second one, and for two weeks that you closed a sign-up window, so it doesn't keep asking." } " Clearing your browser data removes all of it." }
+            p { "The games save your progress, the player name you type in a game and your sound settings in your browser. We never receive them. If you voted, your browser also keeps your vote and its random number. The home page also remembers, until you close the tab, that you've already seen the crash." @if s.mail.is_some() { " It remembers which games you've played, to know when you open a second one, and for two weeks that you closed a sign-up window, so it doesn't keep asking." } " Clearing your browser data removes all of it." }
             h2 { "Other companies" }
             ul {
                 li { "Railway hosts this site. Like any web host, it handles your IP address and the pages you request in order to deliver them." }

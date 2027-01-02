@@ -1,4 +1,4 @@
-// Four small parts: previews on game cards, the crash on the home page, the game stage and the sign-up pop-ups.
+// Five small parts: previews on game cards, the crash on the home page, the votes, the game stage and the sign-up pop-ups.
 (() => {
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,6 +78,36 @@ if (scene) {
     };
     ship.decode().then(land, () => scene.classList.remove('landing'));
   }
+}
+
+/* ---------- votes for the next game ---------- */
+const votes = $('#votes');
+if (votes) {
+  const note = $('#vote-note'), cards = all('[data-vote]', votes);
+  let mine = {}; try { mine = JSON.parse(localStorage.getItem('ufoops-vote')) || {}; } catch {}
+  mine.voter ??= [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const show = list => {
+    for (const c of cards) {
+      const on = c.dataset.vote == mine.slug, b = $('button', c), g = list?.find(g => g.slug == c.dataset.vote);
+      b.setAttribute('aria-pressed', on); b.textContent = on ? 'Voted' : 'Vote';
+      if (g) $('span', c).textContent = g.label;
+    }
+  };
+  show();
+  // The page itself may be five minutes old.
+  fetch('/api/votes').then(r => r.ok ? r.json() : null).then(show).catch(() => {});
+  for (const c of cards) $('button', c).addEventListener('click', async () => {
+    if (c.dataset.vote == mine.slug) { note.textContent = 'That’s already your vote. Pick another game to move it.'; note.scrollIntoView({ block: 'nearest' }); return; }
+    const buttons = cards.map(c => $('button', c)); buttons.forEach(b => b.disabled = true);
+    try {
+      const r = await fetch('/api/vote/' + c.dataset.vote, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ voter: mine.voter }) });
+      const answer = await r.json().catch(() => null);
+      if (!r.ok || !answer) { note.textContent = answer?.error || 'Your vote didn’t go through. Reload the page and try again.'; return; }
+      mine.slug = c.dataset.vote; try { localStorage.setItem('ufoops-vote', JSON.stringify(mine)); } catch {}
+      show(answer); note.textContent = `You voted for ${answer.find(g => g.slug == mine.slug).name}. You can move your vote any time.`;
+    } catch { note.textContent = 'We can’t reach the internet from here. Check your connection and try again.'; }
+    finally { buttons.forEach(b => b.disabled = false); $('button', c).focus({ preventScroll: true }); note.scrollIntoView({ block: 'nearest' }); }
+  });
 }
 
 /* ---------- game page ---------- */

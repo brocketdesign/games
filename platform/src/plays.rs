@@ -1,5 +1,6 @@
 //! How many times each game has been played. Kept in memory and written to plays.json on the Railway volume.
-use std::{collections::{BTreeMap, HashMap}, fs, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
+use crate::store;
+use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, sync::Mutex, time::{Duration, Instant}};
 
 /// The same visitor starting the same game again within this time is still one play.
 const SAME_PLAY: Duration = Duration::from_secs(10 * 60);
@@ -18,16 +19,9 @@ pub struct Plays {
 }
 
 impl Plays {
-    /// A file that exists but can't be read is an error, so a bad start never overwrites real counts with zeros.
     pub fn load(dir: Option<&Path>) -> Result<Self, String> {
         let file = dir.map(|d| d.join("plays.json"));
-        let counts = match &file {
-            Some(f) if f.exists() => {
-                let text = fs::read_to_string(f).map_err(|e| format!("{}: {e}", f.display()))?;
-                serde_json::from_str(&text).map_err(|e| format!("{}: {e}", f.display()))?
-            }
-            _ => BTreeMap::new(),
-        };
+        let counts = store::load(file.as_deref())?;
         Ok(Self { file, tally: Mutex::new(Tally { counts, ..Default::default() }) })
     }
 
@@ -40,12 +34,7 @@ impl Plays {
         t.recent.retain(|_, at| at.elapsed() < SAME_PLAY);
         if t.recent.insert((ip.into(), slug.into()), Instant::now()).is_some() { return }
         *t.counts.entry(slug.into()).or_default() += 1;
-        if let Some(f) = &self.file {
-            // Write beside it and swap, so a crash halfway never leaves a broken file.
-            let new = f.with_extension("new");
-            let saved = serde_json::to_vec(&t.counts).map_err(std::io::Error::from).and_then(|b| fs::write(&new, b)).and_then(|()| fs::rename(&new, f));
-            if let Err(e) = saved { eprintln!("Play counts not saved to {}: {e}", f.display()) }
-        }
+        store::save(self.file.as_deref(), &t.counts);
     }
 }
 
@@ -67,6 +56,7 @@ pub fn label(n: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     #[test]
     fn labels() {
