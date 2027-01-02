@@ -128,6 +128,8 @@ mod tests {
             img(&format!("icon-{}", g.slug));
             assert!(root.join(format!("static/video/{}.mp4", g.slug)).exists());
             assert!(root.join(format!("../{}/index.html", g.folder)).exists());
+            let page = fs::read_to_string(root.join(format!("../{}/index.html", g.folder))).unwrap();
+            assert!(page.contains(&format!("<link rel=\"canonical\" href=\"https://ufoops.com/games/{}\">", g.slug)), "{}: the copy on GitHub Pages must name ufoops.com as the main version", g.slug);
             assert!(g.title.len() <= 65 && g.description.len() <= 160, "{}: too long for a search result", g.slug);
             if let Some(p) = &g.guide {
                 assert!(c.post(p).is_some());
